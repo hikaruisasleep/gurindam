@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 
 public enum SpawnPattern
 {
@@ -28,6 +29,9 @@ public class EnemySpawner : MonoBehaviour
     {
         Waiting, Spawning, Active, Finished
     }
+
+    [Header("Events")]
+    public UnityEvent onAllWavesCompleted;
 
     [Header("Target & References")]
     [SerializeField] private Transform playerXf;
@@ -119,6 +123,7 @@ public class EnemySpawner : MonoBehaviour
         else
         {
             state = SpawnerState.Finished;
+            onAllWavesCompleted?.Invoke();
         }
     }
 
