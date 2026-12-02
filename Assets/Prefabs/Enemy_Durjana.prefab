@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6746115143667921885}
   - component: {fileID: -8666589039875946800}
   m_Layer: 7
-  m_Name: Enemy
+  m_Name: Enemy_Durjana
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34,7 +34,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 202103538428629110}
+  - {fileID: 5452497921810173689}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7625717106621326903
@@ -161,7 +161,7 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 4
   m_CollisionDetection: 0
---- !u!1001 &379636512534181789
+--- !u!1001 &5485824725620910354
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -169,69 +169,73 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 164604146717985518}
     m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.71716
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalScale.y
       value: 0.71716
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalScale.z
       value: 0.71716
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.036
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalPosition.y
       value: -0.864
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.056011
+      value: 0.0560112
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
+    - target: {fileID: 919132149155446097, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
       propertyPath: m_Name
-      value: GOBLIN TOYOL FINAL UNITY
+      value: ARCHER DURJANA RIGGING UNITY
+      objectReference: {fileID: 0}
+    - target: {fileID: 2282484449831044296, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
---- !u!4 &202103538428629110 stripped
+  m_SourcePrefab: {fileID: 100100000, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
+--- !u!4 &5452497921810173689 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b9be3fafdffd30a4db8e71c8f0c02c54, type: 3}
-  m_PrefabInstance: {fileID: 379636512534181789}
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1924a44bbf59b224386972d42ff93d99, type: 3}
+  m_PrefabInstance: {fileID: 5485824725620910354}
   m_PrefabAsset: {fileID: 0}
