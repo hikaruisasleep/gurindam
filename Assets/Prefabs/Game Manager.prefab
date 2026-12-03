@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2175144888685538100}
   - component: {fileID: 253525894997751942}
   - component: {fileID: 3724162408278175408}
+  - component: {fileID: 6391215617583357910}
   m_Layer: 0
   m_Name: Game Manager
   m_TagString: Untagged
@@ -45,6 +46,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4912337d03ebe54c88379b2b631fa9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  onAllWavesCompleted:
+    m_PersistentCalls:
+      m_Calls: []
   playerXf: {fileID: 0}
   waves:
   - waveName: wave 1 arc 6
@@ -96,3 +100,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathHandler
   slowDownDuration: 1.5
   deathUIOverlay: {fileID: 0}
+--- !u!114 &6391215617583357910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3497411899100270444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aca8dfe39ad7493496d55f10dbb5a7c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuManager
+  pauseOverlay: {fileID: 0}
+  firstSelectedButton: {fileID: 0}
+  pauseAction: {fileID: 0}
+  pollPauseKeys: 1
+  pausedTimeScale: 0
+  pauseAudio: 1
+  mainMenuSceneName: mainmenu
+  gameplaySceneName: Arena
+  manageCursor: 1
