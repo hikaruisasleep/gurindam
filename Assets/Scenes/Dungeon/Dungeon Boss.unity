@@ -230,6 +230,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 16466268}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &41360493 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4262175229616897609, guid: 317b47e8097d85148b1cb8b4b4f97a85, type: 3}
+  m_PrefabInstance: {fileID: 631694193}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &95752607
 GameObject:
   m_ObjectHideFlags: 0
@@ -1012,7 +1017,7 @@ Transform:
   m_GameObject: {fileID: 587705777}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -256.7, y: 14.32, z: -74.8}
+  m_LocalPosition: {x: -607, y: 16.27, z: -199}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2335,6 +2340,317 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6839439379092491633, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
   m_PrefabInstance: {fileID: 1920061071}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1988155915
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1988155916}
+  - component: {fileID: 1988155925}
+  - component: {fileID: 1988155924}
+  - component: {fileID: 1988155923}
+  - component: {fileID: 1988155922}
+  - component: {fileID: 1988155921}
+  - component: {fileID: 1988155920}
+  - component: {fileID: 1988155919}
+  - component: {fileID: 1988155918}
+  - component: {fileID: 1988155917}
+  - component: {fileID: 1988155926}
+  m_Layer: 7
+  m_Name: Cindaku_Greybox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1988155916
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -607.866, y: 16.27, z: -199.55577}
+  m_LocalScale: {x: 2.3315039, y: 2.3315039, z: 2.3315039}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1988155917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89639eb870c3e504097a81028b792246, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhase3Sequencer
+  arenaCenter: {fileID: 41360493}
+  playerTransform: {fileID: 1920061072}
+  circleHazardPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  linearDashPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  finalSlamPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  dashDelay: 0.3
+  circleHazardData:
+    isParryable: 0
+    damage: 15
+    knockbackForce: 6
+    activeDuration: 0.3
+    speed: 0
+  linearDashData:
+    isParryable: 0
+    damage: 20
+    knockbackForce: 8
+    activeDuration: 0.4
+    speed: 26
+  finalStandoffRadius: 6
+  finalSlamWindup: 2
+  finalSlamData:
+    isParryable: 1
+    damage: 40
+    knockbackForce: 14
+    activeDuration: 0.5
+    speed: 0
+--- !u!114 &1988155918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92db3b489a9ade047a74f5eb7da7442c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhase2Sequencer
+  arenaCenter: {fileID: 41360493}
+  baseArenaRadius: 15
+  phase2ShrinkFactor: 0.85
+  dashHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  howlPulseOuterRingPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  mistStalkDashes: 3
+  feintInterval: 0.45
+  mistDashData:
+    isParryable: 0
+    damage: 20
+    knockbackForce: 8
+    activeDuration: 0.6
+    speed: 24
+  howlPulseOuterData:
+    isParryable: 1
+    damage: 18
+    knockbackForce: 10
+    activeDuration: 0.5
+    speed: 0
+  phantomOrbitRadius: 6
+  phantomOrbitSpeed: 90
+--- !u!114 &1988155919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9412148de697634084b211cc8fe7e71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhase1Sequencer
+  playerTransform: {fileID: 1920061072}
+  meleeHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  projectileHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  silekComboCount: 3
+  silekAnticipation: 0.65
+  silekStepForwardSpeed: 6
+  silekHitboxData:
+    isParryable: 0
+    damage: 15
+    knockbackForce: 6
+    activeDuration: 0.25
+    speed: 0
+  talismanCount: 5
+  talismanTrackDuration: 1.5
+  talismanSpreadAngle: 60
+  talismanHitboxData:
+    isParryable: 0
+    damage: 10
+    knockbackForce: 4
+    activeDuration: 2.5
+    speed: 12
+  thrustAnticipation: 0.8
+  thrustHitboxData:
+    isParryable: 1
+    damage: 25
+    knockbackForce: 10
+    activeDuration: 0.45
+    speed: 16
+--- !u!114 &1988155920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ef82eb0e2f37264da6d7fb1ac770ada, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.TelegraphHitboxSpawner
+  unparryableColor: {r: 0.85, g: 0.15, b: 0.15, a: 0.45}
+  parryableColor: {r: 1, g: 0.75, b: 0.1, a: 0.55}
+--- !u!114 &1988155921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcb7ec412b2f585418553f54911132a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuStateMachine
+  playerTransform: {fileID: 1920061072}
+  ancestralRepulsePrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+  staggerDuration: 8
+  stationaryDuration: 4
+  retreatSpeed: 2
+  wakeUpWarningLeadTime: 1.2
+  repulseHitboxData:
+    isParryable: 0
+    damage: 10
+    knockbackForce: 12
+    activeDuration: 0.25
+    speed: 0
+--- !u!114 &1988155922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87673a7e6c08e1549a27185e223b05ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuHealth
+  maxHealth: 1000
+  phaseNotches:
+  - 0.65
+  - 0.25
+  - 0.05
+--- !u!65 &1988155923
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &1988155924
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1988155925
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!54 &1988155926
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 112
+  m_CollisionDetection: 0
 --- !u!1 &1989697282
 GameObject:
   m_ObjectHideFlags: 0
@@ -2455,8 +2771,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2092757660}
-  - component: {fileID: 2092757659}
   - component: {fileID: 2092757658}
+  - component: {fileID: 2092757661}
   m_Layer: 0
   m_Name: Game Manager
   m_TagString: Untagged
@@ -2477,56 +2793,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathHandler
   slowDownDuration: 1.5
-  deathUIOverlay: {fileID: 6500000000000000003}
---- !u!114 &2092757659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2092757657}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4912337d03ebe54c88379b2b631fa9e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  playerXf: {fileID: 587705778}
-  waves:
-  - waveName: wave 1 arc 6
-    enemyPrefab: {fileID: 3271077425212966326, guid: a7577a650007a064887de78758267305, type: 3}
-    enemyCount: 6
-    spawnDelaySeconds: 0
-    pattern: 1
-    circleRadius: 10
-    arcAngle: 120
-    crossDistance: 0
-  - waveName: wave 2 circ 8 delay
-    enemyPrefab: {fileID: 3271077425212966326, guid: a7577a650007a064887de78758267305, type: 3}
-    enemyCount: 8
-    spawnDelaySeconds: 0.1
-    pattern: 0
-    circleRadius: 10
-    arcAngle: 0
-    crossDistance: 0
-  - waveName: wave 3 arc 7
-    enemyPrefab: {fileID: 3271077425212966326, guid: a7577a650007a064887de78758267305, type: 3}
-    enemyCount: 7
-    spawnDelaySeconds: 0
-    pattern: 1
-    circleRadius: 12
-    arcAngle: 200
-    crossDistance: 0
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 65536
-  obstacleLayer:
-    serializedVersion: 2
-    m_Bits: 32768
-  minSpawnRadius: 4
-  enemySpawnRadius: 0.5
-  maxGroundRayDistance: 10
-  useNavMeshValidation: 0
-  minSecondsBetweenWaves: 2
+  deathUIOverlay: {fileID: 0}
 --- !u!4 &2092757660
 Transform:
   m_ObjectHideFlags: 0
@@ -2542,73 +2809,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &6500000000000000001
-PrefabInstance:
+--- !u!114 &2092757661
+MonoBehaviour:
   m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7000000000000000001, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-      propertyPath: m_Name
-      value: Canvas
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
---- !u!224 &6500000000000000002 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 7000000000000000002, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-  m_PrefabInstance: {fileID: 6500000000000000001}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &6500000000000000003 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7000000000000000007, guid: c9638e2c5b37477a8f6b90bfac5c010e, type: 3}
-  m_PrefabInstance: {fileID: 6500000000000000001}
-  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2092757657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5595bb50cf9391419dbee84ba86c59d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuSpawner
+  cindakuPrefabOrInstance: {fileID: 1988155919}
+  spawnPoint: {fileID: 587705778}
+  spawnDelay: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2623,5 +2838,5 @@ SceneRoots:
   - {fileID: 631694193}
   - {fileID: 1531809803}
   - {fileID: 587705778}
-  - {fileID: 6500000000000000001}
   - {fileID: 879146930}
+  - {fileID: 1988155916}

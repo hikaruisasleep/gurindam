@@ -772,14 +772,14 @@ public class Player : MonoBehaviour, IDamageable
 
         foreach (Collider col in hitColliders)
         {
-            // Verify it's an enemy (implements IDamageable and has Enemy component)
+            // Verify it's a damageable target
             IDamageable damageable = col.GetComponentInParent<IDamageable>();
             if (damageable == null) continue;
 
-            Enemy enemy = col.GetComponentInParent<Enemy>();
-            if (enemy == null) continue;
+            Component damageableComp = damageable as Component;
+            if (damageableComp == null) continue;
 
-            Transform enemyTransform = enemy.transform;
+            Transform enemyTransform = damageableComp.transform;
 
             Vector3 toEnemy = enemyTransform.position - transform.position;
             toEnemy.y = 0; // Keep math on the horizontal plane
@@ -823,7 +823,8 @@ public class Player : MonoBehaviour, IDamageable
             if (Mathf.Abs(distanceDifference) < targetDistanceTolerance)
             {
                 // 3. Enemy health (lowest priority)
-                if (enemy.CurrentHealth < bestEnemy.CurrentHealth)
+                Enemy enemy = col.GetComponentInParent<Enemy>();
+                if (enemy != null && bestEnemy != null && enemy.CurrentHealth < bestEnemy.CurrentHealth)
                 {
                     bestTarget = enemyTransform;
                     bestDistance = distance;
