@@ -18,8 +18,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private Renderer[] playerRenderers;
 
     [Header("Player Events")]
-    public UnityEvent onTakeDamage;
-    public UnityEvent onDeath;
+    public UnityEvent onTakeDamage = new UnityEvent();
+    public UnityEvent onDeath = new UnityEvent();
 
     public event Action<float, float> onHealthChanged;
 
