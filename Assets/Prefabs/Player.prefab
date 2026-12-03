@@ -869,6 +869,15 @@ GameObject:
   - component: {fileID: 5284542456602456259}
   - component: {fileID: 8152766185353043738}
   - component: {fileID: 350897045698977585}
+  - component: {fileID: 5849896710842754780}
+  - component: {fileID: 3005032324620484123}
+  - component: {fileID: 9117336763555919025}
+  - component: {fileID: 1785239323436594577}
+  - component: {fileID: 357878340880573927}
+  - component: {fileID: 6890139219754538178}
+  - component: {fileID: 6430995857602755445}
+  - component: {fileID: 8563576810267604832}
+  - component: {fileID: 1494358539425851101}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -982,75 +991,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   rb: {fileID: 5284542456602456259}
-  rangedAttackPrefab: {fileID: 6101216397872592339, guid: fb080d95a77d3c14ea0c1578b9cceaf7, type: 3}
-  aimLineRenderer: {fileID: 2192304232670256480}
-  aimGhostLineRenderer: {fileID: 0}
-  chargedAttackDuration: 1.2
-  rangedAttackRange: 15
-  chargingColor: {r: 0.5235849, g: 0.90658534, b: 1, a: 1}
-  chargedColor: {r: 0.12027404, g: 0.5660378, b: 0, a: 1}
-  ghostLineColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.2}
-  rangedAimSpeedMultiplier: 0.4
-  rangedAimDecelMultiplier: 0.3
-  virtualCamera: {fileID: 0}
-  rangedAimCameraZoomSizeAdd: 1.5
-  cameraZoomInSpeed: 8
-  currentZoomPercent: 0
-  isAimingRanged: 0
-  altAttackHoldStartTime: 0
-  maxSpeed: 10
-  acceleration: 50
-  deceleration: 30
-  dashForce: 35
-  dashCooldown: 1
-  dashDeceleration: 70
-  dashTurnSpeed: 4
-  dashInvincibilityDuration: 0.8
-  lastDashTime: -99
-  isMoving: 0
-  canDash: 0
-  dashCooldownTimer: 0
-  autoAdjustCollider: 1
-  stepClearance: 0.35
-  rideHeight: 1
-  suspensionStrength: 250
-  suspensionDamper: 30
-  probeRadius: 0.25
-  maxStepDown: 0.4
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 65536
-  airborneGravityMultiplier: 2
-  doubleDash: 0
-  dashesUsed: 0
-  firstDashTime: -99
-  cooldownStartTime: -99
-  normalAttackCombo:
-  - prefabsToSpawn:
-    - {fileID: -2674349263418754960, guid: e1ff3bfc210bd724a981742b5d7347c9, type: 3}
-  - prefabsToSpawn:
-    - {fileID: 2450465844804988805, guid: 2ad2c200fe7ed6b4db40009e592e20d2, type: 3}
-  - prefabsToSpawn:
-    - {fileID: 2936324188871852810, guid: 11afb3555bf7cdc4b94503cf632284be, type: 3}
-    - {fileID: 8386023132074262786, guid: 76ef1868924c0b04dacb5c24fcee7f2b, type: 3}
-  spawnPoint: {fileID: 8183288951033193286}
-  comboResetDelay: 0.8
-  inputBufferWindow: 0.3
-  targetDetectionRadius: 12
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 128
-  ObjectPhasingLayer:
-    serializedVersion: 2
-    m_Bits: 16384
-  targetConeThreshold: 0.5
-  targetDistanceTolerance: 2
-  maxHealth: 100
-  currentHealth: 0
-  iframeDuration: 0.5
-  iframeTimer: 0
-  iframeBlinkFrequency: 12
-  controlsEnabled: 1
+  inputHandler: {fileID: 5849896710842754780}
+  groundSuspension: {fileID: 3005032324620484123}
+  movement: {fileID: 9117336763555919025}
+  dash: {fileID: 1785239323436594577}
+  autoTargeting: {fileID: 357878340880573927}
+  meleeCombat: {fileID: 6890139219754538178}
+  rangedCombat: {fileID: 6430995857602755445}
+  health: {fileID: 8563576810267604832}
+  animatorController: {fileID: 1494358539425851101}
   onTakeDamage:
     m_PersistentCalls:
       m_Calls: []
@@ -1069,6 +1018,197 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &5849896710842754780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be8eafa8a5b5f674ba3250a843f3afb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler
+  controlsEnabled: 1
+--- !u!114 &3005032324620484123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9ec3acc1275f2646a14205e7914b89c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGroundSuspension
+  rb: {fileID: 5284542456602456259}
+  autoAdjustCollider: 1
+  stepClearance: 0.35
+  rideHeight: 1
+  suspensionStrength: 250
+  suspensionDamper: 30
+  probeRadius: 0.25
+  maxStepDown: 0.4
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 65536
+  airborneGravityMultiplier: 2
+--- !u!114 &9117336763555919025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95f5250359eb0cd4da0e2031a68b4a96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  rb: {fileID: 5284542456602456259}
+  maxSpeed: 10
+  acceleration: 50
+  deceleration: 30
+  dashDeceleration: 70
+  dashTurnSpeed: 4
+  isMoving: 0
+--- !u!114 &1785239323436594577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e9fb855288bd64eaf0082cc65b2ae0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
+  rb: {fileID: 5284542456602456259}
+  dashForce: 35
+  dashCooldown: 1
+  dashInvincibilityDuration: 0.8
+  lastDashTime: -99
+  canDash: 0
+  dashCooldownTimer: 0
+  doubleDash: 0
+  dashesUsed: 0
+  firstDashTime: -99
+  cooldownStartTime: -99
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  ObjectPhasingLayer:
+    serializedVersion: 2
+    m_Bits: 16384
+--- !u!114 &357878340880573927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81f863a9b50213e40b836935c38f2bfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAutoTargeting
+  targetDetectionRadius: 12
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  targetConeThreshold: 0.5
+  targetDistanceTolerance: 2
+--- !u!114 &6890139219754538178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb1433d5613a3674f9455dbbd691a8f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMeleeCombat
+  normalAttackCombo:
+  - prefabsToSpawn:
+    - {fileID: -2674349263418754960, guid: e1ff3bfc210bd724a981742b5d7347c9, type: 3}
+  - prefabsToSpawn:
+    - {fileID: 2450465844804988805, guid: 2ad2c200fe7ed6b4db40009e592e20d2, type: 3}
+  - prefabsToSpawn:
+    - {fileID: 2936324188871852810, guid: 11afb3555bf7cdc4b94503cf632284be, type: 3}
+    - {fileID: 8386023132074262786, guid: 76ef1868924c0b04dacb5c24fcee7f2b, type: 3}
+  spawnPoint: {fileID: 8183288951033193286}
+  comboResetDelay: 0.8
+  inputBufferWindow: 0.3
+--- !u!114 &6430995857602755445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d24fc5cce6da0b4eb1b4694d3ae5482, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRangedCombat
+  rangedAttackPrefab: {fileID: 6101216397872592339, guid: fb080d95a77d3c14ea0c1578b9cceaf7, type: 3}
+  spawnPoint: {fileID: 8183288951033193286}
+  aimLineRenderer: {fileID: 2192304232670256480}
+  aimGhostLineRenderer: {fileID: 0}
+  chargedAttackDuration: 1.2
+  rangedAttackRange: 15
+  chargingColor: {r: 0.524, g: 0.907, b: 1, a: 1}
+  chargedColor: {r: 0.12, g: 0.566, b: 0, a: 1}
+  ghostLineColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.2}
+  rangedAimSpeedMultiplier: 0.4
+  rangedAimDecelMultiplier: 0.3
+  virtualCamera: {fileID: 0}
+  rangedAimCameraZoomSizeAdd: 1.5
+  cameraZoomInSpeed: 8
+  currentZoomPercent: 0
+  isAimingRanged: 0
+  altAttackHoldStartTime: 0
+--- !u!114 &8563576810267604832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1789b586b6fae7438d9bb892f1ae37c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  rb: {fileID: 5284542456602456259}
+  maxHealth: 100
+  currentHealth: 0
+  iframeDuration: 0.5
+  iframeTimer: 0
+  iframeBlinkFrequency: 12
+  onTakeDamage:
+    m_PersistentCalls:
+      m_Calls: []
+  onDeath:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1494358539425851101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47d6482930677a43b9a651ed06872ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimatorController
   animator: {fileID: 4635588023658580811}
   _isWalking: 0
   _isDashing: 0
