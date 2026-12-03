@@ -530,15 +530,18 @@ git grep -nE '^(<<<<<<<|>>>>>>>)' -- .
 
 6. Verify the resulting project before completing the merge.
 
-### 9.6 Pull Requests
+### 9.6 Pushing and Pull Requests
 
-- Non-trivial work should land through a pull request against `main`.
-- Push feature branches rather than pushing directly to `main`.
-- Use `gh pr create` and `gh pr merge` when appropriate.
-- Keep pull requests focused.
-- Document gameplay impact and manual verification requirements.
+- Only push the `main` branch (`git push origin main`).
+- Merge all working branches into `main` locally before pushing.
+- Do not push working or feature branches to the remote—no branches aside from `main` are to exist on `origin`, unless explicitly asked for by the user.
+- If a pull request workflow is explicitly requested:
+  - Keep pull requests focused.
+  - Use `gh pr create` and `gh pr merge` when appropriate.
+  - Document gameplay impact and manual verification requirements.
+  - Delete the merged remote branch afterwards so only `main` remains on `origin`.
 - Never force-push a branch others may depend on.
-- Delete merged branches only when safe and authorized.
+- Delete merged local branches when safe and authorized.
 
 ### 9.7 End-of-Session Report
 
