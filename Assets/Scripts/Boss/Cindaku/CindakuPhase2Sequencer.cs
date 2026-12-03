@@ -184,6 +184,11 @@ namespace Gurindam.Boss.Cindaku
             if (stateMachine.CurrentState != CindakuState.NeutralAttack) yield break;
 
             Vector3 center = arenaCenter != null ? arenaCenter.position : Vector3.zero;
+            GameObject spawner = GameObject.Find("Spawner");
+            if (spawner != null)
+            {
+                center.y = spawner.transform.position.y + 1f;
+            }
             int realIndex = Random.Range(0, 3);
 
             for (int i = 0; i < 3; i++)
