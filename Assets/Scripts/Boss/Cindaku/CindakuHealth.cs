@@ -126,6 +126,17 @@ namespace Gurindam.Boss.Cindaku
             StartCoroutine(RestoreHealthRoutine(duration));
         }
 
+        public void SkipToNotch(float notchPercent)
+        {
+            for (int i = 0; i < phaseNotches.Count; i++)
+            {
+                if (phaseNotches[i] >= notchPercent)
+                {
+                    nextNotchIndex = i + 1;
+                }
+            }
+        }
+
         private System.Collections.IEnumerator RestoreHealthRoutine(float duration)
         {
             float startHealth = currentHealth;

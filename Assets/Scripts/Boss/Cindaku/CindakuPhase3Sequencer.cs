@@ -52,6 +52,7 @@ namespace Gurindam.Boss.Cindaku
         private CindakuStateMachine stateMachine;
         private TelegraphHitboxSpawner telegraphSpawner;
         private Coroutine activeSequence;
+        private int dualityDashCount;
 
         private void Awake()
         {
@@ -70,6 +71,7 @@ namespace Gurindam.Boss.Cindaku
 
         public void EnterPhase3()
         {
+            dualityDashCount = 0;
             if (activeSequence != null) StopCoroutine(activeSequence);
             activeSequence = StartCoroutine(Phase3Routine());
         }
@@ -136,21 +138,60 @@ namespace Gurindam.Boss.Cindaku
                 circleHazardData,
                 gameObject);
 
-            // Delayed (0.3s) linear dash hitbox.
+            // Delayed (0.3s) linear dash. Every 3rd dash moves Cindaku's body and is parryable.
             yield return new WaitForSeconds(dashDelay);
             if (stateMachine.CurrentState != CindakuState.NeutralAttack) yield break;
 
-            telegraphSpawner.SpawnTelegraph(
-                TelegraphShape.Line,
-                transform.position + dashRot * Vector3.forward * 5f,
-                dashRot,
-                new Vector3(2f, 1f, 10f),
-                0.7f,
-                linearDashPrefab,
-                linearDashData,
-                gameObject);
+            dualityDashCount++;
+            bool isBodyDash = (dualityDashCount % 3 == 0);
 
-            yield return new WaitForSeconds(0.7f + linearDashData.activeDuration);
+            if (isBodyDash)
+            {
+                BossHitboxData bodyDashData = linearDashData;
+                bodyDashData.isParryable = true;
+                bodyDashData.speed = 0f;
+
+                Vector3 startPos = transform.position;
+                Vector3 endPos = playerTransform != null ? playerTransform.position : startPos + (dashRot * Vector3.forward * 10f);
+                endPos.y = startPos.y;
+                float dashDistance = Vector3.Distance(startPos, endPos);
+                Vector3 midPos = (startPos + endPos) * 0.5f;
+
+                telegraphSpawner.SpawnTelegraph(
+                    TelegraphShape.Line,
+                    midPos,
+                    dashRot,
+                    new Vector3(2f, 1f, Mathf.Max(2f, dashDistance)),
+                    0.7f,
+                    linearDashPrefab,
+                    bodyDashData,
+                    gameObject,
+                    onParried: () => stateMachine.TriggerParryStagger());
+
+                float elapsed = 0f;
+                while (elapsed < bodyDashData.activeDuration)
+                {
+                    if (stateMachine.CurrentState != CindakuState.NeutralAttack) yield break;
+                    elapsed += Time.deltaTime;
+                    float t = bodyDashData.activeDuration > 0f ? Mathf.Clamp01(elapsed / bodyDashData.activeDuration) : 1f;
+                    transform.position = Vector3.Lerp(startPos, endPos, t);
+                    yield return null;
+                }
+            }
+            else
+            {
+                telegraphSpawner.SpawnTelegraph(
+                    TelegraphShape.Line,
+                    transform.position + dashRot * Vector3.forward * 5f,
+                    dashRot,
+                    new Vector3(2f, 1f, 10f),
+                    0.7f,
+                    linearDashPrefab,
+                    linearDashData,
+                    gameObject);
+
+                yield return new WaitForSeconds(0.7f + linearDashData.activeDuration);
+            }
         }
 
         private IEnumerator FinalStandoffRoutine()

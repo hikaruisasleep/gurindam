@@ -77,6 +77,14 @@ namespace Gurindam.Boss.Cindaku
             activeSequence = StartCoroutine(Phase2Routine());
         }
 
+        public void StopPhase2()
+        {
+            StopAllCoroutines();
+            activeSequence = null;
+            CleanupPhantoms();
+            enabled = false;
+        }
+
         private void HandleStateChanged(CindakuState newState)
         {
             if (!enabled) return;
