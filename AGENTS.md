@@ -422,6 +422,7 @@ assets/cindaku-animation
 - Never work directly on `main`.
 - Do not reuse a previous session's branch without explicit permission.
 - Do not switch branches with unrelated uncommitted changes.
+- **Sandbox note:** If the terminal sandbox blocks `.git/` writes (e.g. `fatal: cannot lock ref ... unable to create directory for .git/refs/heads/...`), re-run the Git write command (`git switch -c`, `git commit`, etc.) with `BypassSandbox: true`.
 
 ### 9.2 Commit Discipline
 
