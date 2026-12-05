@@ -43,14 +43,15 @@ public class PlayerDash : MonoBehaviour
 
     public void TickCooldowns(float currentTime)
     {
-        dashCooldownTimer = Mathf.Max(0f, dashCooldown - (currentTime - cooldownStartTime));
+        float effectiveCooldown = dashCooldown * Gurindam.Boons.BoonStatModifiers.GetDashCooldownMultiplier();
+        dashCooldownTimer = Mathf.Max(0f, effectiveCooldown - (currentTime - cooldownStartTime));
 
-        int maxDashes = doubleDash ? 2 : 1;
+        int maxDashes = (doubleDash ? 2 : 1) + Gurindam.Boons.BoonStatModifiers.GetExtraDashCharges();
         if (dashesUsed >= maxDashes && dashCooldownTimer <= 0f)
         {
             dashesUsed = 0;
         }
-        else if (doubleDash && dashesUsed == 1 && currentTime - firstDashTime >= dashCooldown)
+        else if (maxDashes > 1 && dashesUsed > 0 && dashesUsed < maxDashes && currentTime - firstDashTime >= effectiveCooldown)
         {
             dashesUsed = 0;
         }

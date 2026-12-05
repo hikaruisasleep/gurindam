@@ -47,7 +47,8 @@ public class PlayerMovement : MonoBehaviour
     {
         if (rb == null) return;
 
-        float activeMaxSpeed = isAimingRanged ? (maxSpeed * rangedAimSpeedMultiplier) : maxSpeed;
+        float speedMult = Gurindam.Boons.BoonStatModifiers.GetMoveSpeedMultiplier();
+        float activeMaxSpeed = (isAimingRanged ? (maxSpeed * rangedAimSpeedMultiplier) : maxSpeed) * speedMult;
         Vector3 targetVelocity = moveInput * activeMaxSpeed;
 
         Vector3 currentHorizontalVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
