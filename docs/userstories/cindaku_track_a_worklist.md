@@ -1,6 +1,6 @@
 # Cindaku Boss Fight — Track A Worklist (Greybox Mechanics & State Logic)
 
-Source: [cindakubossfight.md](file:///d:/Unity/Projects/Gurindam/docs/userstories/cindakubossfight.md)
+Source: [cindakubossfight.md](cindakubossfight.md)
 
 ## Scope & Existing Codebase Context
 
