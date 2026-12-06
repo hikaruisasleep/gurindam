@@ -1,7 +1,7 @@
 # Project Status
 
-> **Last updated:** 2026-11-18  
-> **Confidence:** Preliminary baseline. Update this file after testing the current Unity project.
+> **Last updated:** 2026-12-06  
+> **Confidence:** Code-inspected baseline (`5c477a9`). Update status to **Implemented** only after in-Editor playtest verification.
 
 ## 1. Project snapshot
 
@@ -14,8 +14,9 @@
 | Common enemy | Basic enemy implementation exists | Implemented, but AI is basic |
 | Enemy spawning | `EnemySpawner` handles enemy population | Implemented, subject to in-game verification |
 | Standard encounter rooms | Five separate scenes using the same general template with different room layouts | Existing; encounter verification pending |
-| Boss arena | Empty colosseum environment | Existing environment only |
-| Boss implementation | No boss script, boss spawning mechanic, boss AI, or attack pattern | Unimplemented |
+| Boss arena (`Dungeon Boss.unity`) | Scene + `CindakuSpawner` / `CindakuStateMachine` / `CindakuHealth` / Phase 1–3 sequencers | Existing, verification pending |
+| Boss implementation | Cindaku Track A greybox state machine, parry-break, and phase 1–3 sequencers exist in `Assets/Scripts/Boss/Cindaku/` | Existing, verification pending |
+| Save / profile system | `SaveManager`, `SaveProfileData`, `SaveProfileStorage` + `SaveSystemTests.cs` | Existing, verification pending |
 | Character dialogue | No dialogue system | Unimplemented |
 | Character-associated power-ups | No power-up system | Unimplemented |
 | Multiple enemy types | Not implemented | Unimplemented |
