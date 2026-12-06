@@ -45,14 +45,23 @@ namespace Gurindam.Boons
         {
             onSelectionComplete = onComplete;
 
-            List<BoonDefinition> pool = new List<BoonDefinition>();
+            int routeTier = BoonManager.Instance != null ? BoonManager.Instance.GetPrincessRouteTier(princess) : 0;
+
+            List<BoonDefinition> allPrincessBoons = new List<BoonDefinition>();
+            List<BoonDefinition> unlockedPool = new List<BoonDefinition>();
             foreach (var b in allBoons)
             {
                 if (b != null && b.Princess == princess)
                 {
-                    pool.Add(b);
+                    allPrincessBoons.Add(b);
+                    if (b.RequiredRouteTier <= routeTier)
+                    {
+                        unlockedPool.Add(b);
+                    }
                 }
             }
+
+            List<BoonDefinition> pool = unlockedPool.Count > 0 ? unlockedPool : allPrincessBoons;
 
             if (pool.Count == 0)
             {
@@ -63,7 +72,7 @@ namespace Gurindam.Boons
 
             if (headerText != null)
             {
-                headerText.text = princess.ToString();
+                headerText.text = routeTier > 0 ? $"{princess} (Tier {routeTier})" : princess.ToString();
             }
 
             // Pick up to 2 distinct boons from this princess's pool
@@ -78,7 +87,7 @@ namespace Gurindam.Boons
                 }
 
                 BoonDefinition boon = choices[i];
-                BoonRarity rarity = RollRarity();
+                BoonRarity rarity = RollRarity(routeTier);
 
                 if (cards[i].button != null)
                 {
@@ -141,12 +150,17 @@ namespace Gurindam.Boons
             return result;
         }
 
-        private static BoonRarity RollRarity()
+        private static BoonRarity RollRarity(int routeTier = 0)
         {
+            int tier = Mathf.Max(0, routeTier);
+            float heroicThreshold = 0.03f + 0.03f * tier;
+            float epicThreshold = 0.15f + 0.05f * tier;
+            float rareThreshold = 0.40f + 0.08f * tier;
+
             float roll = UnityEngine.Random.value;
-            if (roll < 0.03f) return BoonRarity.Heroic;
-            if (roll < 0.15f) return BoonRarity.Epic;
-            if (roll < 0.40f) return BoonRarity.Rare;
+            if (roll < heroicThreshold) return BoonRarity.Heroic;
+            if (roll < epicThreshold) return BoonRarity.Epic;
+            if (roll < rareThreshold) return BoonRarity.Rare;
             return BoonRarity.Common;
         }
     }

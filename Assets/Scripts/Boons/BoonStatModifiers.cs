@@ -10,6 +10,17 @@ namespace Gurindam.Boons
         private static int Stacks(BoonId id) =>
             BoonManager.Instance != null ? BoonManager.Instance.GetStacks(id) : 0;
 
+        public static float GetRarityMultiplier(BoonRarity rarity)
+        {
+            switch (rarity)
+            {
+                case BoonRarity.Rare: return 1.25f;
+                case BoonRarity.Epic: return 1.5f;
+                case BoonRarity.Heroic: return 2.0f;
+                default: return 1.0f;
+            }
+        }
+
         // Mayang Sari
         public static float GetMaxHealthBonus() => Stacks(BoonId.Mayang_MaxHealth) * 25f;
         public static float GetHealOnKillAmount() => Stacks(BoonId.Mayang_HealOnKill) * 10f;

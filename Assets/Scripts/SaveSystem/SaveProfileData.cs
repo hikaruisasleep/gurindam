@@ -5,6 +5,16 @@ using UnityEngine;
 namespace Gurindam.SaveSystem
 {
     /// <summary>
+    /// Tracks how many times a player has accepted boons from a given Puteri route.
+    /// </summary>
+    [Serializable]
+    public class PrincessRouteProgress
+    {
+        public string princessKey = string.Empty;
+        public int selectionsCount = 0;
+    }
+
+    /// <summary>
     /// Serializable data container for a single player save profile.
     /// </summary>
     [Serializable]
@@ -22,6 +32,10 @@ namespace Gurindam.SaveSystem
         public List<string> unlockedAbilities = new List<string>();
         public List<string> collectedGurindamFragments = new List<string>();
 
+        [Header("Dialogue & Boon Routes")]
+        public List<string> seenDialogueSequenceIds = new List<string>();
+        public List<PrincessRouteProgress> princessRoutes = new List<PrincessRouteProgress>();
+
         public DateTime GetLastPlayedUtc()
         {
             if (DateTime.TryParse(lastPlayedUtc, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed))
@@ -34,6 +48,79 @@ namespace Gurindam.SaveSystem
         public void TouchLastPlayed()
         {
             lastPlayedUtc = DateTime.UtcNow.ToString("O");
+        }
+
+        public bool HasSeenDialogue(string sequenceId)
+        {
+            if (string.IsNullOrEmpty(sequenceId) || seenDialogueSequenceIds == null)
+            {
+                return false;
+            }
+
+            return seenDialogueSequenceIds.Contains(sequenceId);
+        }
+
+        public bool MarkDialogueSeen(string sequenceId)
+        {
+            if (string.IsNullOrEmpty(sequenceId))
+            {
+                return false;
+            }
+
+            seenDialogueSequenceIds ??= new List<string>();
+            if (seenDialogueSequenceIds.Contains(sequenceId))
+            {
+                return false;
+            }
+
+            seenDialogueSequenceIds.Add(sequenceId);
+            return true;
+        }
+
+        public int GetPrincessRouteCount(string princessKey)
+        {
+            if (string.IsNullOrEmpty(princessKey) || princessRoutes == null)
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < princessRoutes.Count; i++)
+            {
+                PrincessRouteProgress entry = princessRoutes[i];
+                if (entry != null && entry.princessKey == princessKey)
+                {
+                    return entry.selectionsCount;
+                }
+            }
+
+            return 0;
+        }
+
+        public int IncrementPrincessRoute(string princessKey)
+        {
+            if (string.IsNullOrEmpty(princessKey))
+            {
+                return 0;
+            }
+
+            princessRoutes ??= new List<PrincessRouteProgress>();
+            for (int i = 0; i < princessRoutes.Count; i++)
+            {
+                PrincessRouteProgress entry = princessRoutes[i];
+                if (entry != null && entry.princessKey == princessKey)
+                {
+                    entry.selectionsCount++;
+                    return entry.selectionsCount;
+                }
+            }
+
+            var created = new PrincessRouteProgress
+            {
+                princessKey = princessKey,
+                selectionsCount = 1
+            };
+            princessRoutes.Add(created);
+            return created.selectionsCount;
         }
     }
 }

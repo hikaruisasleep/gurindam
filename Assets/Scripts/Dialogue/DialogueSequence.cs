@@ -14,8 +14,14 @@ namespace Gurindam.Dialogue
         [SerializeField] private bool pauseGameplay = true;
         [SerializeField] private List<DialogueLine> lines = new List<DialogueLine>();
 
+        [Header("Route Conditions")]
+        [SerializeField] private int minRouteCount = 0;
+        [SerializeField] private bool playOnce = false;
+
         public string SequenceId => sequenceId;
         public bool PauseGameplay => pauseGameplay;
         public IReadOnlyList<DialogueLine> Lines => lines;
+        public int MinRouteCount => minRouteCount;
+        public bool PlayOnce => playOnce;
     }
 }

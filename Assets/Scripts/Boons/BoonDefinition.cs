@@ -25,6 +25,9 @@ namespace Gurindam.Boons
         [SerializeField] private float baseValue = 1f;
         [SerializeField] private float perStackValue = 0.5f;
 
+        [Header("Route Progression")]
+        [SerializeField] private int requiredRouteTier = 0;
+
         public BoonPrincess Princess => princess;
         public BoonId BoonId => boonId;
         public string DisplayName => displayName;
@@ -34,6 +37,7 @@ namespace Gurindam.Boons
         public Sprite Icon => icon;
         public float BaseValue => baseValue;
         public float PerStackValue => perStackValue;
+        public int RequiredRouteTier => requiredRouteTier;
 
         public float GetValueForStacks(int stacks)
         {
@@ -43,6 +47,11 @@ namespace Gurindam.Boons
             }
 
             return baseValue + perStackValue * (stacks - 1);
+        }
+
+        public float GetScaledValue(int stacks, BoonRarity rarity)
+        {
+            return GetValueForStacks(stacks) * BoonStatModifiers.GetRarityMultiplier(rarity);
         }
     }
 }

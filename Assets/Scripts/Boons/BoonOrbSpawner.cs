@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Gurindam.Dialogue;
+using Gurindam.SaveSystem;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,10 +13,20 @@ namespace Gurindam.Boons
     /// </summary>
     public class BoonOrbSpawner : MonoBehaviour
     {
+        [Serializable]
+        public struct PrincessDialoguePool
+        {
+            public BoonPrincess princess;
+            public List<DialogueSequence> sequences;
+        }
+
         [Header("References")]
         [SerializeField] private EnemySpawner enemySpawner;
         [SerializeField] private BoonOrb orbPrefab;
         [SerializeField] private BoonSelectionUI selectionUI;
+
+        [Header("Dialogue Integration")]
+        [SerializeField] private List<PrincessDialoguePool> princessDialogues = new List<PrincessDialoguePool>();
 
         [Header("Layout")]
         [SerializeField] private float spawnRadius = 3.5f;
@@ -114,6 +126,20 @@ namespace Gurindam.Boons
 
         private void HandleOrbInteracted(BoonOrb orb)
         {
+            BoonPrincess princess = orb.Princess;
+            DialogueSequence sequence = FindBestDialogueForPrincess(princess);
+
+            if (sequence != null && DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.StartDialogue(sequence, () => OpenSelectionForPrincess(princess));
+                return;
+            }
+
+            OpenSelectionForPrincess(princess);
+        }
+
+        private void OpenSelectionForPrincess(BoonPrincess princess)
+        {
             if (selectionUI == null)
             {
                 selectionUI = FindFirstObjectByType<BoonSelectionUI>(FindObjectsInactive.Include);
@@ -121,12 +147,36 @@ namespace Gurindam.Boons
 
             if (selectionUI != null)
             {
-                selectionUI.OpenForPrincess(orb.Princess, ClearActiveOrbs);
+                selectionUI.OpenForPrincess(princess, ClearActiveOrbs);
             }
             else
             {
                 ClearActiveOrbs();
             }
+        }
+
+        private DialogueSequence FindBestDialogueForPrincess(BoonPrincess princess)
+        {
+            for (int i = 0; i < princessDialogues.Count; i++)
+            {
+                if (princessDialogues[i].princess != princess)
+                {
+                    continue;
+                }
+
+                int routeCount = BoonManager.Instance != null
+                    ? BoonManager.Instance.GetPrincessTotalRouteCount(princess)
+                    : 0;
+
+                Func<string, bool> hasSeen = id =>
+                    SaveManager.Instance != null &&
+                    SaveManager.Instance.ActiveProfile != null &&
+                    SaveManager.Instance.ActiveProfile.HasSeenDialogue(id);
+
+                return DialogueSequenceSelector.SelectBestSequence(princessDialogues[i].sequences, routeCount, hasSeen);
+            }
+
+            return null;
         }
 
         private void ClearActiveOrbs()

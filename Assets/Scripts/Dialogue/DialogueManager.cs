@@ -1,4 +1,5 @@
 using System;
+using Gurindam.SaveSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -212,6 +213,17 @@ namespace Gurindam.Dialogue
             {
                 Cursor.visible = cursorWasVisible;
                 Cursor.lockState = previousCursorLockMode;
+            }
+
+            if (finishedSequence != null &&
+                !string.IsNullOrEmpty(finishedSequence.SequenceId) &&
+                SaveManager.Instance != null &&
+                SaveManager.Instance.ActiveProfile != null)
+            {
+                if (SaveManager.Instance.ActiveProfile.MarkDialogueSeen(finishedSequence.SequenceId))
+                {
+                    SaveManager.Instance.SaveActiveProfile();
+                }
             }
 
             OnDialogueEnded?.Invoke(finishedSequence);

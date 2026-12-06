@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Gurindam.SaveSystem;
 using UnityEngine;
 
 namespace Gurindam.Boons
 {
     /// <summary>
-    /// Tracks active mid-run Puteri Tujuh boons and their stack counts.
+    /// Tracks active mid-run Puteri Tujuh boons, stack counts, and Puteri route progression.
     /// </summary>
     public class BoonManager : MonoBehaviour
     {
@@ -13,8 +14,10 @@ namespace Gurindam.Boons
 
         private readonly Dictionary<BoonId, int> activeStacks = new Dictionary<BoonId, int>();
         private readonly Dictionary<BoonId, BoonDefinition> definitions = new Dictionary<BoonId, BoonDefinition>();
+        private readonly Dictionary<BoonPrincess, int> runPrincessCounts = new Dictionary<BoonPrincess, int>();
 
         public event Action<BoonDefinition, int> OnBoonGranted;
+        public event Action<BoonPrincess, int> OnRouteAdvanced;
         public event Action OnBoonsCleared;
 
         private void Awake()
@@ -47,7 +50,18 @@ namespace Gurindam.Boons
             int newCount = GetStacks(boon.BoonId) + 1;
             activeStacks[boon.BoonId] = newCount;
 
+            runPrincessCounts.TryGetValue(boon.Princess, out int currentRunCount);
+            runPrincessCounts[boon.Princess] = currentRunCount + 1;
+
+            int totalRouteCount = runPrincessCounts[boon.Princess];
+            if (SaveManager.Instance != null && SaveManager.Instance.ActiveProfile != null)
+            {
+                totalRouteCount = SaveManager.Instance.ActiveProfile.IncrementPrincessRoute(boon.Princess.ToString());
+                SaveManager.Instance.SaveActiveProfile();
+            }
+
             OnBoonGranted?.Invoke(boon, newCount);
+            OnRouteAdvanced?.Invoke(boon.Princess, totalRouteCount);
         }
 
         public int GetStacks(BoonId id)
@@ -65,10 +79,39 @@ namespace Gurindam.Boons
             return definitions.TryGetValue(id, out BoonDefinition def) ? def : null;
         }
 
+        public int GetPrincessRunCount(BoonPrincess princess)
+        {
+            return runPrincessCounts.TryGetValue(princess, out int count) ? count : 0;
+        }
+
+        public int GetPrincessTotalRouteCount(BoonPrincess princess)
+        {
+            if (SaveManager.Instance != null && SaveManager.Instance.ActiveProfile != null)
+            {
+                return SaveManager.Instance.ActiveProfile.GetPrincessRouteCount(princess.ToString());
+            }
+
+            return GetPrincessRunCount(princess);
+        }
+
+        public int GetPrincessRouteTier(BoonPrincess princess)
+        {
+            return ComputeRouteTier(GetPrincessTotalRouteCount(princess));
+        }
+
+        public static int ComputeRouteTier(int totalSelections)
+        {
+            if (totalSelections >= 5) return 3;
+            if (totalSelections >= 3) return 2;
+            if (totalSelections >= 1) return 1;
+            return 0;
+        }
+
         public void ClearRunBoons()
         {
             activeStacks.Clear();
             definitions.Clear();
+            runPrincessCounts.Clear();
             OnBoonsCleared?.Invoke();
         }
     }
