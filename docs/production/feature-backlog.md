@@ -1,13 +1,13 @@
 # Feature Backlog
 
-> **Last updated:** 2026-11-18  
+> **Last updated:** 2026-12-07  
 > **Ordering:** Preserves the priority order supplied by the project owner.
 
 The ranking below is the current priority order, not a claim that every feature has already been fully estimated or decomposed.
 
 ## Priority 1 — Character dialogue system for lore and cultural elements
 
-**Current state:** Unimplemented.
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `SaveProfileData` seen-dialogue persistence, `Speaker_*.asset`, and 5 authored `Seq_*.asset` sequences).
 
 **Design intent:** Hades-style character conversations, where characters have identity, personality, authored dialogue, and continuity across encounters.
 
@@ -32,7 +32,7 @@ Dialogue and power acquisition are intended to work together. Characters should 
 
 ## Priority 2 — Functional boss encounter
 
-**Current state:** Unimplemented. The boss room is an empty colosseum environment. There is no boss script, boss spawning mechanic, boss AI, or boss attack pattern.
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`CindakuHealth`, `CindakuStateMachine`, `BossAttackHitbox`, `TelegraphHitboxSpawner`, `CindakuPhase1-3Sequencer`, `CindakuSpawner`, and `CindakuBossTests.cs`).
 
 **Required work areas:**
 - Boss entity and health/damage integration.
@@ -52,7 +52,7 @@ Dialogue and power acquisition are intended to work together. Characters should 
 
 ## Priority 3 — Character-associated power-up system
 
-**Current state:** Unimplemented.
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking & rarity scaling, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence).
 
 **Design intent:** A character-route progression system inspired by Hades and Elysian Realm's repeated selection of a character's powers.
 
@@ -85,7 +85,7 @@ There is one playable protagonist. Other characters are sources of powers. Repea
 
 ## Priority 4 — Multiple enemy types
 
-**Current state:** Unimplemented.
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile`, and prefabs in `Assets/Prefabs/Enemies/`).
 
 **Design intent:** Add distinct enemy archetypes that create meaningfully different encounter situations.
 
@@ -100,7 +100,7 @@ There is one playable protagonist. Other characters are sources of powers. Repea
 
 ## Priority 5 — Better common enemy AI
 
-**Current state:** Basic enemy AI exists; improvements are unimplemented.
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`Enemy.cs` upgraded with `EnemyAIState` (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`), `OverlapSphereNonAlloc` separation, and knockback resistance).
 
 **Design intent:** Improve common-enemy behavior enough to create readable, engaging combat.
 
@@ -113,7 +113,7 @@ There is one playable protagonist. Other characters are sources of powers. Repea
 
 ## Priority 6 — More sophisticated spawning algorithm
 
-**Current state:** Basic `EnemySpawner` exists. More sophisticated spawning is not implemented.
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`EnemySpawner` + `SpawnPatternCalculator` supporting 7 patterns, mixed `WaveSpawnEntry` composition, and anti-overlap spacing).
 
 **Potential enhancements:**
 - Additional spawn geometries.

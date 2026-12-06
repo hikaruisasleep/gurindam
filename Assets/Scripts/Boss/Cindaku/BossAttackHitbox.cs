@@ -61,7 +61,10 @@ namespace Gurindam.Boss.Cindaku
             this.hasBeenParried = false;
             this.hitTargets.Clear();
 
-            Destroy(gameObject, this.activeDuration);
+            if (Application.isPlaying)
+            {
+                Destroy(gameObject, this.activeDuration);
+            }
         }
 
         private void Update()
