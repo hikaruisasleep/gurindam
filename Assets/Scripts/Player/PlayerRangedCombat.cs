@@ -12,6 +12,7 @@ public class PlayerRangedCombat : MonoBehaviour
     public LineRenderer aimGhostLineRenderer;
     public float chargedAttackDuration = 0.5f;
     public float rangedAttackRange = 10f;
+    [SerializeField] private float rangedAttackCooldown = 2.0f;
     public Color chargingColor = Color.red;
     public Color chargedColor = Color.green;
     public Color ghostLineColor = new Color(0.5f, 0.5f, 0.5f, 0.2f);
@@ -32,9 +33,18 @@ public class PlayerRangedCombat : MonoBehaviour
     private float zoomResetStartPercent = 0f;
     private float zoomInProgress = 1f;
     private bool wasAimingRanged = false;
+    private float rangedCooldownTimer = 0f;
+
+    public float EffectiveChargeDuration =>
+        chargedAttackDuration * Gurindam.Boons.BoonStatModifiers.GetRangedChargeDurationMultiplier();
 
     public bool IsAimingRanged => isAimingRanged;
     public float CurrentZoomPercent => currentZoomPercent;
+
+    public void RefundRangedCooldown(float seconds)
+    {
+        rangedCooldownTimer = Mathf.Max(0f, rangedCooldownTimer - seconds);
+    }
 
     public void Initialize()
     {
@@ -59,7 +69,12 @@ public class PlayerRangedCombat : MonoBehaviour
         float deltaTime,
         PlayerAnimatorController animController)
     {
-        if (controlsEnabled && altPressedThisFrame)
+        if (rangedCooldownTimer > 0f)
+        {
+            rangedCooldownTimer = Mathf.Max(0f, rangedCooldownTimer - deltaTime);
+        }
+
+        if (controlsEnabled && altPressedThisFrame && rangedCooldownTimer <= 0f)
         {
             isAimingRanged = true;
             altAttackHoldStartTime = currentTime;
@@ -89,7 +104,8 @@ public class PlayerRangedCombat : MonoBehaviour
             }
 
             Vector3 targetAimPos = playerFootPos + aimDir * rangedAttackRange;
-            float chargePercent = chargedAttackDuration > 0f ? Mathf.Clamp01((currentTime - altAttackHoldStartTime) / chargedAttackDuration) : 1f;
+            float effCharge = EffectiveChargeDuration;
+            float chargePercent = effCharge > 0f ? Mathf.Clamp01((currentTime - altAttackHoldStartTime) / effCharge) : 1f;
             bool isCharged = chargePercent >= 1.0f;
 
             if (aimGhostLineRenderer != null)
@@ -123,7 +139,7 @@ public class PlayerRangedCombat : MonoBehaviour
 
                 DisableAimRenderers();
 
-                if (currentTime - altAttackHoldStartTime >= chargedAttackDuration)
+                if (currentTime - altAttackHoldStartTime >= EffectiveChargeDuration)
                 {
                     FireRangedAttack(targetAimPos);
                     animController?.TriggerChargeAttackRelease();
@@ -138,7 +154,8 @@ public class PlayerRangedCombat : MonoBehaviour
 
         if (isAimingRanged)
         {
-            currentZoomPercent = chargedAttackDuration > 0f ? Mathf.Clamp01((currentTime - altAttackHoldStartTime) / chargedAttackDuration) : 1f;
+            float effDur = EffectiveChargeDuration;
+            currentZoomPercent = effDur > 0f ? Mathf.Clamp01((currentTime - altAttackHoldStartTime) / effDur) : 1f;
             wasAimingRanged = true;
         }
         else
@@ -215,9 +232,23 @@ public class PlayerRangedCombat : MonoBehaviour
             fireDir = transform.forward;
         }
 
+        rangedCooldownTimer = rangedAttackCooldown;
         Hurtbox projectile = Instantiate(rangedAttackPrefab, spawnPos, Quaternion.LookRotation(fireDir));
+        projectile.ConfigureAttack(HurtboxAttackType.Ranged, false, HandleRangedProjectileFinished);
         projectile.Initialize(gameObject, fireDir);
 
         Debug.Log("Fired Ranged Attack (Inscribed Gurindam) towards: " + targetPosition);
+    }
+
+    private void HandleRangedProjectileFinished(int hitCount)
+    {
+        if (hitCount >= 2)
+        {
+            float refund = Gurindam.Boons.BoonStatModifiers.GetMultiHitCooldownRefundSeconds();
+            if (refund > 0f)
+            {
+                RefundRangedCooldown(refund);
+            }
+        }
     }
 }

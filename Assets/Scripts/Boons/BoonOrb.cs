@@ -1,0 +1,75 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Gurindam.Boons
+{
+    /// <summary>
+    /// World-space orb representing one of the 4 offered Puteri after clearing all waves.
+    /// </summary>
+    [RequireComponent(typeof(Collider))]
+    public class BoonOrb : MonoBehaviour
+    {
+        [SerializeField] private bool requireInteractKey = true;
+
+        private BoonPrincess princess;
+        private Action<BoonOrb> onInteracted;
+        private bool playerInRange;
+        private bool consumed;
+
+        public BoonPrincess Princess => princess;
+
+        public void Initialize(BoonPrincess assignedPrincess, Action<BoonOrb> interactedCallback)
+        {
+            princess = assignedPrincess;
+            onInteracted = interactedCallback;
+            consumed = false;
+        }
+
+        private void Update()
+        {
+            if (consumed || !playerInRange || !requireInteractKey)
+            {
+                return;
+            }
+
+            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            {
+                Interact();
+            }
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (consumed || !other.CompareTag("Player"))
+            {
+                return;
+            }
+
+            playerInRange = true;
+            if (!requireInteractKey)
+            {
+                Interact();
+            }
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (other.CompareTag("Player"))
+            {
+                playerInRange = false;
+            }
+        }
+
+        private void Interact()
+        {
+            if (consumed)
+            {
+                return;
+            }
+
+            consumed = true;
+            onInteracted?.Invoke(this);
+        }
+    }
+}

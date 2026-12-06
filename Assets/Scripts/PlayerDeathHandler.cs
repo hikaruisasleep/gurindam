@@ -1,5 +1,7 @@
 using System.Collections;
+using Gurindam.Boons;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerDeathHandler : MonoBehaviour
 {
@@ -9,6 +11,9 @@ public class PlayerDeathHandler : MonoBehaviour
 
     [Tooltip("The Canvas/Panel UI overlay to enable when the game freezes")]
     public GameObject deathUIOverlay;
+
+    [Header("Scene Flow")]
+    [SerializeField] private string arenaSceneName = "Arena";
 
     private Coroutine deathCoroutine;
     private float defaultFixedDeltaTime;
@@ -73,6 +78,21 @@ public class PlayerDeathHandler : MonoBehaviour
             deathUIOverlay.SetActive(true);
         }
 
+        BoonManager.Instance?.ClearRunBoons();
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+
         deathCoroutine = null;
+    }
+
+    /// <summary>
+    /// Clears run boons, restores time scale, and returns to the Arena scene.
+    /// </summary>
+    public void ReturnToArena()
+    {
+        BoonManager.Instance?.ClearRunBoons();
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = defaultFixedDeltaTime;
+        SceneManager.LoadScene(arenaSceneName);
     }
 }
