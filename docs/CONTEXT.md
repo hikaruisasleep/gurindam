@@ -10,7 +10,7 @@ Catalog for `docs/`. Existing file paths are preserved so external or historical
 ## Production Records (`live`)
 
 - [release-scope.md](production/release-scope.md) — committed academic submission boundary and acceptance checklist.
-- [project-status.md](production/project-status.md) — baseline implementation status. *Note:* dated `2026-11-18` (predates Cindaku boss scripts and `SaveSystem` on `main`); update only after in-Editor playtest verification per [PROJECT.md](PROJECT.md).
+- [project-status.md](production/project-status.md) — baseline implementation status (updated `2026-12-06` for Cindaku boss scripts & `SaveSystem` as *Existing, verification pending* per [PROJECT.md](PROJECT.md)).
 - [feature-backlog.md](production/feature-backlog.md) — prioritized outstanding features.
 - [decision-log.md](production/decision-log.md) — architectural and scope decisions.
 
