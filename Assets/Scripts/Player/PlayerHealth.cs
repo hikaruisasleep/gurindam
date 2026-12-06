@@ -181,6 +181,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         }
     }
 
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || currentHealth <= 0f) return;
+
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        onHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
     private void Die()
     {
         Debug.Log("Player has died!");

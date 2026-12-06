@@ -20,6 +20,7 @@ public class Player : MonoBehaviour, IDamageable
     [SerializeField] private PlayerRangedCombat rangedCombat;
     [SerializeField] private PlayerHealth health;
     [SerializeField] private PlayerAnimatorController animatorController;
+    [SerializeField] private Gurindam.Boons.PlayerBoonRuntime boonRuntime;
 
     [Header("Player Events")]
     public UnityEvent onTakeDamage;
@@ -61,6 +62,8 @@ public class Player : MonoBehaviour, IDamageable
         if (rangedCombat == null) rangedCombat = GetComponent<PlayerRangedCombat>();
         if (health == null) health = GetComponent<PlayerHealth>();
         if (animatorController == null) animatorController = GetComponent<PlayerAnimatorController>();
+        if (boonRuntime == null) boonRuntime = GetComponent<Gurindam.Boons.PlayerBoonRuntime>();
+        if (boonRuntime == null) boonRuntime = gameObject.AddComponent<Gurindam.Boons.PlayerBoonRuntime>();
     }
 
     private void Start()
@@ -79,6 +82,7 @@ public class Player : MonoBehaviour, IDamageable
         movement?.Initialize(mainCamera);
         dash?.Initialize();
         animatorController?.Initialize();
+        boonRuntime?.Initialize(health);
     }
 
     private void OnDestroy()
@@ -131,6 +135,7 @@ public class Player : MonoBehaviour, IDamageable
         }
 
         health?.TickIframes(Time.deltaTime, currentTime);
+        boonRuntime?.Tick(Time.deltaTime);
     }
 
     private void FixedUpdate()
@@ -140,6 +145,7 @@ public class Player : MonoBehaviour, IDamageable
 
         groundSuspension?.FixedTickSuspension(isDashActive);
         dash?.UpdateCollisionPhasing(currentTime);
+        dash?.TickDashTrample(currentTime);
 
         Vector2 moveValue = inputHandler != null ? inputHandler.ReadMoveInput() : Vector2.zero;
         Vector3 moveInput = movement != null ? movement.ComputeCameraRelativeMoveInput(moveValue) : Vector3.zero;
@@ -168,6 +174,7 @@ public class Player : MonoBehaviour, IDamageable
             {
                 rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: player dashed.");
                 animatorController?.TriggerDash();
+                boonRuntime?.RegisterDashExecuted();
             });
         }
 

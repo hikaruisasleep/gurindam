@@ -94,6 +94,7 @@ namespace Gurindam.Boss.Cindaku
 
             if (currentHealth <= 0f)
             {
+                Gurindam.Boons.BoonCombatEvents.RaiseEnemyKilled(gameObject, damageInfo.attacker);
                 OnDeath?.Invoke();
             }
         }
