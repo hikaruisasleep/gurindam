@@ -20,6 +20,8 @@ public class Player : MonoBehaviour, IDamageable
     [SerializeField] private PlayerRangedCombat rangedCombat;
     [SerializeField] private PlayerHealth health;
     [SerializeField] private PlayerAnimatorController animatorController;
+    [SerializeField] private PlayerBlowback blowback;
+    [SerializeField] private Gurindam.Boons.PlayerBoonRuntime boonRuntime;
 
     [Header("Player Events")]
     public UnityEvent onTakeDamage;
@@ -40,6 +42,8 @@ public class Player : MonoBehaviour, IDamageable
     public bool chargeAttackRelease => animatorController != null && animatorController.chargeAttackRelease;
     public int meleeAttackStage => animatorController != null ? animatorController.meleeAttackStage : 0;
     public bool isMeleeAttack => animatorController != null && animatorController.isMeleeAttack;
+    public PlayerBlowbackState BlowbackState => blowback != null ? blowback.CurrentState : PlayerBlowbackState.None;
+    public bool IsInBlowback => blowback != null && blowback.IsActive;
 
     private Transform mainCamera;
     private bool eventsBound;
@@ -61,6 +65,10 @@ public class Player : MonoBehaviour, IDamageable
         if (rangedCombat == null) rangedCombat = GetComponent<PlayerRangedCombat>();
         if (health == null) health = GetComponent<PlayerHealth>();
         if (animatorController == null) animatorController = GetComponent<PlayerAnimatorController>();
+        if (blowback == null) blowback = GetComponent<PlayerBlowback>();
+        if (blowback == null) blowback = gameObject.AddComponent<PlayerBlowback>();
+        if (boonRuntime == null) boonRuntime = GetComponent<Gurindam.Boons.PlayerBoonRuntime>();
+        if (boonRuntime == null) boonRuntime = gameObject.AddComponent<Gurindam.Boons.PlayerBoonRuntime>();
     }
 
     private void Start()
@@ -71,14 +79,19 @@ public class Player : MonoBehaviour, IDamageable
         BindHealthEvents();
 
         inputHandler?.Initialize();
+        blowback?.Initialize();
         health?.Initialize(
-            () => dash != null && dash.IsDashActive(Time.time),
-            () => SetControlsEnabled(false));
+            () => (dash != null && dash.IsDashActive(Time.time)) || (blowback != null && blowback.IsInvulnerable),
+            () => SetControlsEnabled(false),
+            HandleBlowbackDamage);
         rangedCombat?.Initialize();
         groundSuspension?.Initialize();
         movement?.Initialize(mainCamera);
         dash?.Initialize();
         animatorController?.Initialize();
+        boonRuntime?.Initialize(health);
+
+        BindBlowbackEvents();
     }
 
     private void OnDestroy()
@@ -90,6 +103,7 @@ public class Player : MonoBehaviour, IDamageable
             health.onDeath.RemoveListener(HandleDeath);
             eventsBound = false;
         }
+        UnbindBlowbackEvents();
     }
 
     private void BindHealthEvents()
@@ -103,7 +117,55 @@ public class Player : MonoBehaviour, IDamageable
 
     private void HandleHealthChanged(float current, float max) => onHealthChanged?.Invoke(current, max);
     private void HandleTakeDamage() => onTakeDamage?.Invoke();
-    private void HandleDeath() => onDeath?.Invoke();
+    private void HandleDeath()
+    {
+        blowback?.ResetState();
+        onDeath?.Invoke();
+    }
+
+    private void BindBlowbackEvents()
+    {
+        if (blowback == null) return;
+        blowback.OnStateChanged -= HandleBlowbackStateChanged;
+        blowback.OnStateChanged += HandleBlowbackStateChanged;
+        blowback.OnLaunched -= HandleBlowbackLaunched;
+        blowback.OnLaunched += HandleBlowbackLaunched;
+        blowback.OnUkemiTriggered -= HandleUkemiTriggered;
+        blowback.OnUkemiTriggered += HandleUkemiTriggered;
+    }
+
+    private void UnbindBlowbackEvents()
+    {
+        if (blowback == null) return;
+        blowback.OnStateChanged -= HandleBlowbackStateChanged;
+        blowback.OnLaunched -= HandleBlowbackLaunched;
+        blowback.OnUkemiTriggered -= HandleUkemiTriggered;
+    }
+
+    private void HandleBlowbackStateChanged(PlayerBlowbackState state)
+    {
+        animatorController?.SetBlowbackState(state);
+    }
+
+    private void HandleBlowbackLaunched(Vector3 _, float __)
+    {
+        rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: player blown back.");
+    }
+
+    private void HandleUkemiTriggered()
+    {
+        animatorController?.TriggerUkemi();
+    }
+
+    private void HandleBlowbackDamage(DamageInfo damageInfo)
+    {
+        blowback?.EvaluateDamageHit(damageInfo.damage, damageInfo.hitDirection, damageInfo.knockbackForce, Time.time);
+    }
+
+    public void TriggerBlowback(Vector3 direction, float force)
+    {
+        blowback?.TriggerBlowback(direction, force);
+    }
 
     private void Update()
     {
@@ -118,7 +180,7 @@ public class Player : MonoBehaviour, IDamageable
             inputHandler.ClearExpiredAttackBuffer(currentTime, meleeCombat.inputBufferWindow);
         }
 
-        if (rangedCombat != null && inputHandler != null)
+        if (rangedCombat != null && inputHandler != null && !IsInBlowback)
         {
             rangedCombat.TickRanged(
                 inputHandler.ControlsEnabled,
@@ -131,18 +193,44 @@ public class Player : MonoBehaviour, IDamageable
         }
 
         health?.TickIframes(Time.deltaTime, currentTime);
+        blowback?.PruneExpiredMinorHits(currentTime);
+        boonRuntime?.Tick(Time.deltaTime);
     }
 
     private void FixedUpdate()
     {
         float currentTime = Time.time;
         bool isDashActive = dash != null && dash.IsDashActive(currentTime);
+        bool isBlowbackLaunching = blowback != null && blowback.IsLaunching;
 
-        groundSuspension?.FixedTickSuspension(isDashActive);
+        groundSuspension?.FixedTickSuspension(isDashActive, isBlowbackLaunching);
         dash?.UpdateCollisionPhasing(currentTime);
+        dash?.TickDashTrample(currentTime);
 
         Vector2 moveValue = inputHandler != null ? inputHandler.ReadMoveInput() : Vector2.zero;
         Vector3 moveInput = movement != null ? movement.ComputeCameraRelativeMoveInput(moveValue) : Vector3.zero;
+
+        if (blowback != null && blowback.IsActive)
+        {
+            bool dashRequested = inputHandler != null && inputHandler.ConsumeDashRequest();
+            inputHandler?.ConsumeAttackRequest();
+            bool isGrounded = groundSuspension == null || groundSuspension.IsGrounded;
+
+            blowback.FixedTick(Time.fixedDeltaTime, isGrounded, dashRequested, moveInput, currentTime, ukemiDir =>
+            {
+                dash?.ExecuteUkemiDash(ukemiDir, currentTime, () =>
+                {
+                    rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: ukemi dash.");
+                    animatorController?.TriggerDash();
+                    boonRuntime?.RegisterDashExecuted();
+                });
+            });
+
+            animatorController?.SetWalking(false);
+            animatorController?.SetDashing(dash != null && dash.IsDashActive(currentTime));
+            return;
+        }
+
         bool isAimingRanged = rangedCombat != null && rangedCombat.IsAimingRanged;
         bool hasActiveHurtbox = meleeCombat != null && meleeCombat.HasActiveHurtbox;
 
@@ -168,6 +256,7 @@ public class Player : MonoBehaviour, IDamageable
             {
                 rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: player dashed.");
                 animatorController?.TriggerDash();
+                boonRuntime?.RegisterDashExecuted();
             });
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -27,6 +28,12 @@ public class PlayerDash : MonoBehaviour
     public LayerMask enemyLayer;
     public LayerMask ObjectPhasingLayer;
 
+    [Header("Dash Trample")]
+    [SerializeField] private float trampleRadius = 1.25f;
+
+    private readonly Collider[] trampleBuffer = new Collider[16];
+    private readonly HashSet<IDamageable> trampledThisDash = new HashSet<IDamageable>();
+
     public bool CanDash => canDash;
     public float DashCooldownTimer => dashCooldownTimer;
     public int DashesUsed => dashesUsed;
@@ -43,14 +50,15 @@ public class PlayerDash : MonoBehaviour
 
     public void TickCooldowns(float currentTime)
     {
-        dashCooldownTimer = Mathf.Max(0f, dashCooldown - (currentTime - cooldownStartTime));
+        float effectiveCooldown = dashCooldown * Gurindam.Boons.BoonStatModifiers.GetDashCooldownMultiplier();
+        dashCooldownTimer = Mathf.Max(0f, effectiveCooldown - (currentTime - cooldownStartTime));
 
-        int maxDashes = doubleDash ? 2 : 1;
+        int maxDashes = (doubleDash ? 2 : 1) + Gurindam.Boons.BoonStatModifiers.GetExtraDashCharges();
         if (dashesUsed >= maxDashes && dashCooldownTimer <= 0f)
         {
             dashesUsed = 0;
         }
-        else if (doubleDash && dashesUsed == 1 && currentTime - firstDashTime >= dashCooldown)
+        else if (maxDashes > 1 && dashesUsed > 0 && dashesUsed < maxDashes && currentTime - firstDashTime >= effectiveCooldown)
         {
             dashesUsed = 0;
         }
@@ -81,6 +89,7 @@ public class PlayerDash : MonoBehaviour
         }
 
         lastDashTime = currentTime;
+        trampledThisDash.Clear();
         onDashExecuted?.Invoke();
 
         dashesUsed++;
@@ -89,13 +98,75 @@ public class PlayerDash : MonoBehaviour
             firstDashTime = currentTime;
         }
 
-        int maxDashes = doubleDash ? 2 : 1;
+        int maxDashes = (doubleDash ? 2 : 1) + Gurindam.Boons.BoonStatModifiers.GetExtraDashCharges();
         if (dashesUsed >= maxDashes)
         {
             cooldownStartTime = currentTime;
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Executes an immediate Ukemi recovery dash without requiring prior movement or consuming a dash charge.
+    /// </summary>
+    public void ExecuteUkemiDash(Vector3 dashDirection, float currentTime, Action onDashExecuted = null)
+    {
+        Vector3 dir = dashDirection;
+        dir.y = 0f;
+        if (dir.sqrMagnitude <= 0.0001f)
+        {
+            dir = transform.forward;
+            dir.y = 0f;
+        }
+        if (dir.sqrMagnitude <= 0.0001f)
+        {
+            dir = Vector3.forward;
+        }
+        dir.Normalize();
+
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.AddForce(dir * dashForce, ForceMode.Impulse);
+        }
+
+        transform.rotation = Quaternion.LookRotation(dir);
+        lastDashTime = currentTime;
+        trampledThisDash.Clear();
+        onDashExecuted?.Invoke();
+    }
+
+    public void TickDashTrample(float currentTime)
+    {
+        if (!IsDashActive(currentTime) || !Gurindam.Boons.BoonStatModifiers.HasDashTrample())
+        {
+            return;
+        }
+
+        float trampleDamage = Gurindam.Boons.BoonStatModifiers.GetDashTrampleDamage();
+        int count = Physics.OverlapSphereNonAlloc(transform.position, trampleRadius, trampleBuffer, enemyLayer);
+        for (int i = 0; i < count; i++)
+        {
+            Collider col = trampleBuffer[i];
+            if (col == null) continue;
+
+            IDamageable target = col.GetComponentInParent<IDamageable>();
+            if (target == null || trampledThisDash.Contains(target) || ReferenceEquals(target, gameObject)) continue;
+
+            Component targetComp = target as Component;
+            if (targetComp != null && targetComp.gameObject == gameObject) continue;
+
+            trampledThisDash.Add(target);
+            DamageInfo info = new DamageInfo
+            {
+                damage = trampleDamage,
+                knockbackForce = 2f,
+                hitDirection = transform.forward,
+                attacker = gameObject
+            };
+            target.TakeDamage(info);
+        }
     }
 
     private static int GetLayerFromMask(LayerMask mask)

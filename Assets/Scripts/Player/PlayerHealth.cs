@@ -25,24 +25,84 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private Func<bool> isDashInvincibleCheck;
     private Action onDeathDisableControls;
+    private Action<DamageInfo> onBlowbackRequested;
+    private float baseMaxHealth;
+    private bool shieldReady;
+    private float shieldRefreshTimer;
 
     public float CurrentHealth => currentHealth;
     public float HealthPercent => (maxHealth > 0f) ? currentHealth / maxHealth : 0f;
     public bool IsIframeActive => iframeTimer > 0f;
 
-    public void Initialize(Func<bool> dashInvincibleCheck, Action disableControlsCallback)
+    public void Initialize(Func<bool> dashInvincibleCheck, Action disableControlsCallback, Action<DamageInfo> blowbackCallback = null)
     {
         isDashInvincibleCheck = dashInvincibleCheck;
         onDeathDisableControls = disableControlsCallback;
+        onBlowbackRequested = blowbackCallback;
         if (rb == null) rb = GetComponent<Rigidbody>();
+        baseMaxHealth = maxHealth;
+        maxHealth = baseMaxHealth + Gurindam.Boons.BoonStatModifiers.GetMaxHealthBonus();
         currentHealth = maxHealth;
+        shieldReady = Gurindam.Boons.BoonStatModifiers.HasOneHitShield();
+        shieldRefreshTimer = 0f;
         playerRenderers = GetComponentsInChildren<Renderer>();
 
+        if (Gurindam.Boons.BoonManager.Instance != null)
+        {
+            Gurindam.Boons.BoonManager.Instance.OnBoonGranted += HandleBoonGranted;
+            Gurindam.Boons.BoonManager.Instance.OnBoonsCleared += HandleBoonsCleared;
+        }
+
+        onHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    private void OnDestroy()
+    {
+        if (Gurindam.Boons.BoonManager.Instance != null)
+        {
+            Gurindam.Boons.BoonManager.Instance.OnBoonGranted -= HandleBoonGranted;
+            Gurindam.Boons.BoonManager.Instance.OnBoonsCleared -= HandleBoonsCleared;
+        }
+    }
+
+    private void HandleBoonGranted(Gurindam.Boons.BoonDefinition boon, int stacks)
+    {
+        float newMax = baseMaxHealth + Gurindam.Boons.BoonStatModifiers.GetMaxHealthBonus();
+        if (newMax > maxHealth)
+        {
+            float delta = newMax - maxHealth;
+            maxHealth = newMax;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + delta);
+            onHealthChanged?.Invoke(currentHealth, maxHealth);
+        }
+
+        if (boon != null && boon.BoonId == Gurindam.Boons.BoonId.Tanjung_OneHitShield && stacks == 1)
+        {
+            shieldReady = true;
+            shieldRefreshTimer = 0f;
+        }
+    }
+
+    private void HandleBoonsCleared()
+    {
+        maxHealth = baseMaxHealth;
+        currentHealth = Mathf.Min(currentHealth, maxHealth);
+        shieldReady = false;
+        shieldRefreshTimer = 0f;
         onHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     public void TickIframes(float deltaTime, float currentTime)
     {
+        if (Gurindam.Boons.BoonStatModifiers.HasOneHitShield() && !shieldReady)
+        {
+            shieldRefreshTimer -= deltaTime;
+            if (shieldRefreshTimer <= 0f)
+            {
+                shieldReady = true;
+            }
+        }
+
         if (iframeTimer > 0f)
         {
             iframeTimer -= deltaTime;
@@ -85,7 +145,23 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         bool isInvincible = (iframeTimer > 0f) || (isDashInvincibleCheck != null && isDashInvincibleCheck());
         if (isInvincible) return;
 
-        currentHealth -= damageInfo.damage;
+        if (Gurindam.Boons.BoonStatModifiers.HasOneHitShield())
+        {
+            if (shieldReady)
+            {
+                shieldReady = false;
+                shieldRefreshTimer = Gurindam.Boons.BoonStatModifiers.GetShieldRefreshSeconds();
+                iframeTimer = iframeDuration;
+                Debug.Log("Dewdrop Ward nullified the hit!");
+                return;
+            }
+
+            // Reset refresh timer if hit while recharging
+            shieldRefreshTimer = Gurindam.Boons.BoonStatModifiers.GetShieldRefreshSeconds();
+        }
+
+        float finalDamage = damageInfo.damage * Gurindam.Boons.BoonStatModifiers.GetDamageTakenMultiplier();
+        currentHealth -= finalDamage;
         currentHealth = Mathf.Max(0f, currentHealth);
         iframeTimer = iframeDuration;
 
@@ -95,16 +171,33 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         onHealthChanged?.Invoke(currentHealth, maxHealth);
         onTakeDamage?.Invoke();
 
-        if (rb != null && damageInfo.knockbackForce > 0f)
+        if (currentHealth > 0f && (finalDamage > 0f || damageInfo.knockbackForce > 0f))
         {
-            rb.linearVelocity = Vector3.zero;
-            rb.AddForce(damageInfo.hitDirection.normalized * damageInfo.knockbackForce, ForceMode.Impulse);
+            if (onBlowbackRequested != null)
+            {
+                DamageInfo resolvedInfo = damageInfo;
+                resolvedInfo.damage = finalDamage;
+                onBlowbackRequested.Invoke(resolvedInfo);
+            }
+            else if (rb != null && damageInfo.knockbackForce > 0f)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.AddForce(damageInfo.hitDirection.normalized * damageInfo.knockbackForce, ForceMode.Impulse);
+            }
         }
 
         if (currentHealth <= 0f)
         {
             Die();
         }
+    }
+
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || currentHealth <= 0f) return;
+
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        onHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     private void Die()

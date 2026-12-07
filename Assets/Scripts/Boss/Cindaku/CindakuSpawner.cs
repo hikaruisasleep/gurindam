@@ -4,14 +4,16 @@ using UnityEngine;
 namespace Gurindam.Boss.Cindaku
 {
     /// <summary>
-    /// Spawns (or activates) Cindaku and starts Phase 1 after a configurable delay on scene load.
+    /// Spawns (or activates) CindakuBoss and starts the encounter after a configurable delay on scene load.
     /// </summary>
     public class CindakuSpawner : MonoBehaviour
     {
         [Header("Spawn Settings")]
-        [SerializeField] private CindakuPhase1Sequencer cindakuPrefabOrInstance;
+        [SerializeField] private CindakuBoss cindakuPrefabOrInstance;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private float spawnDelay = 5.0f;
+
+        public CindakuBoss SpawnedBoss { get; private set; }
 
         private IEnumerator Start()
         {
@@ -22,7 +24,7 @@ namespace Gurindam.Boss.Cindaku
                 yield break;
             }
 
-            CindakuPhase1Sequencer instance = cindakuPrefabOrInstance;
+            CindakuBoss instance = cindakuPrefabOrInstance;
             if (!cindakuPrefabOrInstance.gameObject.scene.IsValid())
             {
                 Vector3 pos = spawnPoint != null ? spawnPoint.position : transform.position;
@@ -34,7 +36,8 @@ namespace Gurindam.Boss.Cindaku
                 instance.gameObject.SetActive(true);
             }
 
-            instance.StartPhase1Loop();
+            SpawnedBoss = instance;
+            instance.StartEncounter();
         }
     }
 }

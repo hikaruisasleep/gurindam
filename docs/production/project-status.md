@@ -1,26 +1,25 @@
 # Project Status
 
-> **Last updated:** 2026-11-18  
-> **Confidence:** Preliminary baseline. Update this file after testing the current Unity project.
+> **Last updated:** 2026-12-07  
+> **Confidence:** Code-inspected & EditMode-verified (`refactor/cindaku-boss`). Update status to **Implemented** only after in-Editor PlayMode verification.
 
 ## 1. Project snapshot
 
 | Area | Known state | Status |
 |---|---|---|
 | Player character | One playable character | Existing |
-| Player movement | Movement implementation exists | Implemented; regression testing pending |
-| Melee combat | Combat implementation exists | Implemented; regression testing pending |
-| Ranged combat | Combat implementation exists | Implemented; regression testing pending |
-| Common enemy | Basic enemy implementation exists | Implemented, but AI is basic |
-| Enemy spawning | `EnemySpawner` handles enemy population | Implemented, subject to in-game verification |
+| Player movement | Movement + `PlayerBlowback` (3-stage `Launch` → `Grounded` → `Getup`, Dash Ukemi tech, major/minor damage threshold + rolling accumulation window) | Implemented; EditMode-verified; PlayMode regression pending |
+| Melee combat | Combat implementation exists | Implemented; EditMode-verified; PlayMode regression pending |
+| Ranged combat | Combat implementation exists | Implemented; EditMode-verified; PlayMode regression pending |
+| Common enemy | `Enemy` AI state machine (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`) with separation | Existing, EditMode-verified; PlayMode verification pending |
+| Multiple enemy types | `EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile` + prefabs in `Assets/Prefabs/Enemies/` | Existing, EditMode-verified; PlayMode verification pending |
+| Enemy spawning | `EnemySpawner` + `SpawnPatternCalculator` (7 patterns, mixed `WaveSpawnEntry` composition, anti-overlap) | Existing, EditMode-verified; PlayMode verification pending |
 | Standard encounter rooms | Five separate scenes using the same general template with different room layouts | Existing; encounter verification pending |
-| Boss arena | Empty colosseum environment | Existing environment only |
-| Boss implementation | No boss script, boss spawning mechanic, boss AI, or attack pattern | Unimplemented |
-| Character dialogue | No dialogue system | Unimplemented |
-| Character-associated power-ups | No power-up system | Unimplemented |
-| Multiple enemy types | Not implemented | Unimplemented |
-| Improved common enemy AI | Current AI is basic | Incomplete / planned |
-| More sophisticated spawning | Current spawning exists; enhancements are planned | Incomplete / planned |
+| Boss arena (`Dungeon Boss.unity`) | Scene wired with `CindakuBoss`, `CindakuSpawner`, `BossHealthBar`, `CindakuArenaContext`, and `Cindaku_GreyboxHitbox` | Existing, EditMode-verified; PlayMode verification pending |
+| Boss implementation | `CindakuBoss` facade + `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `TelegraphHitboxSpawner`, and modular `Attacks/*` (incl. interactive `PhantomPack` and 5% Final Standoff entry blowback) in `Assets/Scripts/Boss/Cindaku/` | Existing, EditMode-verified; PlayMode verification pending |
+| Save / profile system | `SaveManager`, `SaveProfileData` (incl. dialogue/route tracking), `SaveProfileStorage` + `SaveSystemTests.cs` | Existing, EditMode-verified; PlayMode verification pending |
+| Character dialogue | `DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `Speaker_*.asset`, and `Seq_*.asset` sequences | Existing, EditMode-verified; PlayMode verification pending |
+| Character-associated power-ups | Puteri Tujuh `BoonManager`, `BoonOrbSpawner` (dialogue-before-boon), `BoonSelectionUI` (route tier unlocking), `PlayerBoonRuntime` | Existing, EditMode-verified; PlayMode verification pending |
 
 ## 2. Enemy spawning architecture
 
@@ -44,7 +43,7 @@ Do not introduce a second enemy-population pathway (for example, ad hoc enemy pl
 | Standard room 3 | Separate scene; shared room template | Spawner configuration, playability, encounter completion |
 | Standard room 4 | Separate scene; shared room template | Spawner configuration, playability, encounter completion |
 | Standard room 5 | Separate scene; shared room template | Spawner configuration, playability, encounter completion |
-| Boss arena | Empty colosseum | Entire boss encounter implementation |
+| Boss arena | Wired with `CindakuBoss` / `CindakuSpawner` / `BossHealthBar` | PlayMode tuning across Phases 1–3 + Final Standoff, and Track B audiovisual polish |
 
 A room scene is not considered a completed encounter until its spawn configuration, gameplay, win/clear condition, and transitions have been tested.
 
@@ -70,5 +69,5 @@ These are deliberately left open rather than guessed:
 - [ ] Verify encounter start, wave progression, and clear conditions.
 - [ ] Verify player death / failure handling.
 - [ ] Verify scene transitions and the complete game flow.
-- [ ] Verify the boss arena is still environment-only until boss implementation begins.
+- [ ] PlayMode-verify Cindaku Phases 1–3, Final Standoff, and Player blowback / Dash Ukemi in `Dungeon Boss.unity`.
 - [ ] Produce and test a standalone build.

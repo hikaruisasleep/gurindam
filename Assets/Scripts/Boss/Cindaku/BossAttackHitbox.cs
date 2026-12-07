@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Gurindam.Boss.Cindaku
 {
     /// <summary>
-    /// Greybox attack hitbox for Cindaku with polarity (parryable vs unparryable).
+    /// Polarity-aware boss attack hitbox for Cindaku (parryable vs unparryable)
+    /// with deterministic lifetime tracking and EditMode-safe cleanup.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     [RequireComponent(typeof(Rigidbody))]
@@ -26,10 +27,13 @@ namespace Gurindam.Boss.Cindaku
         private Vector3 moveDirection = Vector3.forward;
         private Action onParriedCallback;
         private bool hasBeenParried;
+        private bool hasExpired;
+        private float elapsed;
         private bool hasMinFloorY;
         private float minFloorY;
 
         public bool IsParryable => isParryable;
+        public bool IsActive => !hasBeenParried && !hasExpired;
 
         private void Awake()
         {
@@ -39,36 +43,54 @@ namespace Gurindam.Boss.Cindaku
 
             Collider col = GetComponent<Collider>();
             col.isTrigger = true;
-
-            GameObject spawner = GameObject.Find("Spawner");
-            if (spawner != null)
-            {
-                hasMinFloorY = true;
-                minFloorY = spawner.transform.position.y;
-            }
         }
 
-        public void Initialize(GameObject attacker, Vector3 direction, BossHitboxData data, Action onParried = null)
+        public void Initialize(
+            GameObject attacker,
+            Vector3 direction,
+            BossHitboxData data,
+            Action onParried = null,
+            float? minFloorY = null)
         {
             this.attacker = attacker;
-            this.moveDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
-            this.isParryable = data.isParryable;
-            this.damage = data.damage;
-            this.knockbackForce = data.knockbackForce;
-            this.activeDuration = Mathf.Max(0.01f, data.activeDuration);
-            this.speed = data.speed;
-            this.onParriedCallback = onParried;
-            this.hasBeenParried = false;
-            this.hitTargets.Clear();
+            moveDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
+            isParryable = data.isParryable;
+            damage = data.damage;
+            knockbackForce = data.knockbackForce;
+            activeDuration = Mathf.Max(0.01f, data.activeDuration);
+            speed = data.speed;
+            onParriedCallback = onParried;
+            hasBeenParried = false;
+            hasExpired = false;
+            elapsed = 0f;
+            hitTargets.Clear();
 
-            Destroy(gameObject, this.activeDuration);
+            if (minFloorY.HasValue)
+            {
+                hasMinFloorY = true;
+                this.minFloorY = minFloorY.Value;
+            }
+            else
+            {
+                hasMinFloorY = false;
+            }
         }
 
         private void Update()
         {
+            Tick(Time.deltaTime);
+        }
+
+        public void Tick(float dt)
+        {
+            if (!IsActive || dt <= 0f)
+            {
+                return;
+            }
+
             if (speed > 0f)
             {
-                transform.Translate(moveDirection * (speed * Time.deltaTime), Space.World);
+                transform.Translate(moveDirection * (speed * dt), Space.World);
             }
 
             if (hasMinFloorY && transform.position.y < minFloorY)
@@ -77,15 +99,33 @@ namespace Gurindam.Boss.Cindaku
                 pos.y = minFloorY;
                 transform.position = pos;
             }
+
+            elapsed += dt;
+            if (elapsed >= activeDuration)
+            {
+                hasExpired = true;
+                CindakuObjectUtility.SafeDestroy(gameObject);
+            }
+        }
+
+        public void Cancel()
+        {
+            if (!IsActive)
+            {
+                return;
+            }
+
+            hasExpired = true;
+            CindakuObjectUtility.SafeDestroy(gameObject);
         }
 
         /// <summary>
-        /// Called by the player's parry collider when it overlaps this hitbox.
+        /// Called by the player's parry collider or Hurtbox overlap.
         /// Returns true if the parry-break succeeded.
         /// </summary>
         public bool TryParry()
         {
-            if (!isParryable || hasBeenParried)
+            if (!isParryable || hasBeenParried || hasExpired)
             {
                 return false;
             }
@@ -93,13 +133,13 @@ namespace Gurindam.Boss.Cindaku
             hasBeenParried = true;
             Debug.Log("[BossAttackHitbox] PARRY SUCCESS!");
             onParriedCallback?.Invoke();
-            Destroy(gameObject);
+            CindakuObjectUtility.SafeDestroy(gameObject);
             return true;
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (hasBeenParried)
+            if (!IsActive || other == null)
             {
                 return;
             }

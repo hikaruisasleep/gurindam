@@ -6,7 +6,23 @@ using UnityEngine.Events;
 
 public enum SpawnPattern
 {
-    Circle, Arc, Cross
+    Circle = 0,
+    Arc = 1,
+    Cross = 2,
+    Perimeter = 3,
+    Pincer = 4,
+    RandomRing = 5,
+    Line = 6
+}
+
+[System.Serializable]
+public class WaveSpawnEntry
+{
+    public GameObject enemyPrefab;
+    public int count = 1;
+    public bool overridePattern = false;
+    public SpawnPattern pattern = SpawnPattern.Circle;
+    public float spawnDelaySeconds = -1f;
 }
 
 [System.Serializable]
@@ -22,6 +38,43 @@ public class Wave
     public float circleRadius = 8f;
     public float arcAngle = 120f;
     public float crossDistance = 4f;
+
+    [Header("Mixed Composition (Optional)")]
+    public List<WaveSpawnEntry> entries = new List<WaveSpawnEntry>();
+
+    public List<WaveSpawnEntry> GetEffectiveEntries()
+    {
+        if (entries != null && entries.Count > 0)
+        {
+            return entries;
+        }
+
+        return new List<WaveSpawnEntry>
+        {
+            new WaveSpawnEntry
+            {
+                enemyPrefab = enemyPrefab,
+                count = enemyCount,
+                overridePattern = false,
+                pattern = pattern,
+                spawnDelaySeconds = spawnDelaySeconds
+            }
+        };
+    }
+
+    public int GetTotalEnemyCount()
+    {
+        List<WaveSpawnEntry> effective = GetEffectiveEntries();
+        int total = 0;
+        for (int i = 0; i < effective.Count; i++)
+        {
+            if (effective[i] != null && effective[i].count > 0)
+            {
+                total += effective[i].count;
+            }
+        }
+        return total;
+    }
 }
 
 public class EnemySpawner : MonoBehaviour
@@ -43,6 +96,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private LayerMask obstacleLayer;
     [SerializeField] private float minSpawnRadius = 4f; // Enforces minimum distance from player
     [SerializeField] private float enemySpawnRadius = 0.5f;
+    [SerializeField] private float minSpawnSpacing = 1.4f;
     [SerializeField] private float maxGroundRayDistance = 15f;
     [SerializeField] private bool useNavMeshValidation = false;
 
@@ -51,8 +105,14 @@ public class EnemySpawner : MonoBehaviour
 
     private int currentWaveIndex = 0;
     private SpawnerState state = SpawnerState.Waiting;
-    private List<GameObject> enemies = new List<GameObject>();
+    private readonly List<GameObject> enemies = new List<GameObject>();
+    private readonly List<Vector3> waveSpawnPositions = new List<Vector3>();
     private float countdown;
+
+    public int CurrentWaveIndex => currentWaveIndex;
+    public int TotalWaveCount => waves != null ? waves.Count : 0;
+    public int AliveEnemyCount => enemies.Count;
+    public SpawnerState CurrentState => state;
 
     void Start()
     {
@@ -139,22 +199,48 @@ public class EnemySpawner : MonoBehaviour
             yield break;
         }
 
-        for (int i = 0; i < wave.enemyCount; i++)
+        waveSpawnPositions.Clear();
+        List<WaveSpawnEntry> effectiveEntries = wave.GetEffectiveEntries();
+        int totalWaveCount = Mathf.Max(1, wave.GetTotalEnemyCount());
+        int globalIdx = 0;
+
+        for (int e = 0; e < effectiveEntries.Count; e++)
         {
-            SpawnEnemy(wave, i);
-            if (wave.spawnDelaySeconds > 0f && i < wave.enemyCount - 1)
+            WaveSpawnEntry entry = effectiveEntries[e];
+            if (entry == null || entry.enemyPrefab == null || entry.count <= 0)
             {
-                yield return new WaitForSeconds(wave.spawnDelaySeconds);
+                continue;
+            }
+
+            SpawnPattern entryPattern = entry.overridePattern ? entry.pattern : wave.pattern;
+            float delay = entry.spawnDelaySeconds >= 0f ? entry.spawnDelaySeconds : wave.spawnDelaySeconds;
+
+            for (int i = 0; i < entry.count; i++)
+            {
+                SpawnEnemy(wave, entry.enemyPrefab, entryPattern, globalIdx, totalWaveCount);
+                globalIdx++;
+
+                if (delay > 0f && globalIdx < totalWaveCount)
+                {
+                    yield return new WaitForSeconds(delay);
+                }
             }
         }
 
         state = SpawnerState.Active;
     }
 
-    void SpawnEnemy(Wave wave, int idx)
+    void SpawnEnemy(Wave wave, GameObject prefab, SpawnPattern pattern, int idx, int totalCount)
     {
-        Vector3 rawPos = CalculateRawSpawnPosition(wave, idx);
-        Vector3 validPos = ValidateSpawnPosition(rawPos, idx, wave.enemyCount);
+        Vector3 rawPos = CalculateRawSpawnPosition(wave, pattern, idx, totalCount);
+        Vector3 validPos = ValidateSpawnPosition(rawPos, idx, totalCount);
+        validPos = SpawnPatternCalculator.ResolveOverlap(
+            validPos,
+            waveSpawnPositions,
+            minSpawnSpacing,
+            playerXf.position,
+            minSpawnRadius);
+        waveSpawnPositions.Add(validPos);
 
         Vector3 direction = (playerXf.position - validPos).normalized;
         direction.y = 0;
@@ -175,46 +261,21 @@ public class EnemySpawner : MonoBehaviour
         enemies.Add(enemyInst);
     }
 
-    private Vector3 CalculateRawSpawnPosition(Wave wave, int idx)
+    private Vector3 CalculateRawSpawnPosition(Wave wave, SpawnPattern pattern, int idx, int totalCount)
     {
-        Vector3 playerPos = playerXf.position;
-        Vector3 offset = Vector3.zero;
+        int seed = (currentWaveIndex + 1) * 10007 + Time.frameCount;
+        Vector3 offset = SpawnPatternCalculator.CalculateOffset(
+            pattern,
+            idx,
+            totalCount,
+            playerXf.forward,
+            wave.circleRadius,
+            wave.arcAngle,
+            wave.crossDistance,
+            minSpawnRadius,
+            seed);
 
-        // Ensure circle radius is never smaller than minSpawnRadius
-        float effectiveRadius = Mathf.Max(wave.circleRadius, minSpawnRadius);
-
-        switch (wave.pattern)
-        {
-            case SpawnPattern.Circle:
-                // Divide 360 degrees evenly among total enemies
-                float angleStep = 360f / Mathf.Max(1, wave.enemyCount);
-                float circleAngle = (idx * angleStep) * Mathf.Deg2Rad;
-                offset = new Vector3(Mathf.Cos(circleAngle), 0f, Mathf.Sin(circleAngle)) * effectiveRadius;
-                break;
-
-            case SpawnPattern.Arc:
-                Vector3 playerForward = playerXf.forward;
-                float baseAngle = Mathf.Atan2(playerForward.z, playerForward.x) * Mathf.Rad2Deg;
-                float startAngle = baseAngle - (wave.arcAngle / 2f);
-                float stepArc = wave.enemyCount > 1 ? wave.arcAngle / (wave.enemyCount - 1) : 0f;
-                float angleArc = (startAngle + idx * stepArc) * Mathf.Deg2Rad;
-                offset = new Vector3(Mathf.Cos(angleArc), 0f, Mathf.Sin(angleArc)) * effectiveRadius;
-                break;
-
-            case SpawnPattern.Cross:
-                int axisIndex = idx % 4;
-                float multiplier = (idx / 4) + 1;
-                float dist = Mathf.Max(minSpawnRadius, multiplier * wave.crossDistance);
-                float rootHalf = 0.70710678f;
-
-                if (axisIndex == 0) offset = new Vector3(rootHalf, 0f, rootHalf) * dist;
-                else if (axisIndex == 1) offset = new Vector3(-rootHalf, 0f, rootHalf) * dist;
-                else if (axisIndex == 2) offset = new Vector3(rootHalf, 0f, -rootHalf) * dist;
-                else if (axisIndex == 3) offset = new Vector3(-rootHalf, 0f, -rootHalf) * dist;
-                break;
-        }
-
-        return playerPos + offset;
+        return playerXf.position + offset;
     }
 
     private Vector3 ValidateSpawnPosition(Vector3 rawPos, int idx, int totalCount)
@@ -239,7 +300,6 @@ public class EnemySpawner : MonoBehaviour
         {
             if (distFromPlayer < 0.01f)
             {
-                // Fallback directional vector based on index angle if exactly at player position
                 float fallbackAngle = (idx * 360f / Mathf.Max(1, totalCount)) * Mathf.Deg2Rad;
                 dirFromPlayer = new Vector3(Mathf.Cos(fallbackAngle), 0f, Mathf.Sin(fallbackAngle));
             }
@@ -259,7 +319,6 @@ public class EnemySpawner : MonoBehaviour
         // 3. Wall Collision Handling (Raycast Outward from Player)
         if (obstacleLayer.value != 0 && Physics.Raycast(playerPos, dirFromPlayer, out RaycastHit wallHit, distFromPlayer, obstacleLayer))
         {
-            // Stop inside the room before hitting the wall face
             float safeWallDist = Mathf.Max(minSpawnRadius * 0.8f, wallHit.distance - (enemySpawnRadius + 0.3f));
             targetPos = playerPos + dirFromPlayer * safeWallDist;
         }
@@ -284,12 +343,23 @@ public class EnemySpawner : MonoBehaviour
 
         Gizmos.color = Color.cyan;
         Wave currentWave = waves[Mathf.Clamp(currentWaveIndex, 0, waves.Count - 1)];
+        List<WaveSpawnEntry> effective = currentWave.GetEffectiveEntries();
+        int totalCount = Mathf.Max(1, currentWave.GetTotalEnemyCount());
+        int globalIdx = 0;
 
-        for (int i = 0; i < currentWave.enemyCount; i++)
+        for (int e = 0; e < effective.Count; e++)
         {
-            Vector3 raw = CalculateRawSpawnPosition(currentWave, i);
-            Vector3 validated = Application.isPlaying ? ValidateSpawnPosition(raw, i, currentWave.enemyCount) : raw;
-            Gizmos.DrawWireSphere(validated, enemySpawnRadius);
+            WaveSpawnEntry entry = effective[e];
+            if (entry == null || entry.count <= 0) continue;
+
+            SpawnPattern pat = entry.overridePattern ? entry.pattern : currentWave.pattern;
+            for (int i = 0; i < entry.count; i++)
+            {
+                Vector3 raw = CalculateRawSpawnPosition(currentWave, pat, globalIdx, totalCount);
+                Vector3 validated = Application.isPlaying ? ValidateSpawnPosition(raw, globalIdx, totalCount) : raw;
+                Gizmos.DrawWireSphere(validated, enemySpawnRadius);
+                globalIdx++;
+            }
         }
     }
 }

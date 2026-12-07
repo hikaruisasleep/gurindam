@@ -56,14 +56,48 @@ public class PauseMenuManager : MonoBehaviour
 
     private void Awake()
     {
+        ResolveSceneReferences();
         if (pauseOverlay != null)
         {
             pauseOverlay.SetActive(false);
         }
     }
 
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        pauseOverlay = null;
+        firstSelectedButton = null;
+        ResolveSceneReferences();
+        if (pauseOverlay != null)
+        {
+            pauseOverlay.SetActive(false);
+        }
+    }
+
+    private void ResolveSceneReferences()
+    {
+        if (pauseOverlay == null)
+        {
+            GameObject found = GameObject.Find("PauseOverlay") ?? GameObject.Find("Pause Overlay") ?? GameObject.Find("PauseMenu");
+            if (found != null)
+            {
+                pauseOverlay = found;
+            }
+        }
+
+        if (firstSelectedButton == null && pauseOverlay != null)
+        {
+            var firstBtn = pauseOverlay.GetComponentInChildren<UnityEngine.UI.Button>(true);
+            if (firstBtn != null)
+            {
+                firstSelectedButton = firstBtn.gameObject;
+            }
+        }
+    }
+
     private void OnEnable()
     {
+        SceneManager.sceneLoaded += OnSceneLoaded;
         if (pauseAction != null && pauseAction.action != null)
         {
             pauseAction.action.performed += OnPauseActionPerformed;
@@ -73,6 +107,7 @@ public class PauseMenuManager : MonoBehaviour
 
     private void OnDisable()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
         if (pauseAction != null && pauseAction.action != null)
         {
             pauseAction.action.performed -= OnPauseActionPerformed;

@@ -15,10 +15,11 @@ _Focus: Pure Unity C# state machines, hitboxes/hurtboxes, timers, and spatial ge
 - Two-stage stagger logic: stationary (`0s–4s`, standard/boosted damage multiplier) transitioning to slow backward translation away from the player (`4s–8s`).
 - Wake-up timer trigger at `T - 1.2s` that spawns an unparryable circular knockback hitbox (`Ancestral Repulse`) at `T = 0s` to reset neutral.
 
-- **US-M3 (Phase HP Notches):** As a player, I want my beatdown damage to stop at specific health thresholds so I cannot accidentally skip entire boss phases in one stagger.
+- **US-M3 (Phase HP Notches & Multi-Bar Transitions):** As a player, I want my beatdown damage to stop at specific health thresholds so I cannot accidentally skip entire boss phases in one stagger, with Phase 2 and Phase 3 each starting on a restored full HP bar.
 - **Deliverables:**
-- HP controller with configurable threshold clamps (e.g., `65%`, `25%`, `5%`).
+- HP controller with configurable threshold clamps (`65%`, `25%`, `5%`).
 - Damage clamp logic during `StaggeredState` that immediately forces the `1.2s` wake-up repulse sequence as soon as a threshold notch is reached.
+- Invulnerable `PhaseTransition` state after the `65%` (Phase 2) and `25%` (Phase 3) wake-up repulses that restores full HP and repositions Cindaku to arena center; `5%` (Final Standoff) enters without healing.
 
 #### Milestone 2: Isometric Spatial Zoning & Ranged Utility
 
@@ -44,12 +45,12 @@ _Focus: Pure Unity C# state machines, hitboxes/hurtboxes, timers, and spatial ge
 - **Deliverables:**
 - Playable arena bounds shrink by ~15% upon crossing `65%` HP.
 - **Mist Stalk:** Perimeter spawn point locks a lane across the arena, snaps to a new angle 1–2 times (feint), then dashes across; ends the 3rd dash in center arena with **Howl Pulse** (an expanding ring collider where only the outer ring edge has `isParryable = true`).
-- **Phantom Pack:** Spawns 3 circling entities (2 fake, 1 real); hitting the real entity with a charged shot despawns the fakes and triggers a parryable counter-lunge.
+- **Phantom Pack:** Spawns 3 circling entities (2 fake, 1 real); hitting the real entity with a charged ranged shot despawns the fakes and triggers a parryable counter-lunge.
 
 - **US-M8 (Phase 3 & Climax Sequencer — 25%–0% HP):** As a player, I want the final phase to overlap ground hazards with dash attacks, ending in a sudden-death parry check at 5% HP.
 - **Deliverables:**
-- **Duality Combo:** Concurrent execution of ground-circle telegraphs and delayed (`0.3s`) linear dash hitboxes.
-- **Final Standoff (`5%` HP):** Arena bounds shrink to a tight central circle; Cindaku winds up a `2.0s` arena-covering slam with an active `isParryable = true` window right before impact, leading into an uncapped `8.0s` stagger.
+- **Duality Combo:** Concurrent execution of ground-circle telegraphs and delayed (`0.3s`) linear dash hitboxes; every 3rd dash is a parryable body dash that enforces a minimum dash distance (`10f`, dashing past closer players) and covers longer distances within the same fixed duration (`0.4s`).
+- **Final Standoff (`5%` HP):** Arena bounds shrink to a tight central circle; hitting the `5%` threshold triggers an immediate radial knockback/blowback to prevent parry spawn-camping, then Cindaku winds up a `2.0s` arena-covering slam with an active `isParryable = true` window right before impact (repeating cleanly if dodged, or leading into an uncapped `8.0s` stagger when parried).
 
 ---
 

@@ -1,5 +1,15 @@
+using System;
 using System.Collections.Generic;
+using Gurindam.Boons;
+using Gurindam.Boss.Cindaku;
 using UnityEngine;
+
+public enum HurtboxAttackType
+{
+    Melee,
+    Ranged,
+    Other
+}
 
 [RequireComponent(typeof(Collider))]
 [RequireComponent(typeof(Rigidbody))]
@@ -14,9 +24,21 @@ public class Hurtbox : MonoBehaviour
     [Header("Targeting")]
     [Tooltip("Which layers should this hurtbox damage?")]
     public LayerMask targetMask;
+
+    private static readonly Collider[] aoeOverlapBuffer = new Collider[24];
+
     private Vector3 moveDirection;
     private GameObject attacker;
-    private HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+    private PlayerBoonRuntime boonRuntime;
+    private readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
+
+    private HurtboxAttackType attackType = HurtboxAttackType.Other;
+    private bool isComboFinisher;
+    private int remainingPierces;
+    private bool finisherAoETriggered;
+    private Action<int> onFinishedWithHitCount;
+
+    public HurtboxAttackType AttackType => attackType;
 
     private void Awake()
     {
@@ -30,20 +52,49 @@ public class Hurtbox : MonoBehaviour
         rb.useGravity = false;
     }
 
+    public void ConfigureAttack(HurtboxAttackType type, bool comboFinisher = false, Action<int> finishedCallback = null)
+    {
+        attackType = type;
+        isComboFinisher = comboFinisher;
+        onFinishedWithHitCount = finishedCallback;
+    }
+
     // Call this immediately after instantiating to configure the hurtbox
     public void Initialize(GameObject attacker, Vector3 direction)
     {
         this.attacker = attacker;
         this.moveDirection = direction.normalized;
+        this.boonRuntime = attacker != null ? attacker.GetComponent<PlayerBoonRuntime>() : null;
+
+        if (attackType == HurtboxAttackType.Ranged)
+        {
+            speed *= BoonStatModifiers.GetProjectileSpeedMultiplier();
+            remainingPierces = BoonStatModifiers.GetRangedPierceCount();
+        }
+        else if (attackType == HurtboxAttackType.Melee)
+        {
+            float attackSpeedMult = BoonStatModifiers.GetAttackSpeedMultiplier();
+            if (attackSpeedMult > 0f)
+            {
+                lifetime /= attackSpeedMult;
+            }
+        }
 
         // Auto-destruct after its lifetime expires
         Destroy(gameObject, lifetime);
     }
+
+    private void OnDestroy()
+    {
+        onFinishedWithHitCount?.Invoke(hitTargets.Count);
+    }
+
     void Update()
     {
         // Move the hurtbox forward
         transform.Translate(Vector3.forward * speed * Time.deltaTime);
     }
+
     private void OnTriggerEnter(Collider other)
     {
         // Check if the hit object is in the target mask
@@ -55,21 +106,117 @@ public class Hurtbox : MonoBehaviour
             if (damageable != null && !hitTargets.Contains(damageable))
             {
                 hitTargets.Add(damageable); // Prevent double-hitting this entity
-                // Build the damage payload
+
+                float finalDamage = ComputeModifiedDamage(damageable, out bool isCrit);
+
                 DamageInfo info = new DamageInfo
                 {
-                    damage = this.damage,
+                    damage = finalDamage,
                     knockbackForce = this.knockbackForce,
                     hitDirection = this.moveDirection,
-                    attacker = this.attacker
+                    attacker = this.attacker,
+                    isCritical = isCrit,
+                    stunDuration = attackType == HurtboxAttackType.Melee ? BoonStatModifiers.GetMeleeStunDuration() : 0f,
+                    slowDuration = attackType == HurtboxAttackType.Ranged ? BoonStatModifiers.GetRangedSlowDuration() : 0f,
+                    slowMultiplier = attackType == HurtboxAttackType.Ranged ? BoonStatModifiers.GetRangedSlowMultiplier() : 1f,
+                    isRanged = attackType == HurtboxAttackType.Ranged
                 };
                 damageable.TakeDamage(info);
+                boonRuntime?.RegisterHitLanded();
 
-                // Trigger any hit VFX/SFX here...
+                if (attackType == HurtboxAttackType.Melee &&
+                    isComboFinisher &&
+                    !finisherAoETriggered &&
+                    BoonStatModifiers.HasComboFinisherAoE())
+                {
+                    finisherAoETriggered = true;
+                    TriggerFinisherAoE(other.transform.position, finalDamage * BoonStatModifiers.GetComboFinisherAoEDamageMultiplier());
+                }
 
-                // If it's a projectile, you might want to destroy it on first impact:
-                // Destroy(gameObject);
+                if (attackType == HurtboxAttackType.Ranged)
+                {
+                    if (remainingPierces > 0)
+                    {
+                        remainingPierces--;
+                    }
+                    else
+                    {
+                        Destroy(gameObject);
+                    }
+                }
             }
+        }
+    }
+
+    private float ComputeModifiedDamage(IDamageable damageable, out bool isCrit)
+    {
+        float finalDamage = this.damage;
+
+        if (attackType == HurtboxAttackType.Melee)
+        {
+            finalDamage *= BoonStatModifiers.GetMeleeDamageMultiplier();
+        }
+        else if (attackType == HurtboxAttackType.Ranged)
+        {
+            finalDamage *= BoonStatModifiers.GetRangedDamageMultiplier();
+        }
+
+        if (boonRuntime != null)
+        {
+            finalDamage *= boonRuntime.GetTransientDamageMultiplier();
+        }
+
+        // Backstab (Bunga Purnama)
+        Component targetComp = damageable as Component;
+        if (targetComp != null)
+        {
+            Vector3 targetForward = targetComp.transform.forward;
+            targetForward.y = 0f;
+            Vector3 attackDir = moveDirection;
+            attackDir.y = 0f;
+            if (targetForward.sqrMagnitude > 0.001f && attackDir.sqrMagnitude > 0.001f &&
+                Vector3.Dot(targetForward.normalized, attackDir.normalized) > 0.35f)
+            {
+                finalDamage *= BoonStatModifiers.GetBackstabDamageMultiplier();
+            }
+        }
+
+        // Crit (Kemuning Emas)
+        bool isStaggered = (damageable is Enemy enemy && enemy.IsStaggered) ||
+                           (damageable is CindakuHealth boss && boss.IsStaggered);
+        float critChance = BoonStatModifiers.GetCritChanceBonus() + (isStaggered ? BoonStatModifiers.GetStaggeredCritChanceBonus() : 0f);
+        float critMult = BoonStatModifiers.GetCritDamageMultiplier() + (isStaggered ? BoonStatModifiers.GetStaggeredCritDamageBonus() : 0f);
+        isCrit = critChance > 0f && UnityEngine.Random.value < critChance;
+        if (isCrit)
+        {
+            finalDamage *= critMult;
+        }
+
+        return finalDamage;
+    }
+
+    private void TriggerFinisherAoE(Vector3 origin, float aoeDamage)
+    {
+        float radius = BoonStatModifiers.GetComboFinisherAoERadius();
+        int count = Physics.OverlapSphereNonAlloc(origin, radius, aoeOverlapBuffer, targetMask);
+        for (int i = 0; i < count; i++)
+        {
+            Collider col = aoeOverlapBuffer[i];
+            if (col == null) continue;
+
+            IDamageable target = col.GetComponentInParent<IDamageable>();
+            if (target == null || hitTargets.Contains(target)) continue;
+
+            hitTargets.Add(target);
+            DamageInfo aoeInfo = new DamageInfo
+            {
+                damage = aoeDamage,
+                knockbackForce = this.knockbackForce * 0.5f,
+                hitDirection = (col.transform.position - origin).normalized,
+                attacker = this.attacker,
+                stunDuration = BoonStatModifiers.GetMeleeStunDuration()
+            };
+            target.TakeDamage(aoeInfo);
         }
     }
 }

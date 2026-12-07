@@ -79,6 +79,7 @@ public class PlayerMeleeCombat : MonoBehaviour
             targetDistance = Vector3.Distance(playerPosPlane, targetPosPlane);
         }
 
+        bool isFinisher = currentComboIndex == normalAttackCombo.Length - 1;
         ComboStep currentStep = normalAttackCombo[currentComboIndex];
         if (currentStep.prefabsToSpawn != null)
         {
@@ -98,6 +99,7 @@ public class PlayerMeleeCombat : MonoBehaviour
                         );
                     }
 
+                    newHurtbox.ConfigureAttack(HurtboxAttackType.Melee, isFinisher);
                     newHurtbox.Initialize(gameObject, newHurtbox.transform.forward);
                     activeHurtbox = newHurtbox;
                 }

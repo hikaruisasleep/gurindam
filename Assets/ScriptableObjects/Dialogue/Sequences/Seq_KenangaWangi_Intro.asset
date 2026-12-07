@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0a6bba56fe83b4c94ff02419ca2b34, type: 3}
+  m_Name: Seq_KenangaWangi_Intro
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Dialogue.DialogueSequence
+  sequenceId: kenanga_intro
+  pauseGameplay: 1
+  lines:
+  - speaker: {fileID: 11400000, guid: 6b9dfcb3ec5534845b265cfbc6ca28b6, type: 2}
+    portraitOverride: {fileID: 0}
+    text: Kata yang tersurat membawa cahaya; panah gurindam menembus segala dusta.
+  - speaker: {fileID: 11400000, guid: 6b9dfcb3ec5534845b265cfbc6ca28b6, type: 2}
+    portraitOverride: {fileID: 0}
+    text: Draw your verse from afar and watch their ranks unravel.
+  minRouteCount: 0
+  playOnce: 1
