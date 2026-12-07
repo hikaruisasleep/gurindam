@@ -1,4 +1,5 @@
 using System;
+using Gurindam.VFX;
 using UnityEngine;
 
 /// <summary>
@@ -18,9 +19,27 @@ public class PlayerMeleeCombat : MonoBehaviour
     public float comboResetDelay = 1.8f;
     public float inputBufferWindow = 0.3f;
 
+    [Header("Slash Ribbon VFX")]
+    [SerializeField] private SlashVFXPool slashVfxPool;
+    [SerializeField] private Transform vfxAnchor;
+    [SerializeField] private Vector3 vfxLocalOffset = new Vector3(0f, 0.25f, 0.5f);
+    [SerializeField] private SlashType[] comboSlashTypes = { SlashType.Diagonal, SlashType.Horizontal, SlashType.Finisher };
+    [SerializeField] private float normalSlashScale = 1f;
+    [SerializeField] private float finisherSlashScale = 1.25f;
+    [SerializeField] private float normalHdrMultiplier = 1f;
+    [SerializeField] private float finisherHdrMultiplier = 1.6f;
+
     private int currentComboIndex = 0;
     private float lastAttackTime = -100f;
     private Hurtbox activeHurtbox;
+
+    private void Awake()
+    {
+        if (slashVfxPool == null)
+        {
+            slashVfxPool = GetComponentInChildren<SlashVFXPool>(true);
+        }
+    }
 
     public bool HasActiveHurtbox => activeHurtbox != null;
     public int CurrentComboIndex => currentComboIndex;
@@ -106,7 +125,28 @@ public class PlayerMeleeCombat : MonoBehaviour
             }
         }
 
+        SpawnMeleeSlashVfx(currentComboIndex, isFinisher);
+
         lastAttackTime = currentTime;
         currentComboIndex = (currentComboIndex + 1) % normalAttackCombo.Length;
+    }
+
+    private void SpawnMeleeSlashVfx(int comboIndex, bool isFinisher)
+    {
+        if (slashVfxPool == null)
+        {
+            return;
+        }
+
+        SlashType slashType = isFinisher ? SlashType.Finisher : SlashType.Horizontal;
+        if (comboSlashTypes != null && comboSlashTypes.Length > 0)
+        {
+            slashType = comboSlashTypes[comboIndex % comboSlashTypes.Length];
+        }
+
+        Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
+        float scale = isFinisher ? finisherSlashScale : normalSlashScale;
+        float hdrMult = isFinisher ? finisherHdrMultiplier : normalHdrMultiplier;
+        slashVfxPool.SpawnSlash(slashType, anchor, vfxLocalOffset, Vector3.zero, true, scale, hdrMult);
     }
 }

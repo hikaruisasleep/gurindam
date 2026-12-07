@@ -905,6 +905,7 @@ Transform:
   - {fileID: 3202936780567405715}
   - {fileID: 7538288155601547021}
   - {fileID: 7079038755460334896}
+  - {fileID: 8877560269026955262}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &4635588023658580811
@@ -1148,6 +1149,14 @@ MonoBehaviour:
   spawnPoint: {fileID: 8183288951033193286}
   comboResetDelay: 0.8
   inputBufferWindow: 0.3
+  slashVfxPool: {fileID: 484331104804290512}
+  vfxAnchor: {fileID: 0}
+  vfxLocalOffset: {x: 0, y: 0.25, z: 0.5}
+  comboSlashTypes: 010000000000000002000000
+  normalSlashScale: 1
+  finisherSlashScale: 1.25
+  normalHdrMultiplier: 1
+  finisherHdrMultiplier: 1.6
 --- !u!114 &6430995857602755445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3213,6 +3222,60 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2742133724992046916}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8979943910060781155
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8877560269026955262}
+  - component: {fileID: 484331104804290512}
+  m_Layer: 0
+  m_Name: SlashVFXPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8877560269026955262
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8979943910060781155}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6839439379092491633}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &484331104804290512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8979943910060781155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9094fd1a3037194993c5c75f948a3d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.VFX.SlashVFXPool
+  poolEntries:
+  - type: 0
+    prefab: {fileID: 4009764328580876242, guid: 85992f3d204aa8248bfaaa8c46fcc879, type: 3}
+    prewarmCount: 4
+  - type: 1
+    prefab: {fileID: 4335698585504647128, guid: 16a39b791a453c5439f1babf76e8cea1, type: 3}
+    prewarmCount: 4
+  - type: 2
+    prefab: {fileID: 3701919193109028832, guid: b21dd86331e6a2442b8be9a5455964e2, type: 3}
+    prewarmCount: 4
 --- !u!1 &9054062737807650254
 GameObject:
   m_ObjectHideFlags: 0
