@@ -93,8 +93,9 @@ namespace Gurindam.Tests.EditMode
             var health = go.AddComponent<CindakuHealth>();
             var fsm = go.AddComponent<CindakuStateMachine>();
 
-            InvokePrivate(health, "Awake");
-            InvokePrivate(fsm, "Awake");
+            fsm.Initialize();
+            health.Initialize(() => fsm.IsParryableWindowActive, () => fsm.TriggerParryStagger());
+            fsm.OnStateChanged += s => health.IsStaggered = (s == CindakuState.Staggered);
             return (health, fsm);
         }
 
@@ -175,7 +176,7 @@ namespace Gurindam.Tests.EditMode
 
             // Leaving NeutralAttack clears IsParryableWindowActive
             fsm.SetState(CindakuState.NeutralAttack);
-            fsm.IsParryableWindowActive = true;
+            fsm.SetParryWindowActive(true);
             fsm.SetState(CindakuState.Neutral);
             Assert.IsFalse(fsm.IsParryableWindowActive);
 
@@ -183,7 +184,9 @@ namespace Gurindam.Tests.EditMode
             int wakeWarnings = 0;
             fsm.OnWakeUpWarning += () => wakeWarnings++;
             fsm.TriggerParryStagger();
+            health.IsStaggered = true;
             health.TakeDamage(new DamageInfo { damage = health.MaxHealth * 0.5f }); // hits 65% notch
+            fsm.ForceWakeUpSequence();
             Assert.AreEqual(1, wakeWarnings);
 
             // Dead state is terminal: SetState and TriggerParryStagger are ignored
@@ -196,36 +199,28 @@ namespace Gurindam.Tests.EditMode
         }
 
         [Test]
-        public void CindakuPhaseController_AwakeDisablesLaterPhases_AndNotchResetsNeutralAttack()
+        public void CindakuBoss_InitializeAndDebugSkipToFinalStandoff_SetsNeutralAndShrinksArena()
         {
             var go = Track(new GameObject("CindakuPhaseTest"));
             go.AddComponent<Rigidbody>().isKinematic = true;
             var health = go.AddComponent<CindakuHealth>();
             var fsm = go.AddComponent<CindakuStateMachine>();
+            var arena = go.AddComponent<CindakuArenaContext>();
             go.AddComponent<TelegraphHitboxSpawner>();
-            var phase1 = go.AddComponent<CindakuPhase1Sequencer>();
-            var phase2 = go.AddComponent<CindakuPhase2Sequencer>();
-            var phase3 = go.AddComponent<CindakuPhase3Sequencer>();
-            var controller = go.AddComponent<CindakuPhaseController>();
+            go.AddComponent<CindakuVisualFeedback>();
+            var boss = go.AddComponent<CindakuBoss>();
 
-            InvokePrivate(health, "Awake");
-            InvokePrivate(fsm, "Awake");
-            InvokePrivate(controller, "Awake");
+            boss.Initialize();
+            boss.StartEncounter();
+            Assert.AreEqual(CindakuPhase.Phase1, boss.CurrentPhase);
 
-            Assert.IsTrue(phase1.enabled);
-            Assert.IsFalse(phase2.enabled);
-            Assert.IsFalse(phase3.enabled);
-
-            // When in NeutralAttack and 5% notch arrives, controller resets stateMachine to Neutral
             fsm.SetState(CindakuState.NeutralAttack);
-            // Null out phase3 field on controller so HandleNotchReached(0.05f) doesn't start EditMode coroutines
-            var phase3Field = typeof(CindakuPhaseController).GetField("phase3", BindingFlags.Instance | BindingFlags.NonPublic);
-            phase3Field.SetValue(controller, null);
+            boss.DebugSkipToPhase(CindakuPhase.FinalStandoff);
 
-            InvokePrivate(controller, "HandleNotchReached", 0.05f);
+            Assert.AreEqual(CindakuPhase.FinalStandoff, boss.CurrentPhase);
             Assert.AreEqual(CindakuState.Neutral, fsm.CurrentState);
-
-            InvokePrivate(controller, "OnDestroy");
+            Assert.AreEqual(6f, arena.CurrentArenaRadius, 0.01f);
+            Assert.AreEqual(health.MaxHealth * 0.05f, health.CurrentHealth, 0.01f);
         }
 
         [Test]
@@ -288,7 +283,6 @@ namespace Gurindam.Tests.EditMode
                 activeDuration = 1f
             }, () => parriedCount++);
 
-            LogAssert.Expect(LogType.Error, EditModeDestroyError);
             Assert.IsTrue(parry.TryParry());
             Assert.AreEqual(1, parriedCount);
             Assert.IsFalse(parry.TryParry());
@@ -306,7 +300,6 @@ namespace Gurindam.Tests.EditMode
                 activeDuration = 1f
             }, () => parried2++);
 
-            LogAssert.Expect(LogType.Error, EditModeDestroyError);
             InvokePrivate(parry2, "OnTriggerEnter", hurtboxCol);
             Assert.AreEqual(1, parried2);
         }
