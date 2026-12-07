@@ -9,6 +9,7 @@ public struct DamageInfo
     public float stunDuration;
     public float slowDuration;
     public float slowMultiplier;
+    public bool isRanged;
 }
 public interface IDamageable
 {

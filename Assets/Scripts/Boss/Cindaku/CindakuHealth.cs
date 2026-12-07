@@ -6,6 +6,7 @@ namespace Gurindam.Boss.Cindaku
 {
     /// <summary>
     /// Boss HP controller with configurable phase notches that clamp beatdown damage during StaggeredState.
+    /// Supports multi-bar phase transitions via deterministic StartHealthRestore / TickHealthRestore.
     /// </summary>
     public class CindakuHealth : MonoBehaviour, IDamageable
     {
@@ -20,49 +21,90 @@ namespace Gurindam.Boss.Cindaku
 
         private float currentHealth;
         private int nextNotchIndex;
-        private Renderer[] renderers;
-        private Rigidbody rb;
-        private CindakuStateMachine stateMachine;
-        private Coroutine blinkCoroutine;
+        private bool isStaggered;
+        private Func<bool> parryWindowChecker;
+        private Action onParryBodyHit;
+
+        private float restoreStartHealth;
+        private float restoreDuration;
+        private float restoreElapsed;
+
+        public static event Action<CindakuHealth> OnAnyBossHealthActivated;
 
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public float HealthPercent => maxHealth > 0f ? currentHealth / maxHealth : 0f;
-        public bool IsStaggered { get; set; }
         public bool IsDead => currentHealth <= 0f;
+        public bool IsInvulnerable { get; set; }
+        public bool IsNotchLocked { get; set; }
+        public bool IsRestoringHealth { get; private set; }
+        public float NonParryKnockbackMultiplier => nonParryKnockbackMultiplier;
+        public bool HasRemainingNotches => nextNotchIndex < phaseNotches.Count;
+
+        public bool IsStaggered
+        {
+            get => isStaggered;
+            set
+            {
+                if (value && !isStaggered)
+                {
+                    IsNotchLocked = false;
+                }
+                isStaggered = value;
+            }
+        }
 
         public event Action<float, float> OnHealthChanged;
         public event Action<float> OnNotchReached;
+        public event Action<DamageInfo, bool> OnDamageApplied;
+        public event Action<DamageInfo> OnBlockedHit;
         public event Action OnDeath;
 
-        private void Awake()
+        private void OnEnable()
         {
+            OnAnyBossHealthActivated?.Invoke(this);
+        }
+
+        public void Initialize(Func<bool> isParryWindowActive = null, Action onParryBodyHitCallback = null)
+        {
+            parryWindowChecker = isParryWindowActive;
+            onParryBodyHit = onParryBodyHitCallback;
+
             currentHealth = maxHealth;
             phaseNotches.Sort((a, b) => b.CompareTo(a));
             nextNotchIndex = 0;
-            renderers = GetComponentsInChildren<Renderer>();
-            rb = GetComponent<Rigidbody>();
-            stateMachine = GetComponent<CindakuStateMachine>();
+            isStaggered = false;
+            IsInvulnerable = false;
+            IsNotchLocked = false;
+            IsRestoringHealth = false;
+
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            OnAnyBossHealthActivated?.Invoke(this);
         }
 
         public void TakeDamage(DamageInfo damageInfo)
         {
-            if (IsDead || damageInfo.damage <= 0f)
+            if (IsDead || IsInvulnerable || damageInfo.damage <= 0f)
             {
                 return;
             }
 
-            bool isParryHit = stateMachine != null && stateMachine.IsParryableWindowActive;
+            bool isParryHit = parryWindowChecker != null && parryWindowChecker();
             if (isParryHit)
             {
                 Debug.Log("[CindakuHealth] Parried via body hit!");
-                stateMachine.TriggerParryStagger();
+                onParryBodyHit?.Invoke();
             }
 
-            // Non-parry hits while not staggered deal no damage and reduced knockback.
+            // Non-parry hits while not staggered deal no damage and trigger reduced knockback.
             if (!IsStaggered && !isParryHit)
             {
-                ApplyKnockback(damageInfo, nonParryKnockbackMultiplier);
+                OnBlockedHit?.Invoke(damageInfo);
+                return;
+            }
+
+            if (IsNotchLocked && !isParryHit)
+            {
                 return;
             }
 
@@ -74,10 +116,11 @@ namespace Gurindam.Boss.Cindaku
                 float notchHealth = maxHealth * Mathf.Clamp01(phaseNotches[nextNotchIndex]);
                 if (newHealth <= notchHealth)
                 {
-                    newHealth = notchHealth;
                     float reachedNotch = phaseNotches[nextNotchIndex];
                     nextNotchIndex++;
-                    currentHealth = newHealth;
+                    currentHealth = notchHealth;
+                    IsNotchLocked = true;
+                    OnDamageApplied?.Invoke(damageInfo, isParryHit);
                     OnHealthChanged?.Invoke(currentHealth, maxHealth);
                     OnNotchReached?.Invoke(reachedNotch);
                     return;
@@ -86,10 +129,7 @@ namespace Gurindam.Boss.Cindaku
 
             currentHealth = Mathf.Max(0f, newHealth);
             Debug.Log($"[CindakuHealth] Took {damageInfo.damage} damage. HP: {currentHealth}/{maxHealth}");
-            if (isParryHit)
-            {
-                ApplyKnockback(damageInfo, 1f);
-            }
+            OnDamageApplied?.Invoke(damageInfo, isParryHit);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
             if (currentHealth <= 0f)
@@ -99,32 +139,59 @@ namespace Gurindam.Boss.Cindaku
             }
         }
 
-        private void ApplyKnockback(DamageInfo damageInfo, float multiplier)
+        public void StartHealthRestore(float duration = 1.0f)
         {
-            if (damageInfo.knockbackForce <= 0f || multiplier <= 0f) return;
+            restoreStartHealth = currentHealth;
+            restoreDuration = Mathf.Max(0f, duration);
+            restoreElapsed = 0f;
 
-            Vector3 knockbackDir = damageInfo.attacker != null
-                ? transform.position - damageInfo.attacker.transform.position
-                : -transform.forward;
-            knockbackDir.y = 0f;
-
-            if (knockbackDir.sqrMagnitude <= 0.0001f) return;
-            knockbackDir.Normalize();
-
-            float force = damageInfo.knockbackForce * multiplier;
-            if (rb != null && !rb.isKinematic)
+            if (restoreDuration <= 0f)
             {
-                rb.AddForce(knockbackDir * force, ForceMode.Impulse);
+                currentHealth = maxHealth;
+                IsRestoringHealth = false;
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
+                return;
             }
-            else
-            {
-                transform.Translate(knockbackDir * (force * 0.1f), Space.World);
-            }
+
+            IsRestoringHealth = true;
         }
 
-        public void RestoreFullHealth(float duration = 1.0f)
+        public bool TickHealthRestore(float dt)
         {
-            StartCoroutine(RestoreHealthRoutine(duration));
+            if (!IsRestoringHealth)
+            {
+                return true;
+            }
+
+            if (dt > 0f)
+            {
+                restoreElapsed += dt;
+            }
+
+            float t = restoreDuration > 0f ? Mathf.Clamp01(restoreElapsed / restoreDuration) : 1f;
+            currentHealth = Mathf.Lerp(restoreStartHealth, maxHealth, t);
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+            if (t >= 1f)
+            {
+                currentHealth = maxHealth;
+                IsRestoringHealth = false;
+                return true;
+            }
+
+            return false;
+        }
+
+        public void CancelHealthRestore()
+        {
+            IsRestoringHealth = false;
+        }
+
+        public void SetHealthPercentImmediate(float percent)
+        {
+            IsRestoringHealth = false;
+            currentHealth = Mathf.Clamp01(percent) * maxHealth;
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
         }
 
         public void SkipToNotch(float notchPercent)
@@ -135,71 +202,6 @@ namespace Gurindam.Boss.Cindaku
                 {
                     nextNotchIndex = i + 1;
                 }
-            }
-        }
-
-        private System.Collections.IEnumerator RestoreHealthRoutine(float duration)
-        {
-            float startHealth = currentHealth;
-            float elapsed = 0f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.deltaTime;
-                float t = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
-                currentHealth = Mathf.Lerp(startHealth, maxHealth, t);
-                OnHealthChanged?.Invoke(currentHealth, maxHealth);
-                yield return null;
-            }
-            currentHealth = maxHealth;
-            OnHealthChanged?.Invoke(currentHealth, maxHealth);
-
-            Player player = FindFirstObjectByType<Player>();
-            if (player != null)
-            {
-                Vector3 awayDir = player.transform.position - transform.position;
-                awayDir.y = 0f;
-                if (awayDir.sqrMagnitude > 0.0001f)
-                {
-                    player.transform.position += awayDir.normalized * 2.5f;
-                }
-            }
-
-            GameObject spawner = GameObject.Find("Spawner");
-            if (spawner != null && rb != null && !rb.isKinematic)
-            {
-                Vector3 toSpawner = spawner.transform.position - transform.position;
-                toSpawner.y = 0f;
-                if (toSpawner.sqrMagnitude > 0.0001f)
-                {
-                    rb.AddForce(toSpawner.normalized * 8f, ForceMode.Impulse);
-                }
-            }
-        }
-
-        public void TriggerBlink()
-        {
-            if (renderers == null || renderers.Length == 0) return;
-            if (blinkCoroutine != null) StopCoroutine(blinkCoroutine);
-            blinkCoroutine = StartCoroutine(BlinkRoutine());
-        }
-
-        private System.Collections.IEnumerator BlinkRoutine()
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                SetRenderersEnabled(false);
-                yield return new WaitForSeconds(0.05f);
-                SetRenderersEnabled(true);
-                yield return new WaitForSeconds(0.05f);
-            }
-            blinkCoroutine = null;
-        }
-
-        private void SetRenderersEnabled(bool enabled)
-        {
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null) renderers[i].enabled = enabled;
             }
         }
     }

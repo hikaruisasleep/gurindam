@@ -38,6 +38,8 @@ public class Hurtbox : MonoBehaviour
     private bool finisherAoETriggered;
     private Action<int> onFinishedWithHitCount;
 
+    public HurtboxAttackType AttackType => attackType;
+
     private void Awake()
     {
         // Get or add Rigidbody at runtime to isolate collision events from the Player's Rigidbody
@@ -116,7 +118,8 @@ public class Hurtbox : MonoBehaviour
                     isCritical = isCrit,
                     stunDuration = attackType == HurtboxAttackType.Melee ? BoonStatModifiers.GetMeleeStunDuration() : 0f,
                     slowDuration = attackType == HurtboxAttackType.Ranged ? BoonStatModifiers.GetRangedSlowDuration() : 0f,
-                    slowMultiplier = attackType == HurtboxAttackType.Ranged ? BoonStatModifiers.GetRangedSlowMultiplier() : 1f
+                    slowMultiplier = attackType == HurtboxAttackType.Ranged ? BoonStatModifiers.GetRangedSlowMultiplier() : 1f,
+                    isRanged = attackType == HurtboxAttackType.Ranged
                 };
                 damageable.TakeDamage(info);
                 boonRuntime?.RegisterHitLanded();
