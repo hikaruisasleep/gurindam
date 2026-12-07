@@ -71,8 +71,9 @@ Existing gameplay scripts in `Assets/Scripts/` that Track A will integrate with 
   - [x] **Phantom Pack** (`PhantomPackAttack`, `CindakuPhantom`): Spawn 3 circling entities (2 fake, 1 real); ranged hits destroy fakes, and hitting the real phantom despawns all fakes and triggers a parryable counter-lunge.
 
 ### 8. Phase 3 & Climax Sequencer — 25%–0% HP (US-M8)
-- [x] Implement **Duality Combo** (`DualityComboAttack`): Concurrent execution of ground-circle telegraphs and delayed (`0.3s`) linear dash hitboxes (every 3rd dash waits full anticipation, then body-dashes with `isParryable = true`).
+- [x] Implement **Duality Combo** (`DualityComboAttack`): Concurrent execution of ground-circle telegraphs and delayed (`0.3s`) linear dash hitboxes (every 3rd dash waits full anticipation, then body-dashes with `isParryable = true`, enforcing `minDashDistance = 10f` and scaling speed to finish in the same `activeDuration`).
 - [x] Implement **Final Standoff (`5%` HP)** (`FinalStandoffAttack`):
+  - [x] Trigger an immediate radial entry blowback when the `5%` HP threshold is hit to prevent parry spawn-camping.
   - [x] Shrink arena bounds to a tight central circle (`6f`).
   - [x] Wind up a `2.0s` arena-covering slam with an active `isParryable = true` window right before impact (repeating cleanly if dodged).
   - [x] Successful parry transitions into an uncapped `8.0s` stagger.

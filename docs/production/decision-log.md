@@ -2,6 +2,24 @@
 
 Record decisions that materially affect architecture, feature scope, or the December submission. Newest entries go first.
 
+## 2026-12-07 — Player hit reaction uses 3-stage blowback, Dash Ukemi tech, and major/minor damage threshold
+
+**Decision:** Player hit reactions distinguish between minor knockbacks and full 3-stage blowbacks (`Launch` → `Grounded/Knockdown` → `Getup/Recovery`) via `PlayerBlowback`, with a timed **Dash Ukemi** recovery.
+
+**Design & implementation:**
+- **Major vs. minor hits:** Single hits dealing at least `blowbackDamageThreshold` (`20`) trigger an immediate 3-stage blowback (`MajorBlowback`); hits below threshold apply horizontal `MinorKnockback` and accumulate within `damageAccumulationWindow` (`4.5s`) to trigger `AccumulatedBlowback` once the threshold is reached.
+- **Dash Ukemi tech:** Pressing Dash within `0.15s` before or after landing from `Launch` bypasses `Grounded` and `Getup`, immediately executing an invulnerable recovery dash in the held input direction.
+- **5% Boss shockwave:** Reaching Cindaku's `5%` Final Standoff threshold triggers an immediate forced radial blowback (`ApplyFinalStandoffEntryKnockback`) to prevent parry spawn-camping.
+
+## 2026-12-07 — Cindaku Boss Fight refactored to CindakuBoss facade, modular deterministic attacks, and multi-bar transitions
+
+**Decision:** Replace the fragmented `CindakuPhaseController` and `CindakuPhase1–3Sequencer` MonoBehaviours with a unified `CindakuBoss` facade (mirroring `Player.cs`) driving pure-C# deterministic `ICindakuAttack` modules and multi-bar phase transitions.
+
+**Implications:**
+- **Multi-bar transitions:** Reaching the `65%` (Phase 2) and `25%` (Phase 3) notches clamps staggered damage, forces the `1.2s` `Ancestral Repulse` wake-up, and enters an invulnerable `PhaseTransition` that restores full HP. Reaching `5%` (Final Standoff) enters without healing and repeats cleanly if dodged.
+- **Interactive Phantom Pack:** `PhantomPackAttack` spawns 3 orbiting `CindakuPhantom` entities (2 fake, 1 real); ranged hits destroy fakes, and hitting the real phantom despawns all fakes and triggers a parryable counter-lunge.
+- **Phase 3 dash scaling:** `DualityComboAttack`'s 3rd parryable body dash enforces a minimum dash distance (`10f`, dashing past closer players) and covers longer distances within the same fixed `activeDuration`.
+
 ## 2026-11-18 — Character dialogue and power-ups are one connected design experience
 
 **Decision:** Dialogue and power-ups should work together, rather than being treated as unrelated features.

@@ -4,7 +4,7 @@ cluster: boss-cindaku
 universe: live
 status: verified
 verified_date: 2026-12-07
-verified_ref: feat/enemy-ai-spawner-boss
+verified_ref: refactor/cindaku-boss
 entity: Assets/Scripts/Boss/Cindaku/CindakuBoss.cs
 description: Unified CindakuBoss facade, arena context, visual feedback, and modular ICindakuAttack modules
 ---
@@ -19,10 +19,10 @@ Replacing the four separate phase MonoBehaviours (`CindakuPhaseController`, `Cin
 
 ## Shape
 
-- `CindakuBoss`: resolves `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `TelegraphHitboxSpawner`, `CindakuVisualFeedback`; drives deterministic `Tick(dt)` (`TickForTest(dt)`), `StartEncounter()`, `DebugSkipToPhase(CindakuPhase)`, and `F2`/`F3`/`F4` debug hotkeys.
+- `CindakuBoss`: resolves `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `TelegraphHitboxSpawner`, `CindakuVisualFeedback`; drives deterministic `Tick(dt)` (`TickForTest(dt)`), `StartEncounter()`, `DebugSkipToPhase(CindakuPhase)`, `F2`/`F3`/`F4` debug hotkeys, and immediate 5% Final Standoff entry blowback (`OnFinalStandoffKnockback` → `Player.TriggerBlowback`).
 - `CindakuArenaContext`: holds `arenaCenter`, `playerTransform`, `floorReference`, and phase bounds (`15f` → `12.75f` → `6f`).
 - `CindakuVisualFeedback`: `MaterialPropertyBlock` phase tinting and deterministic parry blink (`Track B` event seams).
-- `Attacks/`: `SilekHarimauAttack`, `TalismanFanAttack`, `AncestralThrustAttack`, `MistStalkAttack`, `PhantomPackAttack` (+ `CindakuPhantom` ranged-hit counter-lunge), `DualityComboAttack`, `FinalStandoffAttack`.
+- `Attacks/`: `SilekHarimauAttack`, `TalismanFanAttack`, `AncestralThrustAttack`, `MistStalkAttack`, `PhantomPackAttack` (+ `CindakuPhantom` ranged-hit counter-lunge), `DualityComboAttack` (min dash distance `10f` + fixed-duration scaling on 3rd parryable body dash), `FinalStandoffAttack`.
 
 Citations: `Assets/Scripts/Boss/Cindaku/CindakuBoss.cs:13-485`, `Assets/Scripts/Boss/Cindaku/CindakuArenaContext.cs:8-115`, `Assets/Scripts/Boss/Cindaku/CindakuVisualFeedback.cs:10-141`
 

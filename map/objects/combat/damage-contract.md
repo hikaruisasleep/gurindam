@@ -3,8 +3,8 @@ type: object
 cluster: combat
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: refactor/cindaku-boss
 entity: Assets/Scripts/Interfaces/IDamageable.cs
 description: Shared damage payload struct (DamageInfo) and receiver interface (IDamageable)
 ---
@@ -19,10 +19,10 @@ A minimal interface + value-type `DamageInfo` decouples hitboxes (`Hurtbox`, `Bo
 
 ## Shape
 
-- `DamageInfo`: `float damage`, `float knockbackForce`, `Vector3 hitDirection`, `GameObject attacker`.
+- `DamageInfo`: `float damage`, `float knockbackForce`, `Vector3 hitDirection`, `GameObject attacker`, `bool isCritical`, `float stunDuration`, `float slowDuration`, `float slowMultiplier`, `bool isRanged`.
 - `IDamageable`: `void TakeDamage(DamageInfo damageInfo)`.
 
-Citations: `Assets/Scripts/Interfaces/IDamageable.cs:2-12`
+Citations: `Assets/Scripts/Interfaces/IDamageable.cs:2-17`
 
 ## Connected to
 
@@ -40,7 +40,7 @@ Citations: `Assets/Scripts/Interfaces/IDamageable.cs:2-12`
 
 | Surface | Role |
 |---|---|
-| `Player`, `PlayerHealth`, `Enemy`, `CindakuHealth` | Implement `IDamageable` |
+| `Player`, `PlayerHealth`, `Enemy`, `CindakuHealth`, `CindakuPhantom` | Implement `IDamageable` |
 | `Hurtbox`, `BossAttackHitbox`, `PlayerHealth.HandleEnemyContact` | Construct and send `DamageInfo` |
 
 ## See

@@ -32,7 +32,7 @@ Dialogue and power acquisition are intended to work together. Characters should 
 
 ## Priority 2 — Functional boss encounter
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`CindakuHealth`, `CindakuStateMachine`, `BossAttackHitbox`, `TelegraphHitboxSpawner`, `CindakuPhase1-3Sequencer`, `CindakuSpawner`, and `CindakuBossTests.cs`).
+**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`CindakuBoss`, `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `BossAttackHitbox`, `TelegraphHitboxSpawner`, modular `Attacks/*`, `CindakuSpawner`, and `CindakuBossTests.cs`).
 
 **Required work areas:**
 - Boss entity and health/damage integration.

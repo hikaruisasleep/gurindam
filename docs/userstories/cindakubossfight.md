@@ -49,8 +49,8 @@ _Focus: Pure Unity C# state machines, hitboxes/hurtboxes, timers, and spatial ge
 
 - **US-M8 (Phase 3 & Climax Sequencer — 25%–0% HP):** As a player, I want the final phase to overlap ground hazards with dash attacks, ending in a sudden-death parry check at 5% HP.
 - **Deliverables:**
-- **Duality Combo:** Concurrent execution of ground-circle telegraphs and delayed (`0.3s`) linear dash hitboxes.
-- **Final Standoff (`5%` HP):** Arena bounds shrink to a tight central circle; Cindaku winds up a `2.0s` arena-covering slam with an active `isParryable = true` window right before impact, leading into an uncapped `8.0s` stagger.
+- **Duality Combo:** Concurrent execution of ground-circle telegraphs and delayed (`0.3s`) linear dash hitboxes; every 3rd dash is a parryable body dash that enforces a minimum dash distance (`10f`, dashing past closer players) and covers longer distances within the same fixed duration (`0.4s`).
+- **Final Standoff (`5%` HP):** Arena bounds shrink to a tight central circle; hitting the `5%` threshold triggers an immediate radial knockback/blowback to prevent parry spawn-camping, then Cindaku winds up a `2.0s` arena-covering slam with an active `isParryable = true` window right before impact (repeating cleanly if dodged, or leading into an uncapped `8.0s` stagger when parried).
 
 ---
 

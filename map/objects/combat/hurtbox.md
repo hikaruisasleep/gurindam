@@ -3,8 +3,8 @@ type: object
 cluster: combat
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: refactor/cindaku-boss
 entity: Assets/Scripts/Hurtbox.cs
 description: Player melee/ranged attack hitbox prefab driver (not a damage receiver)
 ---
@@ -20,11 +20,12 @@ Attaching an isolated kinematic `Rigidbody` prevents child collider events from 
 ## Shape
 
 - `[RequireComponent(typeof(Collider))]` and `[RequireComponent(typeof(Rigidbody))]` (`isKinematic = true`, `useGravity = false`).
-- `Initialize(GameObject attacker, Vector3 direction)` sets direction and schedules `Destroy(gameObject, lifetime)`.
+- `ConfigureAttack(HurtboxAttackType, bool comboFinisher, Action<int> finishedCallback)` sets `AttackType` (`Melee`, `Ranged`, `Other`), finisher AoE eligibility, and hit-count callback.
+- `Initialize(GameObject attacker, Vector3 direction)` applies boon speed/pierce/lifetime scaling and schedules `Destroy(gameObject, lifetime)`.
 - `Update()` translates along `Vector3.forward * speed * Time.deltaTime`.
-- `OnTriggerEnter` checks `targetMask` and calls `damageable.TakeDamage(info)` once per target.
+- `OnTriggerEnter` checks `targetMask`, computes boon-modified damage/crit/backstab, sets `isRanged = attackType == HurtboxAttackType.Ranged`, and calls `damageable.TakeDamage(info)` once per target.
 
-Citations: `Assets/Scripts/Hurtbox.cs:4-75`
+Citations: `Assets/Scripts/Hurtbox.cs:7-146`
 
 ## Connected to
 
