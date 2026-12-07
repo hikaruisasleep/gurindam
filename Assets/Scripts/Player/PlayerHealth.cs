@@ -171,13 +171,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         onHealthChanged?.Invoke(currentHealth, maxHealth);
         onTakeDamage?.Invoke();
 
-        if (currentHealth > 0f && damageInfo.knockbackForce > 0f)
+        if (currentHealth > 0f && (finalDamage > 0f || damageInfo.knockbackForce > 0f))
         {
             if (onBlowbackRequested != null)
             {
-                onBlowbackRequested.Invoke(damageInfo);
+                DamageInfo resolvedInfo = damageInfo;
+                resolvedInfo.damage = finalDamage;
+                onBlowbackRequested.Invoke(resolvedInfo);
             }
-            else if (rb != null)
+            else if (rb != null && damageInfo.knockbackForce > 0f)
             {
                 rb.linearVelocity = Vector3.zero;
                 rb.AddForce(damageInfo.hitDirection.normalized * damageInfo.knockbackForce, ForceMode.Impulse);

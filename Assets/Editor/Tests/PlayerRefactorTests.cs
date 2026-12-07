@@ -344,6 +344,8 @@ public class PlayerRefactorTests
         Assert.AreEqual(100f, health.maxHealth);
         Assert.AreEqual(10f, movement.maxSpeed);
         Assert.AreEqual(35f, dash.dashForce);
+        Assert.AreEqual(20f, blowback.blowbackDamageThreshold, 0.001f);
+        Assert.AreEqual(4.5f, blowback.damageAccumulationWindow, 0.001f);
     }
 
     [Test]
@@ -512,5 +514,84 @@ public class PlayerRefactorTests
         health.TakeDamage(new DamageInfo { damage = 200f, knockbackForce = 20f, hitDirection = Vector3.left });
         Assert.AreEqual(1, blowbackCalls);
         Assert.AreEqual(0f, health.CurrentHealth, 0.001f);
+    }
+
+    [Test]
+    public void PlayerBlowback_MajorHitAboveThreshold_TriggersImmediateBlowback()
+    {
+        GameObject go = CreateTestObject("TestMajorHit");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.blowbackDamageThreshold = 20f;
+        blowback.Initialize();
+
+        PlayerHitReaction reaction = blowback.EvaluateDamageHit(20f, Vector3.forward, 12f, 1.0f);
+
+        Assert.AreEqual(PlayerHitReaction.MajorBlowback, reaction);
+        Assert.AreEqual(PlayerBlowbackState.Launch, blowback.CurrentState);
+        Assert.AreEqual(0f, blowback.AccumulatedMinorDamage, 0.001f);
+        Assert.Greater(rb.linearVelocity.y, 0f);
+    }
+
+    [Test]
+    public void PlayerBlowback_MinorHitBelowThreshold_AppliesKnockbackOnlyWithoutLaunch()
+    {
+        GameObject go = CreateTestObject("TestMinorHit");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.blowbackDamageThreshold = 20f;
+        blowback.Initialize();
+
+        PlayerHitReaction reaction = blowback.EvaluateDamageHit(10f, Vector3.forward, 8f, 1.0f);
+
+        Assert.AreEqual(PlayerHitReaction.MinorKnockback, reaction);
+        Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.AreEqual(10f, blowback.AccumulatedMinorDamage, 0.001f);
+        Assert.AreEqual(0f, rb.linearVelocity.y, 0.001f);
+        Assert.Greater(rb.linearVelocity.z, 0f);
+    }
+
+    [Test]
+    public void PlayerBlowback_ConsecutiveMinorHitsWithinWindow_TriggerAccumulatedBlowback()
+    {
+        GameObject go = CreateTestObject("TestAccumulatedBlowback");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.blowbackDamageThreshold = 20f;
+        blowback.damageAccumulationWindow = 4.5f;
+        blowback.Initialize();
+
+        PlayerHitReaction first = blowback.EvaluateDamageHit(10f, Vector3.forward, 6f, 0.0f);
+        Assert.AreEqual(PlayerHitReaction.MinorKnockback, first);
+        Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.AreEqual(10f, blowback.AccumulatedMinorDamage, 0.001f);
+
+        PlayerHitReaction second = blowback.EvaluateDamageHit(10f, Vector3.forward, 6f, 2.0f);
+        Assert.AreEqual(PlayerHitReaction.AccumulatedBlowback, second);
+        Assert.AreEqual(PlayerBlowbackState.Launch, blowback.CurrentState);
+        Assert.AreEqual(0f, blowback.AccumulatedMinorDamage, 0.001f);
+        Assert.Greater(rb.linearVelocity.y, 0f);
+    }
+
+    [Test]
+    public void PlayerBlowback_MinorHitsOutsideWindow_ExpireAndDoNotTriggerBlowback()
+    {
+        GameObject go = CreateTestObject("TestExpiredMinorHits");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.blowbackDamageThreshold = 20f;
+        blowback.damageAccumulationWindow = 4.5f;
+        blowback.Initialize();
+
+        PlayerHitReaction first = blowback.EvaluateDamageHit(10f, Vector3.forward, 6f, 0.0f);
+        Assert.AreEqual(PlayerHitReaction.MinorKnockback, first);
+        Assert.AreEqual(10f, blowback.AccumulatedMinorDamage, 0.001f);
+
+        // Second hit at t=5.0s (> 4.5s window) expires the first hit
+        PlayerHitReaction second = blowback.EvaluateDamageHit(10f, Vector3.forward, 6f, 5.0f);
+        Assert.AreEqual(PlayerHitReaction.MinorKnockback, second);
+        Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.AreEqual(10f, blowback.AccumulatedMinorDamage, 0.001f);
+        Assert.AreEqual(0f, rb.linearVelocity.y, 0.001f);
     }
 }

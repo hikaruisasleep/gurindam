@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum PlayerBlowbackState
@@ -9,13 +10,36 @@ public enum PlayerBlowbackState
     Getup
 }
 
+public enum PlayerHitReaction
+{
+    None,
+    MinorKnockback,
+    MajorBlowback,
+    AccumulatedBlowback
+}
+
 /// <summary>
 /// Manages 3-stage player blowback (Launch -> Grounded/Knockdown -> Getup/Recovery)
 /// and Dash Ukemi tech (timed dash on landing bypasses Grounded and Getup).
 /// </summary>
 public class PlayerBlowback : MonoBehaviour
 {
+    public const float DefaultBlowbackDamageThreshold = 20f;
+    public const float DefaultDamageAccumulationWindow = 4.5f;
+    public const float DefaultMinorKnockbackMultiplier = 1.0f;
+
+    private struct TimedDamage
+    {
+        public float time;
+        public float damage;
+    }
+
     public Rigidbody rb;
+
+    [Header("Damage Threshold (Major vs Minor Hits)")]
+    public float blowbackDamageThreshold = DefaultBlowbackDamageThreshold;
+    public float damageAccumulationWindow = DefaultDamageAccumulationWindow;
+    public float minorKnockbackMultiplier = DefaultMinorKnockbackMultiplier;
 
     [Header("Stage 1: Launch")]
     public float horizontalForceScale = 1.4f;
@@ -43,6 +67,8 @@ public class PlayerBlowback : MonoBehaviour
     private PlayerBlowbackState currentState = PlayerBlowbackState.None;
     private float stageElapsed;
     private float bufferedUkemiPressTime = -999f;
+    private readonly List<TimedDamage> recentMinorHits = new List<TimedDamage>(8);
+    private float accumulatedMinorDamage;
 
     public PlayerBlowbackState CurrentState => currentState;
     public bool IsActive => currentState != PlayerBlowbackState.None;
@@ -52,10 +78,14 @@ public class PlayerBlowback : MonoBehaviour
     public bool IsInvulnerable => invulnerableDuringLaunchAndGrounded &&
         (currentState == PlayerBlowbackState.Launch || currentState == PlayerBlowbackState.Grounded);
     public float StageElapsed => stageElapsed;
+    public float AccumulatedMinorDamage => accumulatedMinorDamage;
+    public float EffectiveDamageThreshold => blowbackDamageThreshold > 0f ? blowbackDamageThreshold : DefaultBlowbackDamageThreshold;
+    public float EffectiveAccumulationWindow => damageAccumulationWindow > 0f ? damageAccumulationWindow : DefaultDamageAccumulationWindow;
     public bool IsInPostGroundUkemiWindow =>
         currentState == PlayerBlowbackState.Grounded && stageElapsed <= ukemiPostGroundWindow;
 
     public event Action<PlayerBlowbackState> OnStateChanged;
+    public event Action<PlayerHitReaction, float, float> OnHitEvaluated;
     public event Action<Vector3, float> OnLaunched;
     public event Action OnLanded;
     public event Action OnUkemiTriggered;
@@ -71,23 +101,81 @@ public class PlayerBlowback : MonoBehaviour
     {
         stageElapsed = 0f;
         bufferedUkemiPressTime = -999f;
+        ClearAccumulatedMinorHits();
         SetState(PlayerBlowbackState.None);
+    }
+
+    public void PruneExpiredMinorHits(float currentTime)
+    {
+        if (recentMinorHits.Count == 0)
+        {
+            accumulatedMinorDamage = 0f;
+            return;
+        }
+
+        float window = EffectiveAccumulationWindow;
+        bool changed = false;
+        for (int i = recentMinorHits.Count - 1; i >= 0; i--)
+        {
+            float age = currentTime - recentMinorHits[i].time;
+            if (age > window || age < 0f)
+            {
+                recentMinorHits.RemoveAt(i);
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            RecomputeAccumulatedMinorDamage();
+        }
+    }
+
+    public PlayerHitReaction EvaluateDamageHit(float damageTaken, Vector3 hitDirection, float knockbackForce, float currentTime)
+    {
+        PruneExpiredMinorHits(currentTime);
+        float threshold = EffectiveDamageThreshold;
+
+        if (damageTaken >= threshold)
+        {
+            ClearAccumulatedMinorHits();
+            TriggerBlowback(hitDirection, knockbackForce);
+            OnHitEvaluated?.Invoke(PlayerHitReaction.MajorBlowback, damageTaken, 0f);
+            return PlayerHitReaction.MajorBlowback;
+        }
+
+        if (damageTaken > 0f)
+        {
+            recentMinorHits.Add(new TimedDamage { time = currentTime, damage = damageTaken });
+            accumulatedMinorDamage += damageTaken;
+
+            if (accumulatedMinorDamage >= threshold)
+            {
+                ClearAccumulatedMinorHits();
+                TriggerBlowback(hitDirection, knockbackForce);
+                OnHitEvaluated?.Invoke(PlayerHitReaction.AccumulatedBlowback, damageTaken, 0f);
+                return PlayerHitReaction.AccumulatedBlowback;
+            }
+
+            ApplyMinorKnockback(hitDirection, knockbackForce);
+            OnHitEvaluated?.Invoke(PlayerHitReaction.MinorKnockback, damageTaken, accumulatedMinorDamage);
+            return PlayerHitReaction.MinorKnockback;
+        }
+
+        if (knockbackForce > 0f)
+        {
+            ApplyMinorKnockback(hitDirection, knockbackForce);
+            OnHitEvaluated?.Invoke(PlayerHitReaction.MinorKnockback, 0f, accumulatedMinorDamage);
+            return PlayerHitReaction.MinorKnockback;
+        }
+
+        return PlayerHitReaction.None;
     }
 
     public void TriggerBlowback(Vector3 hitDirection, float knockbackForce)
     {
-        Vector3 launchDir = hitDirection;
-        launchDir.y = 0f;
-        if (launchDir.sqrMagnitude <= 0.0001f)
-        {
-            launchDir = -transform.forward;
-            launchDir.y = 0f;
-        }
-        if (launchDir.sqrMagnitude <= 0.0001f)
-        {
-            launchDir = Vector3.back;
-        }
-        launchDir.Normalize();
+        ClearAccumulatedMinorHits();
+        Vector3 launchDir = ResolveHorizontalDirection(hitDirection, -transform.forward);
 
         float clampedForce = Mathf.Max(0f, knockbackForce);
         float horizontalSpeed = Mathf.Clamp(
@@ -251,6 +339,54 @@ public class PlayerBlowback : MonoBehaviour
         SetState(PlayerBlowbackState.None);
         OnUkemiTriggered?.Invoke();
         onUkemiExecute?.Invoke(ukemiDir);
+    }
+
+    private void ApplyMinorKnockback(Vector3 hitDirection, float knockbackForce)
+    {
+        if (rb == null || rb.isKinematic || knockbackForce <= 0f)
+        {
+            return;
+        }
+
+        Vector3 dir = ResolveHorizontalDirection(hitDirection, -transform.forward);
+        float mult = minorKnockbackMultiplier > 0f ? minorKnockbackMultiplier : DefaultMinorKnockbackMultiplier;
+        rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+        rb.AddForce(dir * (knockbackForce * mult), ForceMode.Impulse);
+    }
+
+    private void ClearAccumulatedMinorHits()
+    {
+        recentMinorHits.Clear();
+        accumulatedMinorDamage = 0f;
+    }
+
+    private void RecomputeAccumulatedMinorDamage()
+    {
+        float total = 0f;
+        for (int i = 0; i < recentMinorHits.Count; i++)
+        {
+            total += recentMinorHits[i].damage;
+        }
+        accumulatedMinorDamage = total;
+    }
+
+    private static Vector3 ResolveHorizontalDirection(Vector3 primary, Vector3 fallback)
+    {
+        Vector3 dir = primary;
+        dir.y = 0f;
+        if (dir.sqrMagnitude > 0.0001f)
+        {
+            return dir.normalized;
+        }
+
+        dir = fallback;
+        dir.y = 0f;
+        if (dir.sqrMagnitude > 0.0001f)
+        {
+            return dir.normalized;
+        }
+
+        return Vector3.back;
     }
 
     private void SetState(PlayerBlowbackState newState)

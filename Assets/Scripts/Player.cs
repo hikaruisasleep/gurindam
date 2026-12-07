@@ -128,6 +128,8 @@ public class Player : MonoBehaviour, IDamageable
         if (blowback == null) return;
         blowback.OnStateChanged -= HandleBlowbackStateChanged;
         blowback.OnStateChanged += HandleBlowbackStateChanged;
+        blowback.OnLaunched -= HandleBlowbackLaunched;
+        blowback.OnLaunched += HandleBlowbackLaunched;
         blowback.OnUkemiTriggered -= HandleUkemiTriggered;
         blowback.OnUkemiTriggered += HandleUkemiTriggered;
     }
@@ -136,12 +138,18 @@ public class Player : MonoBehaviour, IDamageable
     {
         if (blowback == null) return;
         blowback.OnStateChanged -= HandleBlowbackStateChanged;
+        blowback.OnLaunched -= HandleBlowbackLaunched;
         blowback.OnUkemiTriggered -= HandleUkemiTriggered;
     }
 
     private void HandleBlowbackStateChanged(PlayerBlowbackState state)
     {
         animatorController?.SetBlowbackState(state);
+    }
+
+    private void HandleBlowbackLaunched(Vector3 _, float __)
+    {
+        rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: player blown back.");
     }
 
     private void HandleUkemiTriggered()
@@ -151,12 +159,11 @@ public class Player : MonoBehaviour, IDamageable
 
     private void HandleBlowbackDamage(DamageInfo damageInfo)
     {
-        TriggerBlowback(damageInfo.hitDirection, damageInfo.knockbackForce);
+        blowback?.EvaluateDamageHit(damageInfo.damage, damageInfo.hitDirection, damageInfo.knockbackForce, Time.time);
     }
 
     public void TriggerBlowback(Vector3 direction, float force)
     {
-        rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: player blown back.");
         blowback?.TriggerBlowback(direction, force);
     }
 
@@ -186,6 +193,7 @@ public class Player : MonoBehaviour, IDamageable
         }
 
         health?.TickIframes(Time.deltaTime, currentTime);
+        blowback?.PruneExpiredMinorHits(currentTime);
         boonRuntime?.Tick(Time.deltaTime);
     }
 

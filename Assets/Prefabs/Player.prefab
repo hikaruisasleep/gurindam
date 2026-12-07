@@ -1268,6 +1268,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gurindam.Runtime::PlayerBlowback
   rb: {fileID: 5284542456602456259}
+  blowbackDamageThreshold: 20
+  damageAccumulationWindow: 4.5
+  minorKnockbackMultiplier: 1
   horizontalForceScale: 1.4
   minLaunchHorizontalSpeed: 10
   maxLaunchHorizontalSpeed: 28
