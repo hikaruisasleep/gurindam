@@ -878,6 +878,7 @@ GameObject:
   - component: {fileID: 6430995857602755445}
   - component: {fileID: 8563576810267604832}
   - component: {fileID: 1494358539425851101}
+  - component: {fileID: 6867932031488632348}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -1000,6 +1001,8 @@ MonoBehaviour:
   rangedCombat: {fileID: 6430995857602755445}
   health: {fileID: 8563576810267604832}
   animatorController: {fileID: 1494358539425851101}
+  blowback: {fileID: 6867932031488632348}
+  boonRuntime: {fileID: 0}
   onTakeDamage:
     m_PersistentCalls:
       m_Calls: []
@@ -1103,6 +1106,7 @@ MonoBehaviour:
   ObjectPhasingLayer:
     serializedVersion: 2
     m_Bits: 16384
+  trampleRadius: 1.25
 --- !u!114 &357878340880573927
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1162,6 +1166,7 @@ MonoBehaviour:
   aimGhostLineRenderer: {fileID: 0}
   chargedAttackDuration: 1.2
   rangedAttackRange: 15
+  rangedAttackCooldown: 2
   chargingColor: {r: 0.524, g: 0.907, b: 1, a: 1}
   chargedColor: {r: 0.12, g: 0.566, b: 0, a: 1}
   ghostLineColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.2}
@@ -1218,6 +1223,8 @@ MonoBehaviour:
   _isChargingAttack: 0
   _chargeAttackRelease: 0
   _meleeAttackStage: 0
+  _isBlowback: 0
+  _blowbackStage: 0
   onWalkingStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -1248,6 +1255,34 @@ MonoBehaviour:
   onChargeAttackRelease:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6867932031488632348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eda757924c58ee4eaddf01cae348062, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::PlayerBlowback
+  rb: {fileID: 5284542456602456259}
+  horizontalForceScale: 1.4
+  minLaunchHorizontalSpeed: 10
+  maxLaunchHorizontalSpeed: 28
+  baseLaunchUpwardVelocity: 6.5
+  upwardForceScale: 0.15
+  maxLaunchUpwardVelocity: 11
+  launchAirDrag: 1.5
+  minLaunchAirTime: 0.12
+  maxLaunchDuration: 2
+  groundedDuration: 0.65
+  groundedFriction: 22
+  getupDuration: 0.35
+  ukemiPreGroundWindow: 0.15
+  ukemiPostGroundWindow: 0.15
+  invulnerableDuringLaunchAndGrounded: 1
 --- !u!1 &2127602820973759175
 GameObject:
   m_ObjectHideFlags: 0

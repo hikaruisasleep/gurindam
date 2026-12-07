@@ -3,8 +3,8 @@ type: object
 cluster: player
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: refactor/cindaku-boss
 entity: Assets/Scripts/Player.cs
 description: Player coordinator facade, InputSystem polling, and Animator parameter driver
 ---
@@ -19,9 +19,9 @@ Separating input, locomotion, combat, health, and animation into sibling `MonoBe
 
 ## Shape
 
-- `Player` initializes all modules in `Start()`, forwards `onHealthChanged` / `onTakeDamage` / `onDeath` from `PlayerHealth`, and ticks `Update` → `FixedUpdate` → `LateUpdate` in fixed order.
+- `Player` initializes all modules in `Start()`, forwards `onHealthChanged` / `onTakeDamage` / `onDeath` from `PlayerHealth`, routes non-lethal knockback to `PlayerBlowback`, and ticks `Update` → `FixedUpdate` → `LateUpdate` in fixed order (halting normal movement/combat while `IsInBlowback`).
 - `PlayerInputHandler` binds `Move`, `Dash`, `Attack`, `AltAttack`, `Skill`, `Ultimate`, `Interact` via `InputSystem.actions`, buffers attack/dash requests, and raycasts mouse aim onto the horizontal player plane.
-- `PlayerAnimatorController` caches `Animator` parameter hashes and exposes `isWalking`, `isDashing`, `isMeleeAttack1..3`, `isChargingAttack`, `chargeAttackRelease`, `meleeAttackStage`.
+- `PlayerAnimatorController` caches `Animator` parameter hashes and exposes `isWalking`, `isDashing`, `isMeleeAttack1..3`, `isChargingAttack`, `chargeAttackRelease`, `meleeAttackStage`, `isBlowback`, `blowbackStage`, and `TriggerUkemi()`.
 
 Citations: `Assets/Scripts/Player.cs:9-209`, `Assets/Scripts/Player/PlayerInputHandler.cs:7-120`, `Assets/Scripts/Player/PlayerAnimatorController.cs:8-160`
 

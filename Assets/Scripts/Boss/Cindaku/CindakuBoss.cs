@@ -636,7 +636,11 @@ namespace Gurindam.Boss.Cindaku
                     playerTransform.position += awayDir * safePush;
                 }
 
-                if (playerTransform.TryGetComponent<Rigidbody>(out Rigidbody playerRb) && !playerRb.isKinematic)
+                if (playerTransform.TryGetComponent<Player>(out Player player))
+                {
+                    player.TriggerBlowback(awayDir, knockbackForce);
+                }
+                else if (playerTransform.TryGetComponent<Rigidbody>(out Rigidbody playerRb) && !playerRb.isKinematic)
                 {
                     playerRb.linearVelocity = new Vector3(0f, playerRb.linearVelocity.y, 0f);
                     playerRb.AddForce(awayDir * knockbackForce, ForceMode.Impulse);

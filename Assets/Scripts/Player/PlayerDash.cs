@@ -107,6 +107,36 @@ public class PlayerDash : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// Executes an immediate Ukemi recovery dash without requiring prior movement or consuming a dash charge.
+    /// </summary>
+    public void ExecuteUkemiDash(Vector3 dashDirection, float currentTime, Action onDashExecuted = null)
+    {
+        Vector3 dir = dashDirection;
+        dir.y = 0f;
+        if (dir.sqrMagnitude <= 0.0001f)
+        {
+            dir = transform.forward;
+            dir.y = 0f;
+        }
+        if (dir.sqrMagnitude <= 0.0001f)
+        {
+            dir = Vector3.forward;
+        }
+        dir.Normalize();
+
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.AddForce(dir * dashForce, ForceMode.Impulse);
+        }
+
+        transform.rotation = Quaternion.LookRotation(dir);
+        lastDashTime = currentTime;
+        trampledThisDash.Clear();
+        onDashExecuted?.Invoke();
+    }
+
     public void TickDashTrample(float currentTime)
     {
         if (!IsDashActive(currentTime) || !Gurindam.Boons.BoonStatModifiers.HasDashTrample())

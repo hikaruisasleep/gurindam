@@ -25,6 +25,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private Func<bool> isDashInvincibleCheck;
     private Action onDeathDisableControls;
+    private Action<DamageInfo> onBlowbackRequested;
     private float baseMaxHealth;
     private bool shieldReady;
     private float shieldRefreshTimer;
@@ -33,10 +34,11 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public float HealthPercent => (maxHealth > 0f) ? currentHealth / maxHealth : 0f;
     public bool IsIframeActive => iframeTimer > 0f;
 
-    public void Initialize(Func<bool> dashInvincibleCheck, Action disableControlsCallback)
+    public void Initialize(Func<bool> dashInvincibleCheck, Action disableControlsCallback, Action<DamageInfo> blowbackCallback = null)
     {
         isDashInvincibleCheck = dashInvincibleCheck;
         onDeathDisableControls = disableControlsCallback;
+        onBlowbackRequested = blowbackCallback;
         if (rb == null) rb = GetComponent<Rigidbody>();
         baseMaxHealth = maxHealth;
         maxHealth = baseMaxHealth + Gurindam.Boons.BoonStatModifiers.GetMaxHealthBonus();
@@ -169,10 +171,17 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         onHealthChanged?.Invoke(currentHealth, maxHealth);
         onTakeDamage?.Invoke();
 
-        if (rb != null && damageInfo.knockbackForce > 0f)
+        if (currentHealth > 0f && damageInfo.knockbackForce > 0f)
         {
-            rb.linearVelocity = Vector3.zero;
-            rb.AddForce(damageInfo.hitDirection.normalized * damageInfo.knockbackForce, ForceMode.Impulse);
+            if (onBlowbackRequested != null)
+            {
+                onBlowbackRequested.Invoke(damageInfo);
+            }
+            else if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.AddForce(damageInfo.hitDirection.normalized * damageInfo.knockbackForce, ForceMode.Impulse);
+            }
         }
 
         if (currentHealth <= 0f)

@@ -18,6 +18,8 @@ public class PlayerGroundSuspension : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private float airborneGravityMultiplier = 2f;
 
+    public bool IsGrounded { get; private set; }
+
     public void Initialize()
     {
         if (rb == null) rb = GetComponent<Rigidbody>();
@@ -37,7 +39,7 @@ public class PlayerGroundSuspension : MonoBehaviour
         }
     }
 
-    public void FixedTickSuspension(bool isDashActive)
+    public void FixedTickSuspension(bool isDashActive, bool suppressSuspension = false)
     {
         if (rb == null) return;
 
@@ -55,6 +57,16 @@ public class PlayerGroundSuspension : MonoBehaviour
         bool isGrounded = Physics.SphereCast(
             probeOrigin, probeRadius, Vector3.down, out RaycastHit groundHit,
             maxDist, groundLayer, QueryTriggerInteraction.Ignore);
+        IsGrounded = isGrounded;
+
+        if (suppressSuspension)
+        {
+            if (airborneGravityMultiplier > 1f)
+            {
+                rb.AddForce(Physics.gravity * (airborneGravityMultiplier - 1f), ForceMode.Acceleration);
+            }
+            return;
+        }
 
         if (isGrounded)
         {

@@ -4,4 +4,4 @@
 - [Player Combat (`PlayerMeleeCombat`, `PlayerRangedCombat`, `PlayerAutoTargeting`)](player-combat.md) - Arbiter's Brush melee combos, Inscribed Gurindam ranged charge, and auto-targeting (verified)
 - [Player Facade (`Player`, `PlayerInputHandler`, `PlayerAnimatorController`)](player-facade.md) - Player coordinator facade, InputSystem polling, and Animator parameter driver (verified)
 - [Player Health & Death (`PlayerHealth`, `PlayerDeathHandler`, `PlayerHealthBar`)](player-health-death.md) - Player HP, hit i-frames, blink feedback, death slow-mo freeze, and HUD health bar (verified)
-- [Player Locomotion (`PlayerMovement`, `PlayerDash`, `PlayerGroundSuspension`)](player-locomotion.md) - Camera-relative movement, dash charges/phasing, and spring ground suspension (verified)
+- [Player Locomotion (`PlayerMovement`, `PlayerDash`, `PlayerGroundSuspension`, `PlayerBlowback`)](player-locomotion.md) - Camera-relative movement, dash charges/phasing, 3-stage blowback with Dash Ukemi, and spring ground suspension (verified)

@@ -19,6 +19,8 @@ public class PlayerAnimatorController : MonoBehaviour
     [SerializeField] private bool _isChargingAttack = false;
     [SerializeField] private bool _chargeAttackRelease = false;
     [SerializeField] private int _meleeAttackStage = 0;
+    [SerializeField] private bool _isBlowback = false;
+    [SerializeField] private int _blowbackStage = 0;
 
     public bool isWalking { get => _isWalking; private set => _isWalking = value; }
     public bool isDashing { get => _isDashing; private set => _isDashing = value; }
@@ -29,6 +31,8 @@ public class PlayerAnimatorController : MonoBehaviour
     public bool chargeAttackRelease { get => _chargeAttackRelease; private set => _chargeAttackRelease = value; }
     public int meleeAttackStage { get => _meleeAttackStage; private set => _meleeAttackStage = value; }
     public bool isMeleeAttack => _isMeleeAttack1 || _isMeleeAttack2 || _isMeleeAttack3;
+    public bool isBlowback { get => _isBlowback; private set => _isBlowback = value; }
+    public int blowbackStage { get => _blowbackStage; private set => _blowbackStage = value; }
 
     [Header("Animation Events")]
     public UnityEvent<bool> onWalkingStateChanged;
@@ -56,6 +60,9 @@ public class PlayerAnimatorController : MonoBehaviour
     static readonly int AnimMeleeAttackStage = Animator.StringToHash("meleeAttackStage");
     static readonly int AnimIsChargingAttack = Animator.StringToHash("isChargingAttack");
     static readonly int AnimChargeAttackRelease = Animator.StringToHash("chargeAttackRelease");
+    static readonly int AnimIsBlowback = Animator.StringToHash("isBlowback");
+    static readonly int AnimBlowbackStage = Animator.StringToHash("blowbackStage");
+    static readonly int AnimUkemiTrigger = Animator.StringToHash("ukemi");
 
     public void Initialize()
     {
@@ -166,6 +173,24 @@ public class PlayerAnimatorController : MonoBehaviour
         chargeAttackRelease = false;
         SetAnimBool(AnimChargeAttackRelease, false);
         ResetAnimTrigger(AnimChargeAttackRelease);
+    }
+
+    public void SetBlowbackState(PlayerBlowbackState state)
+    {
+        bool active = state != PlayerBlowbackState.None;
+        int stage = (int)state;
+        if (isBlowback != active || blowbackStage != stage)
+        {
+            isBlowback = active;
+            blowbackStage = stage;
+            SetAnimBool(AnimIsBlowback, isBlowback);
+            SetAnimInt(AnimBlowbackStage, blowbackStage);
+        }
+    }
+
+    public void TriggerUkemi()
+    {
+        SetAnimTrigger(AnimUkemiTrigger);
     }
 
     public void LateTick()

@@ -3,8 +3,8 @@ type: object
 cluster: player
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: refactor/cindaku-boss
 entity: Assets/Scripts/Player/PlayerHealth.cs
 description: Player HP, hit i-frames, blink feedback, death slow-mo freeze, and HUD health bar
 ---
@@ -19,7 +19,7 @@ Routing defeat through `PlayerDeathHandler` keeps `Time.timeScale` slowdown (`Ti
 
 ## Shape
 
-- `PlayerHealth`: implements `IDamageable`; ignores hits during `iframeTimer > 0` or `isDashInvincibleCheck()`; applies knockback and invokes `onHealthChanged`, `onTakeDamage`, and `onDeath` (which disables controls). Also reads `Enemy.contactDamage` on `OnCollisionEnter`/`Stay` and `OnTriggerEnter`/`Stay`.
+- `PlayerHealth`: implements `IDamageable`; ignores hits during `iframeTimer > 0`, `isDashInvincibleCheck()`, or `PlayerBlowback.IsInvulnerable`; routes non-lethal `knockbackForce > 0` through `onBlowbackRequested` (falling back to `rb.AddForce` when unbound) and invokes `onHealthChanged`, `onTakeDamage`, and `onDeath` (which resets blowback and disables controls). Also reads `Enemy.contactDamage` on `OnCollisionEnter`/`Stay` and `OnTriggerEnter`/`Stay`.
 - `PlayerDeathHandler`: resets `Time.timeScale = 1f` on `Start()`, then `OnPlayerDeath()` lerps `Time.timeScale` to `0f` over `slowDownDuration` using `Time.unscaledDeltaTime` and enables `deathUIOverlay`.
 - `PlayerHealthBar`: `FindFirstObjectByType<Player>()` on `Start()` and updates `Slider.value = currentHealth / maxHealth`.
 

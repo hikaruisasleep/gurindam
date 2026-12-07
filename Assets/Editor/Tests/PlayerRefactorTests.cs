@@ -309,6 +309,7 @@ public class PlayerRefactorTests
         PlayerRangedCombat ranged = prefab.GetComponent<PlayerRangedCombat>();
         PlayerHealth health = prefab.GetComponent<PlayerHealth>();
         PlayerAnimatorController animCtrl = prefab.GetComponent<PlayerAnimatorController>();
+        PlayerBlowback blowback = prefab.GetComponent<PlayerBlowback>();
 
         Assert.IsNotNull(player);
         Assert.IsNotNull(input);
@@ -320,12 +321,14 @@ public class PlayerRefactorTests
         Assert.IsNotNull(ranged);
         Assert.IsNotNull(health);
         Assert.IsNotNull(animCtrl);
+        Assert.IsNotNull(blowback);
 
         Assert.IsNotNull(player.rb);
         Assert.IsNotNull(movement.rb);
         Assert.IsNotNull(dash.rb);
         Assert.IsNotNull(susp.rb);
         Assert.IsNotNull(health.rb);
+        Assert.IsNotNull(blowback.rb);
         Assert.IsNotNull(animCtrl.animator);
 
         Assert.IsNotNull(melee.spawnPoint, "PlayerMeleeCombat.spawnPoint must be wired");
@@ -341,5 +344,173 @@ public class PlayerRefactorTests
         Assert.AreEqual(100f, health.maxHealth);
         Assert.AreEqual(10f, movement.maxSpeed);
         Assert.AreEqual(35f, dash.dashForce);
+    }
+
+    [Test]
+    public void PlayerBlowback_ThreeStages_Launch_Grounded_Getup_ThenReturnsToNone()
+    {
+        GameObject go = CreateTestObject("TestPlayerBlowbackStages");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.minLaunchAirTime = 0.1f;
+        blowback.groundedDuration = 0.4f;
+        blowback.getupDuration = 0.25f;
+        blowback.Initialize();
+
+        var stages = new List<PlayerBlowbackState>();
+        blowback.OnStateChanged += s => stages.Add(s);
+
+        blowback.TriggerBlowback(Vector3.forward, 12f);
+        Assert.AreEqual(PlayerBlowbackState.Launch, blowback.CurrentState);
+        Assert.IsTrue(blowback.IsInvulnerable);
+        Assert.Greater(rb.linearVelocity.y, 0f);
+        Assert.Greater(rb.linearVelocity.z, 0f);
+
+        // Still airborne while vy > 0.5
+        blowback.FixedTick(0.06f, false, false, Vector3.zero, 1.0f, null);
+        Assert.AreEqual(PlayerBlowbackState.Launch, blowback.CurrentState);
+
+        // Simulate falling and touching ground after minLaunchAirTime
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, -1f, rb.linearVelocity.z);
+        blowback.FixedTick(0.06f, true, false, Vector3.zero, 1.1f, null);
+        Assert.AreEqual(PlayerBlowbackState.Grounded, blowback.CurrentState);
+        Assert.IsTrue(blowback.IsInvulnerable);
+
+        // Advance through Grounded -> Getup
+        blowback.FixedTick(0.45f, true, false, Vector3.zero, 1.6f, null);
+        Assert.AreEqual(PlayerBlowbackState.Getup, blowback.CurrentState);
+        Assert.IsFalse(blowback.IsInvulnerable);
+
+        // Advance through Getup -> None
+        blowback.FixedTick(0.30f, true, false, Vector3.zero, 1.9f, null);
+        Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.IsFalse(blowback.IsActive);
+
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                PlayerBlowbackState.Launch,
+                PlayerBlowbackState.Grounded,
+                PlayerBlowbackState.Getup,
+                PlayerBlowbackState.None
+            },
+            stages);
+    }
+
+    [Test]
+    public void PlayerBlowback_DashUkemi_PreGroundWindow_BypassesGroundedAndGetup()
+    {
+        GameObject go = CreateTestObject("TestPlayerUkemiPre");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.minLaunchAirTime = 0.1f;
+        blowback.ukemiPreGroundWindow = 0.15f;
+        blowback.Initialize();
+
+        int ukemiCount = 0;
+        Vector3 ukemiDir = Vector3.zero;
+        blowback.OnUkemiTriggered += () => ukemiCount++;
+
+        blowback.TriggerBlowback(Vector3.forward, 10f);
+
+        // Airborne past minLaunchAirTime, press dash just before landing (t = 1.05s)
+        rb.linearVelocity = new Vector3(0f, 1f, 10f);
+        bool triggeredMidAir = blowback.FixedTick(0.15f, false, true, Vector3.right, 1.05f, dir => ukemiDir = dir);
+        Assert.IsFalse(triggeredMidAir);
+        Assert.AreEqual(PlayerBlowbackState.Launch, blowback.CurrentState);
+
+        // Land within ukemiPreGroundWindow (t = 1.15s, diff = 0.10s <= 0.15s) -> instant Ukemi!
+        rb.linearVelocity = new Vector3(0f, -1f, 10f);
+        bool triggeredOnLand = blowback.FixedTick(0.10f, true, false, Vector3.right, 1.15f, dir => ukemiDir = dir);
+        Assert.IsTrue(triggeredOnLand);
+        Assert.AreEqual(1, ukemiCount);
+        Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.AreEqual(Vector3.right, ukemiDir);
+    }
+
+    [Test]
+    public void PlayerBlowback_DashUkemi_PostGroundWindow_BypassesGroundedAndGetup()
+    {
+        GameObject go = CreateTestObject("TestPlayerUkemiPost");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.minLaunchAirTime = 0.1f;
+        blowback.ukemiPostGroundWindow = 0.15f;
+        blowback.Initialize();
+
+        int ukemiCount = 0;
+        Vector3 ukemiDir = Vector3.zero;
+        blowback.OnUkemiTriggered += () => ukemiCount++;
+
+        blowback.TriggerBlowback(Vector3.forward, 10f);
+        rb.linearVelocity = new Vector3(0f, -1f, 10f);
+        blowback.FixedTick(0.15f, true, false, Vector3.zero, 1.0f, null);
+        Assert.AreEqual(PlayerBlowbackState.Grounded, blowback.CurrentState);
+
+        // Press dash within ukemiPostGroundWindow (0.08s <= 0.15s)
+        bool triggered = blowback.FixedTick(0.08f, true, true, Vector3.back, 1.08f, dir => ukemiDir = dir);
+        Assert.IsTrue(triggered);
+        Assert.AreEqual(1, ukemiCount);
+        Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.AreEqual(Vector3.back, ukemiDir);
+    }
+
+    [Test]
+    public void PlayerBlowback_DashPressedTooEarlyOrTooLate_DoesNotTriggerUkemi()
+    {
+        GameObject go = CreateTestObject("TestPlayerUkemiMissed");
+        Rigidbody rb = go.AddComponent<Rigidbody>();
+        PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
+        blowback.minLaunchAirTime = 0.1f;
+        blowback.ukemiPreGroundWindow = 0.15f;
+        blowback.ukemiPostGroundWindow = 0.15f;
+        blowback.groundedDuration = 0.6f;
+        blowback.Initialize();
+
+        int ukemiCount = 0;
+        blowback.OnUkemiTriggered += () => ukemiCount++;
+
+        blowback.TriggerBlowback(Vector3.forward, 10f);
+
+        // Pressed too early (before minLaunchAirTime) -> ignored
+        blowback.FixedTick(0.05f, false, true, Vector3.right, 1.0f, null);
+
+        // Land without valid pre-ground buffer -> enters Grounded
+        rb.linearVelocity = new Vector3(0f, -1f, 10f);
+        blowback.FixedTick(0.10f, true, false, Vector3.right, 1.1f, null);
+        Assert.AreEqual(PlayerBlowbackState.Grounded, blowback.CurrentState);
+
+        // Press dash too late (after ukemiPostGroundWindow = 0.15s) -> no Ukemi
+        bool triggered = blowback.FixedTick(0.25f, true, true, Vector3.right, 1.35f, null);
+        Assert.IsFalse(triggered);
+        Assert.AreEqual(0, ukemiCount);
+        Assert.AreEqual(PlayerBlowbackState.Grounded, blowback.CurrentState);
+    }
+
+    [Test]
+    public void PlayerHealth_NonLethalKnockback_RoutesToBlowbackCallback_LethalDoesNot()
+    {
+        GameObject go = CreateTestObject("TestPlayerHealthBlowback");
+        PlayerHealth health = go.AddComponent<PlayerHealth>();
+        health.maxHealth = 100f;
+        health.iframeDuration = 0f;
+
+        int blowbackCalls = 0;
+        DamageInfo lastBlowback = default;
+        health.Initialize(() => false, null, info =>
+        {
+            blowbackCalls++;
+            lastBlowback = info;
+        });
+
+        // Non-lethal hit with knockback triggers blowback callback
+        health.TakeDamage(new DamageInfo { damage = 20f, knockbackForce = 15f, hitDirection = Vector3.left });
+        Assert.AreEqual(1, blowbackCalls);
+        Assert.AreEqual(15f, lastBlowback.knockbackForce, 0.001f);
+
+        // Lethal hit does NOT trigger blowback callback
+        health.TakeDamage(new DamageInfo { damage = 200f, knockbackForce = 20f, hitDirection = Vector3.left });
+        Assert.AreEqual(1, blowbackCalls);
+        Assert.AreEqual(0f, health.CurrentHealth, 0.001f);
     }
 }

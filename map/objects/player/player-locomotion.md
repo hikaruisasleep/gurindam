@@ -3,15 +3,15 @@ type: object
 cluster: player
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: refactor/cindaku-boss
 entity: Assets/Scripts/Player/PlayerMovement.cs
-description: Camera-relative movement, dash charges/phasing, and spring ground suspension
+description: Camera-relative movement, dash charges/phasing, 3-stage blowback with Dash Ukemi, and spring ground suspension
 ---
 
-# Player Locomotion (`PlayerMovement`, `PlayerDash`, `PlayerGroundSuspension`)
+# Player Locomotion (`PlayerMovement`, `PlayerDash`, `PlayerGroundSuspension`, `PlayerBlowback`)
 
-Handles camera-relative horizontal velocity (`PlayerMovement`), impulse dashing with invincibility and layer phasing (`PlayerDash`), and virtual spring stair/slope suspension (`PlayerGroundSuspension`).
+Handles camera-relative horizontal velocity (`PlayerMovement`), impulse dashing with invincibility and layer phasing (`PlayerDash`), virtual spring stair/slope suspension (`PlayerGroundSuspension`), and 3-stage blowback + Dash Ukemi tech (`PlayerBlowback`).
 
 ## Why this shape
 
@@ -20,8 +20,9 @@ Using a spring-suspended `CapsuleCollider` (elevated by `stepClearance`) avoids 
 ## Shape
 
 - `PlayerMovement`: computes camera-relative XZ input, applies acceleration/deceleration, supports dash-cancel when input opposes velocity (`alignment < -0.7f`), and suppresses rotation during active melee `Hurtbox` or ranged aiming.
-- `PlayerDash`: manages `dashForce`, `dashCooldown`, `dashInvincibilityDuration` (formerly `dashDuration`), optional `doubleDash`, and toggles `Physics.IgnoreLayerCollision` against `enemyLayer` and `ObjectPhasingLayer`.
-- `PlayerGroundSuspension`: `SphereCast` downward with lookahead to apply critically damped spring force, stair climb/descend assist, and extra `airborneGravityMultiplier`.
+- `PlayerDash`: manages `dashForce`, `dashCooldown`, `dashInvincibilityDuration` (formerly `dashDuration`), optional `doubleDash`, `ExecuteUkemiDash(...)` for immediate Ukemi recovery, and toggles `Physics.IgnoreLayerCollision` against `enemyLayer` and `ObjectPhasingLayer`.
+- `PlayerGroundSuspension`: `SphereCast` downward with lookahead to update `IsGrounded`, apply critically damped spring force (suppressed during `PlayerBlowback.IsLaunching`), stair climb/descend assist, and extra `airborneGravityMultiplier`.
+- `PlayerBlowback`: 3-stage blowback (`Launch` → `Grounded` → `Getup` → `None`) with `IsInvulnerable` during `Launch`/`Grounded` and **Dash Ukemi** (`ukemiPreGroundWindow` / `ukemiPostGroundWindow` = `0.15s`) that bypasses `Grounded` and `Getup` on a well-timed dash press.
 
 Citations: `Assets/Scripts/Player/PlayerMovement.cs:6-109`, `Assets/Scripts/Player/PlayerDash.cs:7-113`, `Assets/Scripts/Player/PlayerGroundSuspension.cs:6-113`
 
@@ -49,4 +50,5 @@ Citations: `Assets/Scripts/Player/PlayerMovement.cs:6-109`, `Assets/Scripts/Play
 - Source: [PlayerMovement.cs](../../../Assets/Scripts/Player/PlayerMovement.cs)
 - Source: [PlayerDash.cs](../../../Assets/Scripts/Player/PlayerDash.cs)
 - Source: [PlayerGroundSuspension.cs](../../../Assets/Scripts/Player/PlayerGroundSuspension.cs)
+- Source: [PlayerBlowback.cs](../../../Assets/Scripts/Player/PlayerBlowback.cs)
 - Tests: [PlayerRefactorTests.cs](../../../Assets/Editor/Tests/PlayerRefactorTests.cs)
