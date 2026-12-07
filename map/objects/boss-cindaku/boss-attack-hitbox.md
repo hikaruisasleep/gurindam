@@ -3,32 +3,32 @@ type: object
 cluster: boss-cindaku
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: feat/enemy-ai-spawner-boss
 entity: Assets/Scripts/Boss/Cindaku/BossAttackHitbox.cs
-description: Polarity-aware boss hitbox (BossAttackHitbox, BossHitboxData) and TelegraphHitboxSpawner
+description: Polarity-aware boss hitbox (BossAttackHitbox, BossHitboxData) and deterministic TelegraphHitboxSpawner
 ---
 
 # Boss Attack Hitbox & Telegraph (`BossAttackHitbox`, `BossHitboxData`, `TelegraphHitboxSpawner`)
 
-Implements polarity-aware boss attack hitboxes (`isParryable` vs unparryable) and ground-telegraph anticipation timers (`TelegraphShape`: `Line`, `Cone`, `Crescent`, `Circle`).
+Implements polarity-aware boss attack hitboxes (`isParryable` vs unparryable) and deterministic, cancellable ground-telegraph anticipation timers (`TelegraphShape`: `Line`, `Cone`, `Crescent`, `Circle`) with `parryLeadIn` support.
 
 ## Why this shape
 
-Synchronizing `BossAttackHitbox` instantiation to `TelegraphHitboxSpawner`'s anticipation coroutine ensures visual telegraphs and active hitbox windows never drift, while `isParryable` lets player `Hurtbox` overlaps trigger `TryParry()` instead of dealing player damage.
+Ticking `TelegraphHitboxSpawner` deterministically from `CindakuBoss` with ref-counted parry windows (`HasActiveParryWindow`), `MaterialPropertyBlock` tinting, and `CindakuObjectUtility.SafeDestroy` eliminates coroutine leaks, `Destroy` EditMode errors, and `GameObject.Find("Spawner")` coupling.
 
 ## Shape
 
 - `BossHitboxData`: `[Serializable]` struct with `isParryable`, `damage`, `knockbackForce`, `activeDuration`, `speed`.
-- `BossAttackHitbox`: trigger collider + kinematic `Rigidbody`; if `isParryable && other.GetComponentInParent<Hurtbox>() != null`, calls `TryParry()` (invokes `onParriedCallback`, destroys hitbox); otherwise damages `IDamageable` matching `targetMask` once.
-- `TelegraphHitboxSpawner`: spawns greybox primitive (`Cube`/`Cylinder`, collider removed), sets `CindakuStateMachine.IsParryableWindowActive = true` for parryable windows, or waits `anticipationDuration` before spawning unparryable hitboxes.
+- `BossAttackHitbox`: trigger collider + kinematic `Rigidbody`; deterministic `Tick(dt)` lifetime + `Cancel()`; if `isParryable && other.GetComponentInParent<Hurtbox>() != null`, calls `TryParry()` (invokes `onParriedCallback`, destroys hitbox); otherwise damages `IDamageable` matching `targetMask` once.
+- `TelegraphHitboxSpawner`: spawns greybox primitive (`Cube`/`Cylinder`, collider removed) with `MaterialPropertyBlock`; opens ref-counted parry window at `anticipationDuration - parryLeadIn` for parryable attacks; `CancelAll()` cleans up all pending telegraphs and active hitboxes.
 
-Citations: `Assets/Scripts/Boss/Cindaku/BossHitboxData.cs:10-26`, `Assets/Scripts/Boss/Cindaku/BossAttackHitbox.cs:12-135`, `Assets/Scripts/Boss/Cindaku/TelegraphHitboxSpawner.cs:7-143`
+Citations: `Assets/Scripts/Boss/Cindaku/BossHitboxData.cs:10-26`, `Assets/Scripts/Boss/Cindaku/BossAttackHitbox.cs:13-163`, `Assets/Scripts/Boss/Cindaku/TelegraphHitboxSpawner.cs:11-263`
 
 ## Connected to
 
-- **owns:** none
-- **owned-by:** Cindaku prefab & `Cindaku_GreyboxHitbox.prefab`
+- **owns:** pending telegraphs and spawned `BossAttackHitbox` instances
+- **owned-by:** Cindaku boss GameObject & `Cindaku_GreyboxHitbox.prefab`
 - **joins:** [hurtbox.md](../combat/hurtbox.md) (parry detection), [damage-contract.md](../combat/damage-contract.md), [cindaku-state-machine.md](cindaku-state-machine.md), [cindaku-phases.md](cindaku-phases.md)
 - **looks-like-but-is-not:** `Hurtbox` (player's attack hitbox)
 
@@ -42,7 +42,7 @@ Citations: `Assets/Scripts/Boss/Cindaku/BossHitboxData.cs:10-26`, `Assets/Script
 | Surface | Role |
 |---|---|
 | `Cindaku_GreyboxHitbox.prefab` | Prefab hosting `BossAttackHitbox` |
-| `CindakuPhase1/2/3Sequencer`, `CindakuStateMachine` | Pass `BossHitboxData` to `SpawnTelegraph` or `Initialize` |
+| `CindakuBoss`, `ICindakuAttack` modules | Pass `BossHitboxData` to `SpawnTelegraph` or `Initialize` |
 
 ## See
 

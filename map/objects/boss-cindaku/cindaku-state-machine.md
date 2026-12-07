@@ -3,35 +3,35 @@ type: object
 cluster: boss-cindaku
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: feat/enemy-ai-spawner-boss
 entity: Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs
-description: Cindaku state enum, stagger timer, two-stage retreat, and Ancestral Repulse wake-up
+description: Cindaku state enum, deterministic stagger timer, two-stage retreat, and wake-up repulse timing
 ---
 
 # Cindaku State Machine (`CindakuStateMachine`, `CindakuState`)
 
-Drives Cindaku's high-level state (`Neutral`, `NeutralAttack`, `Staggered`, `Dead`), two-stage stagger movement, wake-up warning (`T - 1.2s`), and `Ancestral Repulse` knockback on recovery.
+Drives Cindaku's high-level state (`Neutral`, `NeutralAttack`, `Staggered`, `PhaseTransition`, `Dead`), two-stage stagger movement, wake-up warning (`T - 1.2s`), and `OnWakeUpRepulseReady` recovery.
 
 ## Why this shape
 
-Centralizing `Staggered` timing and `IsParryableWindowActive` in one state machine lets `CindakuHealth` and all three phase sequencers pause/resume attacks cleanly without duplicating stagger timers.
+Keeping `CindakuStateMachine` a pure deterministic FSM ticked by `CindakuBoss.Tick(dt)` eliminates `Update()`/coroutine race conditions, removes `GameObject.Find("Spawner")` coupling, and makes stagger + wake-up transitions 100% EditMode-testable.
 
 ## Shape
 
-- `[RequireComponent(typeof(CindakuHealth))]`.
-- `TriggerParryStagger()` resets `staggerElapsed`, triggers `health.TriggerBlink()`, and enters `CindakuState.Staggered`.
-- `UpdateStaggeredState()`: stationary for `stationaryDuration` (4s), then translates away from `playerTransform` at `retreatSpeed`; fires `OnWakeUpWarning` at `remaining <= 1.2s`; at `remaining <= 0` spawns unparryable `ancestralRepulsePrefab` and returns to `Neutral`.
-- Clamps `transform.position.y >= minFloorY` from `GameObject.Find("Spawner")` in `LateUpdate()`.
+- `CindakuEnums.cs`: `CindakuState` (`Neutral`, `NeutralAttack`, `Staggered`, `PhaseTransition`, `Dead`), `CindakuPhase` (`Inactive`, `Phase1`, `Phase2`, `Phase3`, `FinalStandoff`, `Defeated`), `TelegraphShape`.
+- `TriggerParryStagger(float? durationOverride = null)` resets `staggerElapsed`, clears `wakeUpWarningTriggered`, and enters `CindakuState.Staggered`.
+- `ForceWakeUpSequence()` fast-forwards `staggerElapsed` to `activeStaggerDuration - wakeUpWarningLeadTime` and raises `OnWakeUpWarning`.
+- `Tick(dt, bossTransform, playerPosition, hasPlayer)`: stationary for `stationaryDuration` (4s), then translates away from `playerPosition` at `retreatSpeed`; fires `OnWakeUpWarning` at `remaining <= 1.2s`; at `remaining <= 0` fires `OnWakeUpRepulseReady` and returns to `Neutral` (if still `Staggered`).
 
-Citations: `Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs:6-150`
+Citations: `Assets/Scripts/Boss/Cindaku/CindakuEnums.cs:3-29`, `Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs:10-143`
 
 ## Connected to
 
 - **owns:** `CindakuState`, `IsParryableWindowActive`
-- **owned-by:** Cindaku boss GameObject
-- **joins:** [cindaku-health.md](cindaku-health.md) (`OnNotchReached`, `OnDeath`, `IsStaggered`), [cindaku-phases.md](cindaku-phases.md) (`OnStateChanged`), [boss-attack-hitbox.md](boss-attack-hitbox.md) (`ancestralRepulsePrefab`)
-- **looks-like-but-is-not:** `CindakuPhaseController` (manages phase transitions 1→2→3→Standoff, not per-frame stagger state)
+- **owned-by:** `CindakuBoss` on `/Cindaku_Greybox`
+- **joins:** [cindaku-health.md](cindaku-health.md), [cindaku-phases.md](cindaku-phases.md), [boss-attack-hitbox.md](boss-attack-hitbox.md)
+- **looks-like-but-is-not:** `CindakuBoss` (orchestrates phase progression, attacks, and `PhaseTransition` health restore)
 
 ## If you change this
 
@@ -42,8 +42,9 @@ Citations: `Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs:6-150`
 
 | Surface | Role |
 |---|---|
-| `CindakuHealth`, `CindakuPhase1/2/3Sequencer`, `TelegraphHitboxSpawner` | Read/write `CurrentState`, `IsParryableWindowActive`, `OnStateChanged` |
+| `CindakuBoss`, `TelegraphHitboxSpawner` | Read/write `CurrentState`, `SetParryWindowActive`, `OnStateChanged`, `OnWakeUpRepulseReady` |
 
 ## See
 
 - Source: [CindakuStateMachine.cs](../../../Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs)
+- Source: [CindakuEnums.cs](../../../Assets/Scripts/Boss/Cindaku/CindakuEnums.cs)

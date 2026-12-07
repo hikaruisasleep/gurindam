@@ -1,8 +1,8 @@
 ---
 type: process
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: feat/enemy-ai-spawner-boss
 consumes: [../objects/combat/hurtbox.md, ../objects/boss-cindaku/boss-attack-hitbox.md]
 produces: [../objects/boss-cindaku/cindaku-state-machine.md, ../objects/player/player-health-death.md]
 description: End-to-end hit resolution, Cindaku parry-break stagger, notch clamping, and player death
@@ -14,7 +14,7 @@ Routes melee/ranged `Hurtbox` hits, `BossAttackHitbox` polarity checks, and enem
 
 ## Input → Movement → Output
 
-An overlapping trigger or collision (`Hurtbox`, `BossAttackHitbox`, or `Enemy` contact) constructs a `DamageInfo` payload or triggers a parry check. `BossAttackHitbox` routes parryable overlaps to `CindakuStateMachine.TriggerParryStagger()`, while `CindakuHealth` and `PlayerHealth` gate damage by stagger state, phase notches, or i-frames. The step ends in updated HP/UI events, a phase transition, `Ancestral Repulse` wake-up, or `PlayerDeathHandler.OnPlayerDeath()`.
+An overlapping trigger or collision (`Hurtbox`, `BossAttackHitbox`, or `Enemy` contact) constructs a `DamageInfo` payload (with `isRanged` set for ranged `Hurtbox` projectiles) or triggers a parry check. `BossAttackHitbox` routes parryable overlaps to `CindakuBoss.HandleParryTriggered()`, while `CindakuHealth` and `PlayerHealth` gate damage by stagger state, phase notches, or i-frames. The step ends in updated HP/UI events, a `PhaseTransition`, `Ancestral Repulse` wake-up, or `PlayerDeathHandler.OnPlayerDeath()`.
 
 ## Why this shape
 
@@ -26,8 +26,8 @@ Separating `IDamageable` from `BossAttackHitbox.TryParry()` lets player `Hurtbox
 2. On trigger overlap:
    - Against `Enemy` or staggered `CindakuHealth`, `Hurtbox.OnTriggerEnter` sends `DamageInfo` once per target (`Assets/Scripts/Hurtbox.cs:47-73`).
    - Against a parryable `BossAttackHitbox`, `BossAttackHitbox.OnTriggerEnter` detects `Hurtbox` and calls `TryParry()` → `onParriedCallback` (`Assets/Scripts/Boss/Cindaku/BossAttackHitbox.cs:108-112`).
-3. `CindakuStateMachine.TriggerParryStagger()` enters `Staggered`, runs 4s stationary + retreat, fires `OnWakeUpWarning` at `T - 1.2s`, and spawns unparryable `Ancestral Repulse` at `T = 0` (`Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs:124-150`).
-4. `CindakuHealth.TakeDamage` blocks non-parry damage when `!IsStaggered` and clamps staggered damage at the next phase notch (`65%`, `25%`, `5%`), firing `OnNotchReached` (`Assets/Scripts/Boss/Cindaku/CindakuHealth.cs:48-99`).
+3. `CindakuBoss.HandleParryTriggered()` cancels active attacks/telegraphs and calls `CindakuStateMachine.TriggerParryStagger()`, running 4s stationary + retreat, firing `OnWakeUpWarning` at `T - 1.2s`, and raising `OnWakeUpRepulseReady` at `T = 0` (`Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs:71-141`, `Assets/Scripts/Boss/Cindaku/CindakuBoss.cs:358-375`).
+4. `CindakuHealth.TakeDamage` blocks non-parry damage when `!IsStaggered` (firing `OnBlockedHit`) and clamps/locks staggered damage at the next phase notch (`65%`, `25%`, `5%`), firing `OnNotchReached` (`Assets/Scripts/Boss/Cindaku/CindakuHealth.cs:67-121`). For `Phantom Pack`, `CindakuPhantom` filters hits by `DamageInfo.isRanged`.
 5. Against the player, `PlayerHealth.TakeDamage` ignores hits during `iframeTimer > 0` or `isDashInvincibleCheck()`, applies knockback, and fires `onDeath` → `PlayerDeathHandler.OnPlayerDeath()` (`Assets/Scripts/Player/PlayerHealth.cs:83-115`, `Assets/Scripts/PlayerDeathHandler.cs:31-77`).
 
 ## If you change this

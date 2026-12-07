@@ -3,27 +3,27 @@ type: object
 cluster: boss-cindaku
 universe: live
 status: verified
-verified_date: 2026-12-06
-verified_ref: 7e42ff5
+verified_date: 2026-12-07
+verified_ref: feat/enemy-ai-spawner-boss
 entity: Assets/Scripts/Boss/Cindaku/CindakuHealth.cs
-description: Cindaku HP controller with stagger-only damage, phase-notch clamping, and BossHealthBar
+description: Cindaku HP controller with stagger-only damage, phase-notch clamping, multi-bar restore, and BossHealthBar
 ---
 
 # Cindaku Health (`CindakuHealth`, `BossHealthBar`)
 
-Implements `IDamageable` for Cindaku with configurable descending phase notches (`65%`, `25%`, `5%`) that clamp beatdown damage during `Staggered` state, paired with `BossHealthBar` UI.
+Implements `IDamageable` for Cindaku with configurable descending phase notches (`65%`, `25%`, `5%`) that clamp and notch-lock beatdown damage during `Staggered` state, deterministic multi-bar health restoration (`StartHealthRestore` / `TickHealthRestore`), and `BossHealthBar` UI auto-binding.
 
 ## Why this shape
 
-Rejecting direct HP loss outside `Staggered` (unless `IsParryableWindowActive` triggers a parry-break) enforces the parry-and-punish loop, while notch clamping guarantees phase transitions cannot be skipped in one burst.
+Decoupling `CindakuHealth` from `CindakuStateMachine`, `Rigidbody`, and coroutines via injected callbacks (`Initialize`) and events (`OnBlockedHit`, `OnDamageApplied`, `OnNotchReached`, `OnDeath`, `OnAnyBossHealthActivated`) keeps damage gating pure and ensures `BossHealthBar` binds reliably to late-spawned bosses.
 
 ## Shape
 
-- `CindakuHealth`: sorts `phaseNotches` descending (`0.65f, 0.25f, 0.05f`); non-parry hits when `!IsStaggered` deal 0 HP damage and apply `nonParryKnockbackMultiplier` (0.35); staggered hits clamp at `maxHealth * phaseNotches[nextNotchIndex]` and fire `OnNotchReached`.
-- `RestoreFullHealth(duration)` lerps HP back to `maxHealth` between phases; `SkipToNotch` supports dev debug hotkeys.
-- `BossHealthBar`: `[RequireComponent(typeof(Slider))]` subscribing to `CindakuHealth.OnHealthChanged`.
+- `CindakuHealth`: sorts `phaseNotches` descending (`0.65f, 0.25f, 0.05f`); non-parry hits when `!IsStaggered` deal 0 HP damage and fire `OnBlockedHit`; staggered hits clamp at `maxHealth * phaseNotches[nextNotchIndex]`, set `IsNotchLocked = true`, and fire `OnNotchReached`.
+- `StartHealthRestore(duration)` / `TickHealthRestore(dt)` deterministically lerp HP back to `maxHealth` during `PhaseTransition` (Phase 2 & Phase 3); `SkipToNotch` supports dev debug hotkeys.
+- `BossHealthBar`: `[RequireComponent(typeof(Slider))]` subscribing to `CindakuHealth.OnHealthChanged` and `CindakuHealth.OnAnyBossHealthActivated`.
 
-Citations: `Assets/Scripts/Boss/Cindaku/CindakuHealth.cs:10-150`, `Assets/Scripts/Boss/Cindaku/BossHealthBar.cs:10-51`
+Citations: `Assets/Scripts/Boss/Cindaku/CindakuHealth.cs:11-208`, `Assets/Scripts/Boss/Cindaku/BossHealthBar.cs:10-79`
 
 ## Connected to
 
@@ -41,7 +41,7 @@ Citations: `Assets/Scripts/Boss/Cindaku/CindakuHealth.cs:10-150`, `Assets/Script
 
 | Surface | Role |
 |---|---|
-| `CindakuStateMachine`, `CindakuPhaseController`, `BossHealthBar` | Subscribe to `OnNotchReached`, `OnDeath`, `OnHealthChanged` |
+| `CindakuBoss`, `BossHealthBar` | Subscribe to `OnNotchReached`, `OnDeath`, `OnHealthChanged`, `OnBlockedHit`, `OnDamageApplied`, `OnAnyBossHealthActivated` |
 
 ## See
 
