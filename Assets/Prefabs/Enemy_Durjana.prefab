@@ -132,8 +132,14 @@ MonoBehaviour:
   modelRenderer: {fileID: 401014521309737779}
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   flashDuration: 0.15
-  speed: 1
+  speed: 1.5
+  stoppingDistance: 14
+  retreatDistance: 8
   knockbackDuration: 0.2
+  projectilePrefab: {fileID: 7944850885316759244, guid: 4f4945331ff347c4bb4a952387788a51, type: 3}
+  firePoint: {fileID: 0}
+  attackRange: 16
+  attackCooldown: 3.5
 --- !u!54 &-8666589039875946800
 Rigidbody:
   m_ObjectHideFlags: 0

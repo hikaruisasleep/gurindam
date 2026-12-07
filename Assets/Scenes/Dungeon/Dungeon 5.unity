@@ -2469,6 +2469,18 @@ PrefabInstance:
       propertyPath: playerXf
       value: 
       objectReference: {fileID: 1557487124}
+    - target: {fileID: 253525894997751942, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+      propertyPath: waves.Array.data[0].durjanaPrefab
+      value: 
+      objectReference: {fileID: 3271077425212966326, guid: a5e94fab67b8be2418ab8c6710f420ae, type: 3}
+    - target: {fileID: 253525894997751942, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+      propertyPath: waves.Array.data[1].durjanaPrefab
+      value: 
+      objectReference: {fileID: 3271077425212966326, guid: a5e94fab67b8be2418ab8c6710f420ae, type: 3}
+    - target: {fileID: 253525894997751942, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+      propertyPath: waves.Array.data[2].durjanaPrefab
+      value: 
+      objectReference: {fileID: 3271077425212966326, guid: a5e94fab67b8be2418ab8c6710f420ae, type: 3}
     - target: {fileID: 2175144888685538100, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
       propertyPath: m_LocalPosition.x
       value: 531.5

@@ -14,6 +14,7 @@ public class Wave
 {
     public string waveName = "New Wave";
     public GameObject enemyPrefab;
+    public GameObject durjanaPrefab;
     public int enemyCount = 5;
     public float spawnDelaySeconds = 0f;
 
@@ -158,7 +159,14 @@ public class EnemySpawner : MonoBehaviour
         Vector3 direction = (playerXf.position - validPos).normalized;
         direction.y = 0;
 
-        GameObject enemyInst = Instantiate(wave.enemyPrefab, validPos, Quaternion.identity);
+        // Default to normal enemy; 50% chance to pick Durjana if assigned
+        GameObject selectedPrefab = wave.enemyPrefab;
+        if (wave.durjanaPrefab != null && Random.value > 0.5f)
+        {
+            selectedPrefab = wave.durjanaPrefab;
+        }
+
+        GameObject enemyInst = Instantiate(selectedPrefab, validPos, Quaternion.identity);
 
         if (direction != Vector3.zero)
         {
