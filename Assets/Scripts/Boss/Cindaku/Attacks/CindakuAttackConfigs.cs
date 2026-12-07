@@ -162,10 +162,13 @@ namespace Gurindam.Boss.Cindaku
     [Serializable]
     public struct DualityComboConfig
     {
+        public const float DefaultMinDashDistance = 10f;
+
         public float dashDelay;
         public float circleAnticipation;
         public float dashAnticipation;
         public int bodyDashEveryNth;
+        public float minDashDistance;
         public BossHitboxData circleHazardData;
         public BossHitboxData linearDashData;
 
@@ -175,6 +178,7 @@ namespace Gurindam.Boss.Cindaku
             circleAnticipation = 0.8f,
             dashAnticipation = 0.7f,
             bodyDashEveryNth = 3,
+            minDashDistance = DefaultMinDashDistance,
             circleHazardData = new BossHitboxData
             {
                 isParryable = false,
@@ -197,10 +201,15 @@ namespace Gurindam.Boss.Cindaku
     [Serializable]
     public struct FinalStandoffConfig
     {
+        public const float DefaultEntryKnockbackForce = 35f;
+        public const float DefaultEntryPushDistance = 5.5f;
+
         public float slamWindup;
         public float parryLeadIn;
         public float postSlamRecovery;
         public float uncappedStaggerDuration;
+        public float entryKnockbackForce;
+        public float entryPushDistance;
         public BossHitboxData finalSlamData;
 
         public static FinalStandoffConfig Default => new FinalStandoffConfig
@@ -209,6 +218,8 @@ namespace Gurindam.Boss.Cindaku
             parryLeadIn = 0.6f,
             postSlamRecovery = 0.75f,
             uncappedStaggerDuration = 8.0f,
+            entryKnockbackForce = DefaultEntryKnockbackForce,
+            entryPushDistance = DefaultEntryPushDistance,
             finalSlamData = new BossHitboxData
             {
                 isParryable = true,

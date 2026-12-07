@@ -70,6 +70,8 @@ namespace Gurindam.Boss.Cindaku
         private Vector3 transitionStartPos;
         private Vector3 transitionTargetPos;
 
+        private static readonly RaycastHit[] knockbackRaycastBuffer = new RaycastHit[8];
+
         private bool initialized;
         private bool eventsBound;
         private Func<int, int, int> customRandomInt;
@@ -88,6 +90,7 @@ namespace Gurindam.Boss.Cindaku
         public event Action<CindakuState> OnStateChanged;
         public event Action<string> OnAttackStarted;
         public event Action OnPhantomCounterTriggered;
+        public event Action OnFinalStandoffKnockback;
         public event Action OnBossDefeated;
 
         private void Awake()
@@ -457,6 +460,7 @@ namespace Gurindam.Boss.Cindaku
             {
                 targetPhase = CindakuPhase.FinalStandoff;
                 restoreFull = false;
+                ApplyFinalStandoffEntryKnockback();
             }
             else if (notchPercent <= 0.25f)
             {
@@ -583,6 +587,64 @@ namespace Gurindam.Boss.Cindaku
                 transform.forward,
                 ancestralRepulseData,
                 minFloorY: arena.FloorY);
+        }
+
+        private void ApplyFinalStandoffEntryKnockback()
+        {
+            float knockbackForce = finalStandoffConfig.entryKnockbackForce > 0f
+                ? finalStandoffConfig.entryKnockbackForce
+                : FinalStandoffConfig.DefaultEntryKnockbackForce;
+            float pushDistance = finalStandoffConfig.entryPushDistance > 0f
+                ? finalStandoffConfig.entryPushDistance
+                : FinalStandoffConfig.DefaultEntryPushDistance;
+
+            if (arena != null && arena.HasPlayer && arena.PlayerTransform != null)
+            {
+                Transform playerTransform = arena.PlayerTransform;
+                Vector3 awayDir = playerTransform.position - transform.position;
+                awayDir.y = 0f;
+                if (awayDir.sqrMagnitude <= 0.0001f)
+                {
+                    awayDir = -transform.forward;
+                    awayDir.y = 0f;
+                }
+                if (awayDir.sqrMagnitude <= 0.0001f)
+                {
+                    awayDir = Vector3.back;
+                }
+                awayDir.Normalize();
+
+                float safePush = pushDistance;
+                int hitCount = Physics.RaycastNonAlloc(
+                    playerTransform.position + Vector3.up * 0.5f,
+                    awayDir,
+                    knockbackRaycastBuffer,
+                    pushDistance + 0.6f,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore);
+
+                for (int i = 0; i < hitCount; i++)
+                {
+                    Collider col = knockbackRaycastBuffer[i].collider;
+                    if (col == null) continue;
+                    if (col.transform.IsChildOf(playerTransform) || col.transform.IsChildOf(transform)) continue;
+                    safePush = Mathf.Min(safePush, Mathf.Max(0f, knockbackRaycastBuffer[i].distance - 0.6f));
+                }
+
+                if (safePush > 0f)
+                {
+                    playerTransform.position += awayDir * safePush;
+                }
+
+                if (playerTransform.TryGetComponent<Rigidbody>(out Rigidbody playerRb) && !playerRb.isKinematic)
+                {
+                    playerRb.linearVelocity = new Vector3(0f, playerRb.linearVelocity.y, 0f);
+                    playerRb.AddForce(awayDir * knockbackForce, ForceMode.Impulse);
+                }
+            }
+
+            visualFeedback?.TriggerWakeUpWarning();
+            OnFinalStandoffKnockback?.Invoke();
         }
 
         private void ApplyKnockback(DamageInfo damageInfo, float multiplier)

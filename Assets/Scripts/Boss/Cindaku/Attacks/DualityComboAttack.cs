@@ -121,6 +121,11 @@ namespace Gurindam.Boss.Cindaku
                 context.BossTransform.rotation = dashRotation;
             }
 
+            Vector3 dashForward = dashRotation * Vector3.forward;
+            float minDashDistance = config.minDashDistance > 0f
+                ? config.minDashDistance
+                : DualityComboConfig.DefaultMinDashDistance;
+
             if (isBodyDash)
             {
                 subState = SubState.DashAnticipation;
@@ -130,13 +135,18 @@ namespace Gurindam.Boss.Cindaku
                 bodyDashData.isParryable = true;
                 bodyDashData.speed = 0f;
 
-                bodyDashStart = bossPos;
-                bodyDashEnd = context.Arena.HasPlayer
-                    ? context.Arena.GetGroundPosition(context.Arena.PlayerPosition)
-                    : context.Arena.ClampToFloor(bossPos + (dashRotation * Vector3.forward) * 10f);
+                float distanceToPlayer = 0f;
+                if (context.Arena.HasPlayer)
+                {
+                    Vector3 toPlayer = context.Arena.PlayerPosition - bossPos;
+                    toPlayer.y = 0f;
+                    distanceToPlayer = toPlayer.magnitude;
+                }
 
-                float dashDistance = Mathf.Max(2f, Vector3.Distance(bodyDashStart, bodyDashEnd));
-                Vector3 midPos = (bodyDashStart + bodyDashEnd) * 0.5f;
+                float dashDistance = Mathf.Max(minDashDistance, distanceToPlayer);
+                bodyDashStart = bossPos;
+                bodyDashEnd = context.Arena.ClampToFloor(bossPos + dashForward * dashDistance);
+                Vector3 midPos = context.Arena.GetGroundPosition((bodyDashStart + bodyDashEnd) * 0.5f);
 
                 context.TelegraphSpawner.SpawnTelegraph(
                     TelegraphShape.Line,
@@ -157,9 +167,9 @@ namespace Gurindam.Boss.Cindaku
 
                 context.TelegraphSpawner.SpawnTelegraph(
                     TelegraphShape.Line,
-                    bossPos + (dashRotation * Vector3.forward) * 5f,
+                    context.Arena.GetGroundPosition(bossPos + dashForward * (minDashDistance * 0.5f)),
                     dashRotation,
-                    new Vector3(2f, 1f, 10f),
+                    new Vector3(2f, 1f, minDashDistance),
                     anticipation,
                     context.HitboxPrefabs.linearDashPrefab,
                     config.linearDashData,

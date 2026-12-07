@@ -3188,6 +3188,7 @@ MonoBehaviour:
     circleAnticipation: 0.8
     dashAnticipation: 0.7
     bodyDashEveryNth: 3
+    minDashDistance: 10
     circleHazardData:
       isParryable: 0
       damage: 15
@@ -3205,6 +3206,8 @@ MonoBehaviour:
     parryLeadIn: 0.6
     postSlamRecovery: 0.75
     uncappedStaggerDuration: 8
+    entryKnockbackForce: 35
+    entryPushDistance: 5.5
     finalSlamData:
       isParryable: 1
       damage: 40

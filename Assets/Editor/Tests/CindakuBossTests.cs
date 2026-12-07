@@ -410,5 +410,108 @@ namespace Gurindam.Tests.EditMode
 
             typeof(BossHealthBar).GetMethod("OnDisable", flags)?.Invoke(bar, null);
         }
+
+        [Test]
+        public void DualityComboAttack_BodyDash_PlayerCloserThanMinDistance_DashesPastPlayerToMinDistance()
+        {
+            var (boss, _, _, arena, player) = CreateBossHarness();
+            boss.transform.position = new Vector3(0f, 5f, 0f);
+            player.transform.position = new Vector3(0f, 5f, 3f);
+
+            var context = new CindakuAttackContext(
+                boss.transform,
+                boss.gameObject,
+                arena,
+                boss.TelegraphSpawner,
+                default,
+                () => { });
+
+            DualityComboConfig config = DualityComboConfig.Default;
+            var attack = new DualityComboAttack(config);
+
+            // Run 1st and 2nd non-parryable executions
+            for (int i = 0; i < 2; i++)
+            {
+                attack.Enter(context);
+                attack.Tick(config.dashDelay + 0.01f, context);
+                attack.Tick(config.dashAnticipation + config.linearDashData.activeDuration + 0.01f, context);
+            }
+
+            // 3rd execution is parryable body dash; player is at z=3 (< minDashDistance=10)
+            attack.Enter(context);
+            attack.Tick(config.dashDelay + 0.01f, context);
+            attack.Tick(config.dashAnticipation + 0.01f, context);
+
+            // Complete activeDuration (0.4s) -> boss dashes past player to z=10
+            bool finished = attack.Tick(config.linearDashData.activeDuration, context);
+            Assert.IsTrue(finished);
+            Assert.AreEqual(10f, boss.transform.position.z, 0.05f);
+
+            boss.TelegraphSpawner.CancelAll();
+        }
+
+        [Test]
+        public void DualityComboAttack_BodyDash_PlayerFurtherThanMinDistance_DashesFullDistanceInSameDuration()
+        {
+            var (boss, _, _, arena, player) = CreateBossHarness();
+            boss.transform.position = new Vector3(0f, 5f, 0f);
+            player.transform.position = new Vector3(0f, 5f, 18f);
+
+            var context = new CindakuAttackContext(
+                boss.transform,
+                boss.gameObject,
+                arena,
+                boss.TelegraphSpawner,
+                default,
+                () => { });
+
+            DualityComboConfig config = DualityComboConfig.Default;
+            var attack = new DualityComboAttack(config);
+
+            // Run 1st and 2nd non-parryable executions
+            for (int i = 0; i < 2; i++)
+            {
+                attack.Enter(context);
+                attack.Tick(config.dashDelay + 0.01f, context);
+                attack.Tick(config.dashAnticipation + config.linearDashData.activeDuration + 0.01f, context);
+            }
+
+            // 3rd execution is parryable body dash; player is at z=18 (> minDashDistance=10)
+            attack.Enter(context);
+            attack.Tick(config.dashDelay + 0.01f, context);
+            attack.Tick(config.dashAnticipation + 0.01f, context);
+
+            // Half activeDuration (0.2s) -> halfway to player (z=9)
+            bool midFinished = attack.Tick(config.linearDashData.activeDuration * 0.5f, context);
+            Assert.IsFalse(midFinished);
+            Assert.AreEqual(9f, boss.transform.position.z, 0.25f);
+
+            // Remaining half activeDuration (0.2s) -> reaches player at z=18 in same total duration
+            bool endFinished = attack.Tick(config.linearDashData.activeDuration * 0.5f, context);
+            Assert.IsTrue(endFinished);
+            Assert.AreEqual(18f, boss.transform.position.z, 0.05f);
+
+            boss.TelegraphSpawner.CancelAll();
+        }
+
+        [Test]
+        public void CindakuBoss_Reaching5PercentNotch_AppliesBigKnockbackAwayFromBoss()
+        {
+            var (boss, health, fsm, _, player) = CreateBossHarness();
+            boss.transform.position = new Vector3(0f, 5f, 0f);
+            player.transform.position = new Vector3(0f, 5f, 1.5f);
+
+            int knockbackEvents = 0;
+            boss.OnFinalStandoffKnockback += () => knockbackEvents++;
+
+            boss.StartEncounter();
+            health.SkipToNotch(0.25f); // Next active notch is 5%
+
+            fsm.TriggerParryStagger();
+            health.TakeDamage(new DamageInfo { damage = health.MaxHealth * 0.99f });
+
+            Assert.AreEqual(1, knockbackEvents);
+            Assert.AreEqual(7.0f, player.transform.position.z, 0.1f);
+        }
     }
 }
