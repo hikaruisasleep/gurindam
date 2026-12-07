@@ -2869,11 +2869,10 @@ GameObject:
   - component: {fileID: 1988155922}
   - component: {fileID: 1988155921}
   - component: {fileID: 1988155920}
-  - component: {fileID: 1988155919}
-  - component: {fileID: 1988155918}
-  - component: {fileID: 1988155917}
   - component: {fileID: 1988155926}
   - component: {fileID: 1988155927}
+  - component: {fileID: 1988155928}
+  - component: {fileID: 1988155929}
   m_Layer: 7
   m_Name: Cindaku_Greybox
   m_TagString: Untagged
@@ -2896,117 +2895,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1988155917
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1988155915}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89639eb870c3e504097a81028b792246, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhase3Sequencer
-  arenaCenter: {fileID: 41360493}
-  playerTransform: {fileID: 1920061072}
-  circleHazardPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  linearDashPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  finalSlamPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  dashDelay: 0.3
-  circleHazardData:
-    isParryable: 0
-    damage: 15
-    knockbackForce: 6
-    activeDuration: 0.3
-    speed: 0
-  linearDashData:
-    isParryable: 0
-    damage: 20
-    knockbackForce: 8
-    activeDuration: 0.4
-    speed: 26
-  finalStandoffRadius: 6
-  finalSlamWindup: 2
-  finalSlamData:
-    isParryable: 1
-    damage: 40
-    knockbackForce: 14
-    activeDuration: 0.5
-    speed: 0
---- !u!114 &1988155918
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1988155915}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 92db3b489a9ade047a74f5eb7da7442c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhase2Sequencer
-  arenaCenter: {fileID: 41360493}
-  baseArenaRadius: 15
-  phase2ShrinkFactor: 0.85
-  dashHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  howlPulseOuterRingPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  mistStalkDashes: 3
-  feintInterval: 0.45
-  mistDashData:
-    isParryable: 0
-    damage: 20
-    knockbackForce: 8
-    activeDuration: 0.6
-    speed: 24
-  howlPulseOuterData:
-    isParryable: 1
-    damage: 18
-    knockbackForce: 10
-    activeDuration: 0.5
-    speed: 0
-  phantomOrbitRadius: 6
-  phantomOrbitSpeed: 90
---- !u!114 &1988155919
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1988155915}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9412148de697634084b211cc8fe7e71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhase1Sequencer
-  playerTransform: {fileID: 1920061072}
-  meleeHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  projectileHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-  silekComboCount: 3
-  silekAnticipation: 0.65
-  silekStepForwardSpeed: 6
-  silekHitboxData:
-    isParryable: 0
-    damage: 15
-    knockbackForce: 6
-    activeDuration: 0.25
-    speed: 0
-  talismanCount: 5
-  talismanTrackDuration: 1.5
-  talismanSpreadAngle: 60
-  talismanHitboxData:
-    isParryable: 0
-    damage: 10
-    knockbackForce: 4
-    activeDuration: 2.5
-    speed: 12
-  thrustAnticipation: 0.8
-  thrustHitboxData:
-    isParryable: 1
-    damage: 25
-    knockbackForce: 10
-    activeDuration: 0.45
-    speed: 16
 --- !u!114 &1988155920
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3033,18 +2921,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcb7ec412b2f585418553f54911132a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuStateMachine
-  playerTransform: {fileID: 1920061072}
-  ancestralRepulsePrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
   staggerDuration: 8
   stationaryDuration: 4
   retreatSpeed: 2
   wakeUpWarningLeadTime: 1.2
-  repulseHitboxData:
-    isParryable: 0
-    damage: 10
-    knockbackForce: 12
-    activeDuration: 0.25
-    speed: 0
 --- !u!114 &1988155922
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3176,9 +3056,161 @@ MonoBehaviour:
   m_GameObject: {fileID: 1988155915}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e05102ae353ed5429547cfced603e35, type: 3}
+  m_Script: {fileID: 11500000, guid: 0b3232d2578058c4196c46e0bcc2dce9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuPhaseController
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boss.Cindaku.CindakuArenaContext
+  arenaCenter: {fileID: 41360493}
+  playerTransform: {fileID: 1920061072}
+  floorReference: {fileID: 587705778}
+  baseArenaRadius: 15
+  phase2ShrinkFactor: 0.85
+  finalStandoffRadius: 6
+  defaultFloorY: 0
+--- !u!114 &1988155928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4eab967b010204648a5175f0f74a4586, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boss.Cindaku.CindakuVisualFeedback
+  phase1Color: {r: 1, g: 1, b: 1, a: 1}
+  phase2Color: {r: 0, g: 0, b: 1, a: 1}
+  phase3Color: {r: 0.56, g: 0.2, b: 0.9, a: 1}
+  finalStandoffColor: {r: 1, g: 0, b: 0, a: 1}
+  blinkToggleCount: 6
+  blinkInterval: 0.05
+--- !u!114 &1988155929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988155915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68cfe93f8e4d7174fbf8c46f5a3382c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boss.Cindaku.CindakuBoss
+  health: {fileID: 1988155922}
+  stateMachine: {fileID: 1988155921}
+  arena: {fileID: 1988155927}
+  telegraphSpawner: {fileID: 1988155920}
+  visualFeedback: {fileID: 1988155928}
+  rb: {fileID: 1988155926}
+  hitboxPrefabs:
+    meleeHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    projectileHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    dashHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    howlPulseOuterRingPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    circleHazardPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    linearDashPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    finalSlamPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    ancestralRepulsePrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    phantomPrefab: {fileID: 0}
+  ancestralRepulseData:
+    isParryable: 0
+    damage: 10
+    knockbackForce: 12
+    activeDuration: 0.25
+    speed: 0
+  neutralAttackCooldown: 0.5
+  phaseTransitionDuration: 1
+  finalStandoffTransitionDuration: 0.5
+  silekHarimauConfig:
+    comboCount: 3
+    anticipation: 0.65
+    stepForwardSpeed: 6
+    recoveryBetweenHits: 0.25
+    hitboxData:
+      isParryable: 0
+      damage: 15
+      knockbackForce: 6
+      activeDuration: 0.25
+      speed: 0
+  talismanFanConfig:
+    count: 5
+    trackDuration: 1.5
+    spreadAngle: 60
+    postFireRecovery: 0.4
+    hitboxData:
+      isParryable: 0
+      damage: 10
+      knockbackForce: 4
+      activeDuration: 2.5
+      speed: 12
+  ancestralThrustConfig:
+    anticipation: 0.8
+    lungeDistance: 6
+    hitboxData:
+      isParryable: 1
+      damage: 25
+      knockbackForce: 10
+      activeDuration: 0.45
+      speed: 16
+  mistStalkConfig:
+    dashes: 3
+    feintInterval: 0.45
+    dashAnticipation: 0.6
+    howlAnticipation: 0.8
+    dashData:
+      isParryable: 0
+      damage: 20
+      knockbackForce: 8
+      activeDuration: 0.6
+      speed: 24
+    howlOuterData:
+      isParryable: 1
+      damage: 18
+      knockbackForce: 10
+      activeDuration: 0.5
+      speed: 0
+  phantomPackConfig:
+    phantomCount: 3
+    orbitRadius: 6
+    orbitSpeed: 90
+    orbitDuration: 3.5
+    phantomHeightOffset: 1
+    requireRangedHit: 1
+    counterLungeAnticipation: 0.65
+    counterLungeData:
+      isParryable: 1
+      damage: 22
+      knockbackForce: 10
+      activeDuration: 0.5
+      speed: 18
+  dualityComboConfig:
+    dashDelay: 0.3
+    circleAnticipation: 0.8
+    dashAnticipation: 0.7
+    bodyDashEveryNth: 3
+    circleHazardData:
+      isParryable: 0
+      damage: 15
+      knockbackForce: 6
+      activeDuration: 0.3
+      speed: 0
+    linearDashData:
+      isParryable: 0
+      damage: 20
+      knockbackForce: 8
+      activeDuration: 0.4
+      speed: 26
+  finalStandoffConfig:
+    slamWindup: 2
+    parryLeadIn: 0.6
+    postSlamRecovery: 0.75
+    uncappedStaggerDuration: 8
+    finalSlamData:
+      isParryable: 1
+      damage: 40
+      knockbackForce: 14
+      activeDuration: 0.5
+      speed: 0
 --- !u!1 &1989697282
 GameObject:
   m_ObjectHideFlags: 0
@@ -3322,6 +3354,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathHandler
   slowDownDuration: 1.5
   deathUIOverlay: {fileID: 0}
+  arenaSceneName: Arena
 --- !u!4 &2092757660
 Transform:
   m_ObjectHideFlags: 0
@@ -3349,7 +3382,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5595bb50cf9391419dbee84ba86c59d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gurindam.Boss.Cindaku.CindakuSpawner
-  cindakuPrefabOrInstance: {fileID: 1988155919}
+  cindakuPrefabOrInstance: {fileID: 1988155929}
   spawnPoint: {fileID: 587705778}
   spawnDelay: 5
 --- !u!1660057539 &9223372036854775807
