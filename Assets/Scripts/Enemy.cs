@@ -89,6 +89,7 @@ public class Enemy : MonoBehaviour, IDamageable
     protected virtual void Start()
     {
         EnsureInitialized();
+        attackTimer = attackCooldown;
         if (playerXf == null)
         {
             Player player = FindFirstObjectByType<Player>();
@@ -348,15 +349,15 @@ public class Enemy : MonoBehaviour, IDamageable
 
         if (projectilePrefab != null && playerXf != null)
         {
-            Vector3 toPlayer = playerXf.position - transform.position;
-            toPlayer.y = 0f;
+            Vector3 toPlayerRanged = playerXf.position - transform.position;
+            toPlayerRanged.y = 0f;
 
-            if (toPlayer.magnitude <= attackRange)
+            if (toPlayerRanged.magnitude <= attackRange)
             {
                 attackTimer -= Time.deltaTime;
                 if (attackTimer <= 0f)
                 {
-                    ShootRanged(toPlayer.normalized);
+                    ShootRanged(toPlayerRanged.normalized);
                     attackTimer = attackCooldown;
                 }
             }
