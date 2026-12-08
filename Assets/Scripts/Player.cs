@@ -20,6 +20,7 @@ public class Player : MonoBehaviour, IDamageable
     [SerializeField] private PlayerRangedCombat rangedCombat;
     [SerializeField] private PlayerHealth health;
     [SerializeField] private PlayerAnimatorController animatorController;
+    [SerializeField] private PlayerWeaponAttachment weaponAttachment;
     [SerializeField] private PlayerBlowback blowback;
     [SerializeField] private Gurindam.Boons.PlayerBoonRuntime boonRuntime;
 
@@ -65,6 +66,7 @@ public class Player : MonoBehaviour, IDamageable
         if (rangedCombat == null) rangedCombat = GetComponent<PlayerRangedCombat>();
         if (health == null) health = GetComponent<PlayerHealth>();
         if (animatorController == null) animatorController = GetComponent<PlayerAnimatorController>();
+        if (weaponAttachment == null) weaponAttachment = GetComponent<PlayerWeaponAttachment>();
         if (blowback == null) blowback = GetComponent<PlayerBlowback>();
         if (blowback == null) blowback = gameObject.AddComponent<PlayerBlowback>();
         if (boonRuntime == null) boonRuntime = GetComponent<Gurindam.Boons.PlayerBoonRuntime>();
@@ -89,6 +91,7 @@ public class Player : MonoBehaviour, IDamageable
         movement?.Initialize(mainCamera);
         dash?.Initialize();
         animatorController?.Initialize();
+        weaponAttachment?.Initialize(animatorController);
         boonRuntime?.Initialize(health);
 
         BindBlowbackEvents();
@@ -121,6 +124,7 @@ public class Player : MonoBehaviour, IDamageable
     {
         blowback?.ResetState();
         meleeCombat?.StopActiveSlashVfx();
+        weaponAttachment?.HideImmediate();
         onDeath?.Invoke();
     }
 
