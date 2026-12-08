@@ -94,10 +94,12 @@ Shader "Gurindam/VFX/SlashRibbon"
                 float2 noiseUv = frac(IN.uv * _NoiseScale.xy + _Progress * _NoiseScroll.xy);
                 half noise = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, noiseUv).b;
 
-                float headPos = saturate(_Progress * 2.0);
+                float headPos = lerp(0.0, 1.0 + _HeadSoftness, saturate(_Progress * 2.2));
                 float headMask = 1.0 - smoothstep(headPos - _HeadSoftness, headPos, ramp);
 
-                float tailPos = saturate((_Progress - 0.15) * 1.35);
+                float tailStart = -(_NoiseStrength * 0.5 + _TailSoftness);
+                float tailEnd = 1.0 + _NoiseStrength * 0.5 + _TailSoftness;
+                float tailPos = lerp(tailStart, tailEnd, saturate((_Progress - 0.12) / 0.88));
                 float erodedRamp = ramp - (noise - 0.5) * _NoiseStrength;
                 float tailMask = smoothstep(tailPos - _TailSoftness, tailPos, erodedRamp);
 

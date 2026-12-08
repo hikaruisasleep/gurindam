@@ -1,4 +1,5 @@
 using System;
+using Gurindam.Boons;
 using Gurindam.VFX;
 using UnityEngine;
 
@@ -44,6 +45,16 @@ public class PlayerMeleeCombat : MonoBehaviour
     public bool HasActiveHurtbox => activeHurtbox != null;
     public int CurrentComboIndex => currentComboIndex;
     public float LastAttackTime => lastAttackTime;
+
+    public void SetSlashVfxPool(SlashVFXPool pool)
+    {
+        slashVfxPool = pool;
+    }
+
+    public void StopActiveSlashVfx()
+    {
+        slashVfxPool?.StopAllActive();
+    }
 
     public void TickComboReset(float currentTime, float lastAttackInputTime)
     {
@@ -147,6 +158,8 @@ public class PlayerMeleeCombat : MonoBehaviour
         Transform anchor = vfxAnchor != null ? vfxAnchor : transform;
         float scale = isFinisher ? finisherSlashScale : normalSlashScale;
         float hdrMult = isFinisher ? finisherHdrMultiplier : normalHdrMultiplier;
-        slashVfxPool.SpawnSlash(slashType, anchor, vfxLocalOffset, Vector3.zero, true, scale, hdrMult);
+        float attackSpeedMult = BoonStatModifiers.GetAttackSpeedMultiplier();
+        float playbackSpeed = attackSpeedMult > 0f ? attackSpeedMult : 1f;
+        slashVfxPool.SpawnSlash(slashType, anchor, vfxLocalOffset, Vector3.zero, true, scale, hdrMult, playbackSpeed);
     }
 }

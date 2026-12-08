@@ -24,9 +24,11 @@ namespace Gurindam.VFX
         [SerializeField] private bool useUnscaledTime = false;
 
         private MaterialPropertyBlock propertyBlock;
+        private Transform homeParent;
         private float elapsed;
         private float currentProgress;
         private float activeHdrMultiplier = 1f;
+        private float activePlaybackSpeed = 1f;
         private bool isPlaying;
 
         public bool IsPlaying => isPlaying;
@@ -63,10 +65,18 @@ namespace Gurindam.VFX
         }
 
         /// <summary>
+        /// Sets the parent transform to return to when stopped/deactivated.
+        /// </summary>
+        public void SetHomeParent(Transform home)
+        {
+            homeParent = home;
+        }
+
+        /// <summary>
         /// Resets playback state, applies initial MaterialPropertyBlock values, activates the object,
         /// and plays the optional child particle sub-emitter.
         /// </summary>
-        public void Trigger(Vector3 pos, Quaternion rot, float scale = 1f, float hdrMultiplier = 1f, Transform followParent = null)
+        public void Trigger(Vector3 pos, Quaternion rot, float scale = 1f, float hdrMultiplier = 1f, Transform followParent = null, float playbackSpeed = 1f)
         {
             EnsureInitialized();
 
@@ -77,6 +87,7 @@ namespace Gurindam.VFX
             elapsed = 0f;
             isPlaying = true;
             activeHdrMultiplier = hdrMultiplier;
+            activePlaybackSpeed = Mathf.Max(0.05f, playbackSpeed);
             currentProgress = EvaluateCurve(0f);
 
             ApplyPropertyBlock();
@@ -88,6 +99,8 @@ namespace Gurindam.VFX
 
             if (subEmitter != null)
             {
+                var main = subEmitter.main;
+                main.simulationSpeed = activePlaybackSpeed;
                 subEmitter.Clear(true);
                 subEmitter.Play(true);
             }
@@ -116,7 +129,7 @@ namespace Gurindam.VFX
 
             EnsureInitialized();
 
-            elapsed += Mathf.Max(0f, deltaTime);
+            elapsed += Mathf.Max(0f, deltaTime) * activePlaybackSpeed;
             float normalized = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
             currentProgress = EvaluateCurve(normalized);
 
@@ -143,6 +156,11 @@ namespace Gurindam.VFX
             if (gameObject.activeSelf)
             {
                 gameObject.SetActive(false);
+            }
+
+            if (homeParent != null && transform.parent != homeParent)
+            {
+                transform.SetParent(homeParent, false);
             }
         }
 

@@ -120,6 +120,7 @@ public class Player : MonoBehaviour, IDamageable
     private void HandleDeath()
     {
         blowback?.ResetState();
+        meleeCombat?.StopActiveSlashVfx();
         onDeath?.Invoke();
     }
 

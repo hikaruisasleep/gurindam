@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Gurindam.VFX
@@ -25,15 +24,49 @@ namespace Gurindam.VFX
             [Min(1)] public int prewarmCount;
         }
 
+        private const int SlashTypeCount = 3;
+
         [SerializeField] private PoolEntry[] poolEntries;
 
-        private readonly Dictionary<SlashType, SlashRibbonController[]> pools = new Dictionary<SlashType, SlashRibbonController[]>();
-        private readonly Dictionary<SlashType, int> roundRobinCursor = new Dictionary<SlashType, int>();
+        private readonly SlashRibbonController[][] poolsByType = new SlashRibbonController[SlashTypeCount][];
+        private readonly int[] roundRobinCursors = new int[SlashTypeCount];
         private bool initialized;
 
         private void Awake()
         {
             InitializePool();
+        }
+
+        private void OnDestroy()
+        {
+            for (int t = 0; t < poolsByType.Length; t++)
+            {
+                SlashRibbonController[] instances = poolsByType[t];
+                if (instances == null)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < instances.Length; i++)
+                {
+                    SlashRibbonController inst = instances[i];
+                    if (inst != null && inst.transform.parent != transform)
+                    {
+                        if (Application.isPlaying)
+                        {
+                            Destroy(inst.gameObject);
+                        }
+                        else
+                        {
+                            DestroyImmediate(inst.gameObject);
+                        }
+                    }
+
+                    instances[i] = null;
+                }
+
+                poolsByType[t] = null;
+            }
         }
 
         /// <summary>
@@ -55,8 +88,11 @@ namespace Gurindam.VFX
             }
 
             initialized = true;
-            pools.Clear();
-            roundRobinCursor.Clear();
+            for (int t = 0; t < SlashTypeCount; t++)
+            {
+                poolsByType[t] = null;
+                roundRobinCursors[t] = 0;
+            }
 
             if (poolEntries == null)
             {
@@ -66,7 +102,8 @@ namespace Gurindam.VFX
             for (int i = 0; i < poolEntries.Length; i++)
             {
                 PoolEntry entry = poolEntries[i];
-                if (entry.prefab == null)
+                int typeIndex = (int)entry.type;
+                if (entry.prefab == null || typeIndex < 0 || typeIndex >= SlashTypeCount)
                 {
                     continue;
                 }
@@ -77,12 +114,13 @@ namespace Gurindam.VFX
                 {
                     SlashRibbonController instance = Instantiate(entry.prefab, transform);
                     instance.name = $"{entry.prefab.name}_Pooled_{j}";
+                    instance.SetHomeParent(transform);
                     instance.gameObject.SetActive(false);
                     instances[j] = instance;
                 }
 
-                pools[entry.type] = instances;
-                roundRobinCursor[entry.type] = 0;
+                poolsByType[typeIndex] = instances;
+                roundRobinCursors[typeIndex] = 0;
             }
         }
 
@@ -94,9 +132,10 @@ namespace Gurindam.VFX
             Transform anchor,
             bool detachToWorld = true,
             float scale = 1f,
-            float hdrMultiplier = 1f)
+            float hdrMultiplier = 1f,
+            float playbackSpeed = 1f)
         {
-            return SpawnSlash(type, anchor, Vector3.zero, Vector3.zero, detachToWorld, scale, hdrMultiplier);
+            return SpawnSlash(type, anchor, Vector3.zero, Vector3.zero, detachToWorld, scale, hdrMultiplier, playbackSpeed);
         }
 
         /// <summary>
@@ -109,14 +148,22 @@ namespace Gurindam.VFX
             Vector3 localEulerOffset,
             bool detachToWorld = true,
             float scale = 1f,
-            float hdrMultiplier = 1f)
+            float hdrMultiplier = 1f,
+            float playbackSpeed = 1f)
         {
             if (!initialized)
             {
                 InitializePool();
             }
 
-            if (!pools.TryGetValue(type, out SlashRibbonController[] instances) || instances == null || instances.Length == 0)
+            int typeIndex = (int)type;
+            if (typeIndex < 0 || typeIndex >= SlashTypeCount)
+            {
+                return null;
+            }
+
+            SlashRibbonController[] instances = poolsByType[typeIndex];
+            if (instances == null || instances.Length == 0)
             {
                 return null;
             }
@@ -134,9 +181,9 @@ namespace Gurindam.VFX
 
             if (selected == null)
             {
-                int cursor = roundRobinCursor[type];
+                int cursor = roundRobinCursors[typeIndex];
                 selected = instances[cursor];
-                roundRobinCursor[type] = (cursor + 1) % instances.Length;
+                roundRobinCursors[typeIndex] = (cursor + 1) % instances.Length;
             }
 
             if (selected == null)
@@ -149,7 +196,7 @@ namespace Gurindam.VFX
             Quaternion worldRot = anchor != null ? anchor.rotation * localRot : localRot;
             Transform followParent = detachToWorld ? null : anchor;
 
-            selected.Trigger(worldPos, worldRot, scale, hdrMultiplier, followParent);
+            selected.Trigger(worldPos, worldRot, scale, hdrMultiplier, followParent, playbackSpeed);
             return selected;
         }
 
@@ -158,9 +205,9 @@ namespace Gurindam.VFX
         /// </summary>
         public void StopAllActive()
         {
-            foreach (KeyValuePair<SlashType, SlashRibbonController[]> kvp in pools)
+            for (int t = 0; t < poolsByType.Length; t++)
             {
-                SlashRibbonController[] instances = kvp.Value;
+                SlashRibbonController[] instances = poolsByType[t];
                 if (instances == null)
                 {
                     continue;
@@ -168,7 +215,7 @@ namespace Gurindam.VFX
 
                 for (int i = 0; i < instances.Length; i++)
                 {
-                    if (instances[i] != null && instances[i].gameObject.activeSelf)
+                    if (instances[i] != null && (instances[i].gameObject.activeSelf || instances[i].transform.parent != transform))
                     {
                         instances[i].StopImmediate();
                     }
