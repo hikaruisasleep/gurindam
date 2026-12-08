@@ -125,6 +125,7 @@ public class Player : MonoBehaviour, IDamageable
         blowback?.ResetState();
         meleeCombat?.StopActiveSlashVfx();
         weaponAttachment?.HideImmediate();
+        animatorController?.TriggerDeath();
         onDeath?.Invoke();
     }
 

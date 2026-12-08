@@ -63,6 +63,7 @@ public class PlayerAnimatorController : MonoBehaviour
     static readonly int AnimIsBlowback = Animator.StringToHash("isBlowback");
     static readonly int AnimBlowbackStage = Animator.StringToHash("blowbackStage");
     static readonly int AnimUkemiTrigger = Animator.StringToHash("ukemi");
+    static readonly int AnimDieTrigger = Animator.StringToHash("die");
 
     public void Initialize()
     {
@@ -191,6 +192,11 @@ public class PlayerAnimatorController : MonoBehaviour
     public void TriggerUkemi()
     {
         SetAnimTrigger(AnimUkemiTrigger);
+    }
+
+    public void TriggerDeath()
+    {
+        SetAnimTrigger(AnimDieTrigger);
     }
 
     public void LateTick()
