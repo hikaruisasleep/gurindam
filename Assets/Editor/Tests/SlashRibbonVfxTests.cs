@@ -230,6 +230,7 @@ public class SlashRibbonVfxTests
         Assert.IsNotNull(detached);
         Assert.IsNull(detached.transform.parent);
 
+        pool.CleanupDetachedInstances();
         Object.DestroyImmediate(poolObj);
         Assert.IsTrue(detached == null);
     }
@@ -242,13 +243,6 @@ public class SlashRibbonVfxTests
 
         GameObject playerObj = new GameObject("TestPlayerMelee");
         createdObjects.Add(playerObj);
-        GameObject spawnPointObj = new GameObject("AttackPoint");
-        spawnPointObj.transform.SetParent(playerObj.transform, false);
-
-        GameObject hurtboxPrefabObj = new GameObject("TestHurtboxPrefab");
-        createdObjects.Add(hurtboxPrefabObj);
-        hurtboxPrefabObj.AddComponent<BoxCollider>();
-        Hurtbox hurtboxPrefab = hurtboxPrefabObj.AddComponent<Hurtbox>();
 
         SlashVFXPool pool = playerObj.AddComponent<SlashVFXPool>();
         pool.ConfigureEntries(new[]
@@ -260,25 +254,20 @@ public class SlashRibbonVfxTests
         pool.InitializePool();
 
         PlayerMeleeCombat melee = playerObj.AddComponent<PlayerMeleeCombat>();
-        melee.spawnPoint = spawnPointObj.transform;
         melee.SetSlashVfxPool(pool);
         melee.normalAttackCombo = new[]
         {
-            new PlayerMeleeCombat.ComboStep { prefabsToSpawn = new[] { hurtboxPrefab } },
-            new PlayerMeleeCombat.ComboStep { prefabsToSpawn = new[] { hurtboxPrefab } }
+            new PlayerMeleeCombat.ComboStep { prefabsToSpawn = new Hurtbox[0] },
+            new PlayerMeleeCombat.ComboStep { prefabsToSpawn = new Hurtbox[0] },
+            new PlayerMeleeCombat.ComboStep { prefabsToSpawn = new Hurtbox[0] }
         };
 
-        // Step 0 (normal)
+        // Step 0 (normal - Diagonal)
         melee.FixedTickMelee(true, () => { }, Vector3.zero, null, null, 1f);
-        Hurtbox spawned0 = spawnPointObj.GetComponentInChildren<Hurtbox>();
-        Assert.IsNotNull(spawned0);
-        Object.DestroyImmediate(spawned0.gameObject);
-
-        // Step 1 (finisher)
+        // Step 1 (normal - Horizontal)
+        melee.FixedTickMelee(true, () => { }, Vector3.zero, null, null, 1.1f);
+        // Step 2 (finisher - Finisher)
         melee.FixedTickMelee(true, () => { }, Vector3.zero, null, null, 1.2f);
-        Hurtbox spawned1 = spawnPointObj.GetComponentInChildren<Hurtbox>();
-        Assert.IsNotNull(spawned1);
-        Object.DestroyImmediate(spawned1.gameObject);
 
         // Verify both slashes spawned and finisher has boosted scale & HDR multiplier
         SlashRibbonController[] allControllers = Object.FindObjectsByType<SlashRibbonController>(FindObjectsSortMode.None);

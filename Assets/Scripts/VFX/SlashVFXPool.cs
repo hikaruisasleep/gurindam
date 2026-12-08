@@ -39,6 +39,15 @@ namespace Gurindam.VFX
 
         private void OnDestroy()
         {
+            CleanupDetachedInstances();
+        }
+
+        /// <summary>
+        /// Destroys any pooled instances currently detached from this pool (e.g. world-space slashes)
+        /// so destroying the pool never leaves orphaned scene-root objects.
+        /// </summary>
+        public void CleanupDetachedInstances()
+        {
             for (int t = 0; t < poolsByType.Length; t++)
             {
                 SlashRibbonController[] instances = poolsByType[t];

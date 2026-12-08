@@ -879,6 +879,7 @@ GameObject:
   - component: {fileID: 8563576810267604832}
   - component: {fileID: 1494358539425851101}
   - component: {fileID: 6867932031488632348}
+  - component: {fileID: 4948931229136975613}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -1002,6 +1003,7 @@ MonoBehaviour:
   rangedCombat: {fileID: 6430995857602755445}
   health: {fileID: 8563576810267604832}
   animatorController: {fileID: 1494358539425851101}
+  weaponAttachment: {fileID: 4948931229136975613}
   blowback: {fileID: 6867932031488632348}
   boonRuntime: {fileID: 0}
   onTakeDamage:
@@ -1295,6 +1297,34 @@ MonoBehaviour:
   ukemiPreGroundWindow: 0.15
   ukemiPostGroundWindow: 0.15
   invulnerableDuringLaunchAndGrounded: 1
+--- !u!114 &4948931229136975613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1569e3ddd471f04c9906ae293db7001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::PlayerWeaponAttachment
+  animatorController: {fileID: 1494358539425851101}
+  targetAnimator: {fileID: 4635588023658580811}
+  weaponPrefab: {fileID: 919132149155446097, guid: 6b216e9e68b7a7c4c927b1b7ca356780, type: 3}
+  existingWeaponInstance: {fileID: 0}
+  handSocket: {fileID: 8815139150882346246}
+  handBone: 18
+  fallbackBoneName: RightHand
+  gripLocalPosition: {x: 0, y: 0, z: 0}
+  gripLocalEulerAngles: {x: 90, y: 0, z: 0}
+  gripLocalScale: {x: 0.016216211, y: 0.016216211, z: 0.016216211}
+  hideWhenIdle: 1
+  holsterSocket: {fileID: 0}
+  holsterLocalPosition: {x: 0, y: 0, z: 0}
+  holsterLocalEulerAngles: {x: 0, y: 0, z: 0}
+  holsterLocalScale: {x: 1, y: 1, z: 1}
+  showDuringChargedAttack: 0
 --- !u!1 &2127602820973759175
 GameObject:
   m_ObjectHideFlags: 0
