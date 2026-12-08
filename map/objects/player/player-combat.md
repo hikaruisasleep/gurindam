@@ -6,12 +6,12 @@ status: verified
 verified_date: 2026-12-06
 verified_ref: 7e42ff5
 entity: Assets/Scripts/Player/PlayerMeleeCombat.cs
-description: Arbiter's Brush melee combos, Inscribed Gurindam ranged charge, and auto-targeting
+description: Arbiter's Feather Pen melee combos (lighter, faster strokes), Inscribed Gurindam ranged charge, and auto-targeting
 ---
 
 # Player Combat (`PlayerMeleeCombat`, `PlayerRangedCombat`, `PlayerAutoTargeting`)
 
-Implements the Scholar's Arbiter's Brush melee combo chain (`PlayerMeleeCombat`), Inscribed Gurindam charged ranged projectile (`PlayerRangedCombat`), and target selection (`PlayerAutoTargeting`).
+Implements the Scholar's Arbiter's Feather Pen melee combo chain (`PlayerMeleeCombat`, lighter, faster strokes), Inscribed Gurindam charged ranged projectile (`PlayerRangedCombat`), and target selection (`PlayerAutoTargeting`).
 
 ## Why this shape
 

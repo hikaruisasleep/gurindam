@@ -16,7 +16,7 @@
 * The Wisdom of the Grand Advisor 
    * The Scholar gasps as he reforms in the Sanctuary pool once again. Raja Ali Haji stands waiting by a massive stone lectern. The advisor explains that the Scholar relied too much on his eyes and not enough on his rhythm. He teaches the protagonist that a warrior must read an opponent like a well-structured stanza. The Scholar then approaches the Putri Tujuh to spend his gathered Heritage Points to grow stronger.
 * The Victory over the Beast 
-   * The Scholar returns to the Burning Bridge with renewed purpose. He anticipates Cindaku’s pounce and uses the Arbiter’s Brush to paint a binding seal beneath the tiger’s feet. The beast is defeated and dissolves into a shimmering essence that the Scholar absorbs into his brush. This victory unlocks the path to the Flooded Straits and provides the first recovered fragment of the lost manuscript.
+   * The Scholar returns to the Burning Bridge with renewed purpose. He anticipates Cindaku’s pounce and uses the Arbiter’s Feather Pen to paint a binding seal beneath the tiger’s feet. The beast is defeated and dissolves into a shimmering essence that the Scholar absorbs into his feather pen. This victory unlocks the path to the Flooded Straits and provides the first recovered fragment of the lost manuscript.
 * The Revelation of the Flooded Straits 
    * The Scholar enters the second region, where he encounters the Gajah Mina. The environment is now a mix of rising tides and the wreckage of colonial ghost ships. He realizes that the monsters are actually physical manifestations of the cultural heritage his people have forgotten. Every enemy he defeats releases a small spark of memory back into the world.
 * The Shadow of the Great Naga 
@@ -31,7 +31,7 @@ ________________
    1. The Protagonist: The Scholar
    * Visuals: Traditional Baju Melayu with reinforced shoulder plating for combat.
    * Weapons:
-   * Arbiter’s Brush: A heavy staff-brush used for sweeping ink-based melee strikes.
+   * Arbiter’s Feather Pen: A feather pen used for lighter, faster ink-based melee strokes.
    * Inscribed Gurindam: A mystical book and quill for casting chanted text as ranged projectiles.
    * Weapons…
    2. Enemy
@@ -76,7 +76,7 @@ Main Char:
 
 
 Weapon:
-      * Arbiter’s Brush
+      * Arbiter’s Feather Pen
       * Inscribed Gurindam
 
 

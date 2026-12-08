@@ -89,7 +89,7 @@ Resolution: The narrative concludes with the successful repulsion of the invadin
 
 
 2.  Game Asset Creation
-In the production phase of the GDLC, all visual assets will be created in Blender, Photoshop, and Aseprite to maintain a unified art style. This phase will focus on the development of all necessary graphical elements, including characters, environments, objects, and other visual components essential to the game aesthetic and gameplay. The process will involve the creation of detailed 3D models, textures, and animations, ensuring that each asset is meticulously designed to meet the technical and artistic requirements of the game, character 3D models, 2D Sprites, Background art / environment design, User Interface (UI) elements, Music & sound design.
+In the production phase of the GDLC, all visual assets will be created in Blender and Adobe Photoshop to maintain a unified art style. This phase will focus on the development of all necessary graphical elements, including characters, environments, objects, and other visual components essential to the game aesthetic and gameplay. The process will involve the creation of detailed 3D models, textures, and animations, ensuring that each asset is meticulously designed to meet the technical and artistic requirements of the game, character 3D models, 2D Sprites, Background art / environment design, User Interface (UI) elements, Music & sound design.
 3. Game Programming
 Using the Unity Engine as the primary development platform, with Visual Studio as the scripting editor, unique mechanics will be implemented for each episode. The core programming workflow involves:
 

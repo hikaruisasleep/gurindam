@@ -47,7 +47,7 @@ graph TD
 
 * **Deliverable:** Modify [Player.cs](file:///d:/Unity/Projects/Gurindam/Assets/Scripts/Player.cs) to handle two simultaneous combat inputs directly (no stance toggle):
 
-  * **Melee Attack Action:** Instantiates melee swing hurtboxes in a sequence (Arbiter's Brush combo).
+  * **Melee Attack Action:** Instantiates melee swing hurtboxes in a sequence (Arbiter's Feather Pen combo — lighter, faster strokes).
   * **Ranged Attack Action (Alt-Attack):** Draws a straight line/arrow on the ground from the player to the cursor when held and instantiates text-projectile hurtboxes (Inscribed Gurindam) along the assigned path when released.
 * **Estimation:** 5 Hours
 * **Verification:** Player can instantly transition between swinging the brush and shooting text bullets without needing to press a swap key.

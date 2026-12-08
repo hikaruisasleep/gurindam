@@ -10,7 +10,7 @@ Walkable edit graph for `Assets/` (`7e42ff5` on `main`). `Assets/` is the source
 | `DungeonTeleporter.cs` | File defining class **`SceneTeleporter`** | Filename ≠ class name |
 | `Dungeon 1..5.unity` | **Single-room encounter scene**, not a multi-room dungeon | Tracked as encounter rooms per [decision-log.md](../docs/production/decision-log.md) |
 | `Player` vs `PlayerHealth` | Both implement `IDamageable`; `Player` delegates `TakeDamage` to `PlayerHealth` | `Player` is the facade; `PlayerHealth` owns HP & i-frames |
-| Lore vs code names | The Scholar = `Player`; Arbiter's Brush = `PlayerMeleeCombat`; Inscribed Gurindam = `PlayerRangedCombat` | Lore terms live in `docs/`; code uses component names |
+| Lore vs code names | The Scholar = `Player`; Arbiter's Feather Pen = `PlayerMeleeCombat`; Inscribed Gurindam = `PlayerRangedCombat` | Lore terms live in `docs/`; code uses component names |
 
 ## Where to go
 

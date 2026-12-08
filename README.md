@@ -19,7 +19,7 @@ Combat focuses on ink-based mechanics and verbal incantations.
 | Dynamic Environments | Levels include the Overgrown Castles, Burning Bridge, and Flooded Straits. |
 
 ## Technical Stack
-The project is built on the Unity Engine using C# for all gameplay logic and systems. Visual assets are developed using Blender for 3D modeling, Aseprite for 2D textures, and Adobe Photoshop for post-processing and UI design. 
+The project is built on the Unity Engine using C# for all gameplay logic and systems. Visual assets are developed using Blender for 3D modeling, and Adobe Photoshop for 2D textures, post-processing, and UI design.
 
 ## Licensing
 
