@@ -4135,17 +4135,13 @@ PrefabInstance:
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 982521423}
-    - target: {fileID: 1785239323436594577, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
-      propertyPath: dashForce
-      value: 150
-      objectReference: {fileID: 0}
     - target: {fileID: 2053691110724067177, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 4635588023658580811, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4635588023658580811, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
       propertyPath: m_ApplyRootMotion
@@ -4190,10 +4186,6 @@ PrefabInstance:
     - target: {fileID: 6839439379092491633, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9117336763555919025, guid: 5dada054bc80a5644ba3359316ebea2f, type: 3}
-      propertyPath: dashDeceleration
-      value: 1000
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
