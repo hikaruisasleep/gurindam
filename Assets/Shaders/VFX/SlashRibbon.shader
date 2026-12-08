@@ -6,8 +6,8 @@ Shader "Gurindam/VFX/SlashRibbon"
         [PerRendererData] _Progress ("Progress", Range(0, 1)) = 0.5
         [PerRendererData] _HdrMultiplier ("HDR Multiplier", Float) = 1.0
 
-        _CoreColor ("Core Color", Color) = (0.04, 0.03, 0.06, 0.96)
-        [HDR] _RimColor ("Rim Color (HDR)", Color) = (2.4, 1.65, 0.35, 1.0)
+        _CoreColor ("Core Color", Color) = (0.06, 0.06, 0.08, 0.94)
+        [HDR] _RimColor ("Rim Color (HDR)", Color) = (1.45, 1.52, 1.65, 1.0)
 
         _Cutoff ("Alpha Cutoff", Range(0.01, 0.99)) = 0.32
         _EdgeSoftness ("Edge Softness", Range(0.001, 0.25)) = 0.04

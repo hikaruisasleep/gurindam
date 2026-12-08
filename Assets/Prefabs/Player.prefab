@@ -1317,7 +1317,7 @@ MonoBehaviour:
   handBone: 18
   fallbackBoneName: RightHand
   gripLocalPosition: {x: 0, y: 0, z: 0}
-  gripLocalEulerAngles: {x: 90, y: 0, z: 0}
+  gripLocalEulerAngles: {x: -90, y: 0, z: 0}
   gripLocalScale: {x: 0.016216211, y: 0.016216211, z: 0.016216211}
   hideWhenIdle: 1
   holsterSocket: {fileID: 0}
