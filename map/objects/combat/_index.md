@@ -5,3 +5,4 @@
 - [Enemy Spawner (`EnemySpawner`, `Wave`, `SpawnPattern`, `SpawnerState`)](enemy-spawner.md) - Sole Inspector-configured wave spawner for standard encounter rooms (verified)
 - [Enemy & Hit Feedback (`Enemy`, `DamageFeedbackEffects`)](enemy.md) - Standard enemy chase AI/health and screen-flash/camera-shake hit feedback (verified)
 - [Hurtbox (`Hurtbox`)](hurtbox.md) - Player melee/ranged attack hitbox prefab driver (not a damage receiver) (verified)
+- [Slash Ribbon VFX (`SlashVFXPool`, `SlashRibbonController`)](slash-ribbon-vfx.md) - Pooled 3D calligraphic ribbon slash VFX pipeline (pool, controller, URP shader, Blender meshes) (verified)
