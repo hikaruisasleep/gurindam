@@ -49,7 +49,7 @@ public class PlayerBlowback : MonoBehaviour
     public float upwardForceScale = 0.15f;
     public float maxLaunchUpwardVelocity = 11f;
     public float launchAirDrag = 1.5f;
-    public float minLaunchAirTime = 0.12f;
+    public float minLaunchAirTime = 0.08f;
     public float maxLaunchDuration = 2.0f;
 
     [Header("Stage 2: Grounded / Knockdown")]
@@ -60,8 +60,8 @@ public class PlayerBlowback : MonoBehaviour
     public float getupDuration = 0.35f;
 
     [Header("Dash Ukemi Tech")]
-    public float ukemiPreGroundWindow = 0.15f;
-    public float ukemiPostGroundWindow = 0.15f;
+    public float ukemiPreGroundWindow = 0.35f;
+    public float ukemiPostGroundWindow = 0.35f;
     public bool invulnerableDuringLaunchAndGrounded = true;
 
     private PlayerBlowbackState currentState = PlayerBlowbackState.None;

@@ -1077,7 +1077,7 @@ MonoBehaviour:
   maxSpeed: 10
   acceleration: 50
   deceleration: 30
-  dashDeceleration: 70
+  dashDeceleration: 95
   dashTurnSpeed: 4
   isMoving: 0
 --- !u!114 &1785239323436594577
@@ -1093,7 +1093,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
   rb: {fileID: 5284542456602456259}
-  dashForce: 35
+  dashForce: 40
   dashCooldown: 1
   dashInvincibilityDuration: 0.8
   lastDashTime: -99
@@ -1289,13 +1289,13 @@ MonoBehaviour:
   upwardForceScale: 0.15
   maxLaunchUpwardVelocity: 11
   launchAirDrag: 1.5
-  minLaunchAirTime: 0.12
+  minLaunchAirTime: 0.08
   maxLaunchDuration: 2
   groundedDuration: 0.65
   groundedFriction: 22
   getupDuration: 0.35
-  ukemiPreGroundWindow: 0.15
-  ukemiPostGroundWindow: 0.15
+  ukemiPreGroundWindow: 0.35
+  ukemiPostGroundWindow: 0.35
   invulnerableDuringLaunchAndGrounded: 1
 --- !u!114 &4948931229136975613
 MonoBehaviour:

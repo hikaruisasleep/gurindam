@@ -47,12 +47,12 @@ public class PlayerGroundSuspension : MonoBehaviour
         float speed = horizontalVel.magnitude;
         float lookaheadDist = Mathf.Min(speed * Time.fixedDeltaTime, 0.4f);
         Vector3 forwardOffset = speed > 0.1f ? horizontalVel.normalized * lookaheadDist : Vector3.zero;
-        Vector3 probeOrigin = transform.position + forwardOffset;
+        Vector3 probeOrigin = suppressSuspension ? transform.position : transform.position + forwardOffset;
 
         float targetDist = rideHeight - probeRadius;
         // Scale maximum downward reach dynamically with horizontal speed so fast movement down slopes/stairs stays grounded
         float dynamicStepDown = maxStepDown + speed * Time.fixedDeltaTime * 1.5f;
-        float maxDist = targetDist + dynamicStepDown;
+        float maxDist = suppressSuspension ? (targetDist + 0.12f) : (targetDist + dynamicStepDown);
 
         bool isGrounded = Physics.SphereCast(
             probeOrigin, probeRadius, Vector3.down, out RaycastHit groundHit,
