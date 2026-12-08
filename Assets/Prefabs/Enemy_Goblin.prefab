@@ -138,8 +138,23 @@ MonoBehaviour:
   knockbackDuration: 0.2
   projectilePrefab: {fileID: 0}
   firePoint: {fileID: 0}
-  attackRange: 10
+  detectionRange: 20
+  attackRange: 0
+  preferredMinRange: 0
+  telegraphDuration: 0.5
+  attackDuration: 0.25
+  recoveryDuration: 0.55
   attackCooldown: 2.5
+  strafeDuration: 0.7
+  strafeSpeedMultiplier: 0.6
+  attackLungeSpeed: 7
+  attackDamage: 12
+  attackHitRadius: 1.8
+  attackKnockback: 6
+  knockbackResistance: 0
+  separationRadius: 1.6
+  separationWeight: 1.4
+  telegraphColor: {r: 1, g: 0.72, b: 0.12, a: 1}
 --- !u!54 &-8666589039875946800
 Rigidbody:
   m_ObjectHideFlags: 0

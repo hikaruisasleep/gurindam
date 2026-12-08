@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(Collider))]
 public class SceneDoor : MonoBehaviour
 {
-    [SerializeField] private string targetSceneName = "Dungeon 2";
+    public string targetSceneName;
     [SerializeField] private bool startLocked = true;
 
     [Tooltip("Optional: glow, particles, or an open-door model that appear on unlock.")]

@@ -89,6 +89,7 @@ public class Enemy : MonoBehaviour, IDamageable
     protected virtual void Start()
     {
         EnsureInitialized();
+        attackTimer = attackCooldown;
         if (playerXf == null)
         {
             Player player = FindFirstObjectByType<Player>();
