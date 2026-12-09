@@ -1656,11 +1656,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Game Manager
       objectReference: {fileID: 0}
+    - target: {fileID: 6391215617583357910, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+      propertyPath: pauseOverlay
+      value: 
+      objectReference: {fileID: 1762477985}
+    - target: {fileID: 6391215617583357910, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+      propertyPath: firstSelectedButton
+      value: 
+      objectReference: {fileID: 1762477984}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+--- !u!114 &817461978 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6391215617583357910, guid: 90c75ad6da6b01e4bb0a37afc89e8087, type: 3}
+  m_PrefabInstance: {fileID: 817461977}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aca8dfe39ad7493496d55f10dbb5a7c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuManager
 --- !u!1 &898742248
 GameObject:
   m_ObjectHideFlags: 0
@@ -3404,6 +3423,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 817461978}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: doButtonResume
+      objectReference: {fileID: 0}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PauseMenuManager, Gurindam.Runtime
+      objectReference: {fileID: 0}
     - target: {fileID: 3140075376399358687, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -3412,9 +3451,49 @@ PrefabInstance:
       propertyPath: m_Name
       value: Game UI
       objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 817461978}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: doButtonQuitToMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PauseMenuManager, Gurindam.Runtime
+      objectReference: {fileID: 0}
     - target: {fileID: 6837676475452959720, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 817461978}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: doButtonRestart
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PauseMenuManager, Gurindam.Runtime
       objectReference: {fileID: 0}
     - target: {fileID: 8895742778088614990, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
       propertyPath: m_Pivot.x
@@ -3501,6 +3580,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+--- !u!1 &1762477984 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1687641910578088579, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+  m_PrefabInstance: {fileID: 1762477983}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1762477985 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7313216099769237675, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+  m_PrefabInstance: {fileID: 1762477983}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1920061071
 PrefabInstance:
   m_ObjectHideFlags: 0

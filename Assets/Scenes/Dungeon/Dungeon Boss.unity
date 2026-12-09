@@ -881,6 +881,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 422908708}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &442272177
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 442272179}
+  - component: {fileID: 442272178}
+  m_Layer: 0
+  m_Name: PauseMenuManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &442272178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442272177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aca8dfe39ad7493496d55f10dbb5a7c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::PauseMenuManager
+  pauseOverlay: {fileID: 1339495701}
+  firstSelectedButton: {fileID: 1339495700}
+  pauseAction: {fileID: 0}
+  pollPauseKeys: 1
+  pausedTimeScale: 0
+  pauseAudio: 1
+  mainMenuSceneName: mainmenu
+  gameplaySceneName: Arena
+  manageCursor: 1
+--- !u!4 &442272179
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442272177}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &485498240
 GameObject:
   m_ObjectHideFlags: 0
@@ -2148,6 +2201,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 442272178}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: doButtonResume
+      objectReference: {fileID: 0}
+    - target: {fileID: 1435577457685013102, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PauseMenuManager, Gurindam.Runtime
+      objectReference: {fileID: 0}
     - target: {fileID: 3140075376399358687, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2156,9 +2229,49 @@ PrefabInstance:
       propertyPath: m_Name
       value: Game UI
       objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 442272178}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: doButtonQuitToMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 5711736383815442094, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PauseMenuManager, Gurindam.Runtime
+      objectReference: {fileID: 0}
     - target: {fileID: 6837676475452959720, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 442272178}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: doButtonRestart
+      objectReference: {fileID: 0}
+    - target: {fileID: 6887549839640271636, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PauseMenuManager, Gurindam.Runtime
       objectReference: {fileID: 0}
     - target: {fileID: 8895742778088614990, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
       propertyPath: m_Pivot.x
@@ -2248,6 +2361,16 @@ PrefabInstance:
       addedObject: {fileID: 1864619757}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+--- !u!1 &1339495700 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1687641910578088579, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+  m_PrefabInstance: {fileID: 1339495699}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1339495701 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7313216099769237675, guid: 57923e416f2831f49839d4b0f28c801d, type: 3}
+  m_PrefabInstance: {fileID: 1339495699}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1531809802
 GameObject:
   m_ObjectHideFlags: 0
@@ -2977,14 +3100,15 @@ MonoBehaviour:
   visualFeedback: {fileID: 1988155928}
   rb: {fileID: 1988155926}
   hitboxPrefabs:
-    meleeHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    projectileHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    dashHitboxPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    howlPulseOuterRingPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    circleHazardPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    linearDashPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    finalSlamPrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
-    ancestralRepulsePrefab: {fileID: 2983137129889308227, guid: cc9f84b1d4ad120448843cc822e15bcc, type: 3}
+    meleeHitboxPrefab: {fileID: 559464935941951288, guid: 5e8b83fc887c84c46ab9a971deb8a6c9, type: 3}
+    ancestralThrustPrefab: {fileID: 7858872256944738021, guid: a31ab997fd614a64c8c38a5126d4c9f3, type: 3}
+    projectileHitboxPrefab: {fileID: 8361321143159318364, guid: 70c1efcea5e0e9748b6397c9f6465dc3, type: 3}
+    dashHitboxPrefab: {fileID: 3726417321334677040, guid: db686914c3b84154db6fbaf29e54b30c, type: 3}
+    howlPulseOuterRingPrefab: {fileID: 2485046518098194100, guid: d74ec337b3052ab468a7e09a3ab12410, type: 3}
+    circleHazardPrefab: {fileID: 2438867061613069343, guid: 515a6ee51280c7949b7ecc1098862275, type: 3}
+    linearDashPrefab: {fileID: 5273118967312868690, guid: 663a59e7256e60a4884c91c7bdc79294, type: 3}
+    finalSlamPrefab: {fileID: 2672739153237275310, guid: 9bd5cf0ef1703144497bf39b7b50746b, type: 3}
+    ancestralRepulsePrefab: {fileID: 8651821369496890034, guid: f367dbec9f30dc641a90aa52f390a5f0, type: 3}
     phantomPrefab: {fileID: 0}
   ancestralRepulseData:
     isParryable: 0
@@ -3328,3 +3452,4 @@ SceneRoots:
   - {fileID: 587705778}
   - {fileID: 1988155916}
   - {fileID: 2137120026}
+  - {fileID: 442272179}
