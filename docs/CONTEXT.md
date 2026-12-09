@@ -13,6 +13,7 @@ Catalog for `docs/`. Existing file paths are preserved so external or historical
 - [project-status.md](production/project-status.md) — baseline implementation status (updated `2026-12-06` for Cindaku boss scripts & `SaveSystem` as *Existing, verification pending* per [PROJECT.md](PROJECT.md)).
 - [feature-backlog.md](production/feature-backlog.md) — prioritized outstanding features.
 - [decision-log.md](production/decision-log.md) — architectural and scope decisions.
+- [bug-audit-2026-12-08.md](production/bug-audit-2026-12-08.md) — security, reliability, and scene-wiring bug audit for future fixes.
 
 ## User Stories & Worklists (`live`)
 
