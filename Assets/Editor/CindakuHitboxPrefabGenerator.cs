@@ -116,8 +116,14 @@ namespace Gurindam.EditorTools
             GameObject instance = Object.Instantiate(template);
             try
             {
-                PrepareRoot(instance);
-                BoxCollider box = instance.AddComponent<BoxCollider>();
+                instance.transform.localScale = Vector3.one;
+                BoxCollider box = instance.GetComponent<BoxCollider>();
+                if (box == null)
+                {
+                    box = instance.AddComponent<BoxCollider>();
+                }
+                RemoveOtherColliders(instance, box);
+
                 box.isTrigger = true;
                 box.center = new Vector3(0f, size.y * 0.5f, 0f);
                 box.size = size;
@@ -134,8 +140,14 @@ namespace Gurindam.EditorTools
             GameObject instance = Object.Instantiate(template);
             try
             {
-                PrepareRoot(instance);
-                SphereCollider sphere = instance.AddComponent<SphereCollider>();
+                instance.transform.localScale = Vector3.one;
+                SphereCollider sphere = instance.GetComponent<SphereCollider>();
+                if (sphere == null)
+                {
+                    sphere = instance.AddComponent<SphereCollider>();
+                }
+                RemoveOtherColliders(instance, sphere);
+
                 sphere.isTrigger = true;
                 sphere.center = Vector3.zero;
                 sphere.radius = radius;
@@ -152,8 +164,14 @@ namespace Gurindam.EditorTools
             GameObject instance = Object.Instantiate(template);
             try
             {
-                PrepareRoot(instance);
-                CapsuleCollider capsule = instance.AddComponent<CapsuleCollider>();
+                instance.transform.localScale = Vector3.one;
+                CapsuleCollider capsule = instance.GetComponent<CapsuleCollider>();
+                if (capsule == null)
+                {
+                    capsule = instance.AddComponent<CapsuleCollider>();
+                }
+                RemoveOtherColliders(instance, capsule);
+
                 capsule.isTrigger = true;
                 capsule.direction = 1; // Y-axis
                 capsule.radius = radius;
@@ -167,14 +185,15 @@ namespace Gurindam.EditorTools
             }
         }
 
-        private static void PrepareRoot(GameObject instance)
+        private static void RemoveOtherColliders(GameObject instance, Collider keep)
         {
-            instance.transform.localScale = Vector3.one;
-
             Collider[] existingColliders = instance.GetComponents<Collider>();
             for (int i = 0; i < existingColliders.Length; i++)
             {
-                Object.DestroyImmediate(existingColliders[i]);
+                if (existingColliders[i] != keep)
+                {
+                    Object.DestroyImmediate(existingColliders[i]);
+                }
             }
         }
 
