@@ -16,21 +16,40 @@ public class PlayerDeathHandler : MonoBehaviour
     [SerializeField] private string arenaSceneName = "Arena";
 
     private Coroutine deathCoroutine;
-    private float defaultFixedDeltaTime;
 
     void Start()
     {
-        defaultFixedDeltaTime = Time.fixedDeltaTime;
-
-        // Reset TimeScale to normal in case we reloaded the scene
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = defaultFixedDeltaTime;
+        GameplayTimeController.ClearSlowdown(this);
+        GameplayTimeController.ReleasePause(this);
+        GameplayTimeController.EnsureUnpausedIfIdle();
 
         // Keep the Game Over UI hidden initially
         if (deathUIOverlay != null)
         {
             deathUIOverlay.SetActive(false);
         }
+    }
+
+    private void OnDisable()
+    {
+        CleanupDeathState();
+    }
+
+    private void OnDestroy()
+    {
+        CleanupDeathState();
+    }
+
+    private void CleanupDeathState()
+    {
+        if (deathCoroutine != null)
+        {
+            StopCoroutine(deathCoroutine);
+            deathCoroutine = null;
+        }
+
+        GameplayTimeController.ClearSlowdown(this);
+        GameplayTimeController.ReleasePause(this);
     }
 
     public void OnPlayerDeath()
@@ -44,7 +63,7 @@ public class PlayerDeathHandler : MonoBehaviour
     private IEnumerator DeathSequenceRoutine()
     {
         float elapsed = 0f;
-        float startScale = Time.timeScale;
+        float startScale = Time.timeScale > 0f ? Time.timeScale : 1f;
         float targetScale = 0f;
 
         // CRITICAL: We must use Time.unscaledDeltaTime here because as Time.timeScale 
@@ -52,25 +71,15 @@ public class PlayerDeathHandler : MonoBehaviour
         while (elapsed < slowDownDuration)
         {
             float newScale = Mathf.Lerp(startScale, targetScale, elapsed / slowDownDuration);
-            Time.timeScale = newScale;
-
-            // Scale fixedDeltaTime proportionally, clamping to prevent CPU performance spikes
-            if (newScale > 0.01f)
-            {
-                Time.fixedDeltaTime = defaultFixedDeltaTime * newScale;
-            }
-            else
-            {
-                Time.fixedDeltaTime = defaultFixedDeltaTime * 0.01f;
-            }
+            GameplayTimeController.SetSlowdown(this, newScale);
 
             elapsed += Time.unscaledDeltaTime;
             yield return null;
         }
 
         // Lock time scale to absolute zero and restore fixedDeltaTime
-        Time.timeScale = 0f;
-        Time.fixedDeltaTime = defaultFixedDeltaTime;
+        GameplayTimeController.ClearSlowdown(this);
+        GameplayTimeController.AcquirePause(this, 0f);
 
         // Display the Game Over overlay
         if (deathUIOverlay != null)
@@ -91,8 +100,7 @@ public class PlayerDeathHandler : MonoBehaviour
     public void ReturnToArena()
     {
         BoonManager.Instance?.ClearRunBoons();
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = defaultFixedDeltaTime;
+        GameplayTimeController.ResetAll();
         SceneManager.LoadScene(arenaSceneName);
     }
 }

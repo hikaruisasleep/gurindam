@@ -28,7 +28,6 @@ namespace Gurindam.Dialogue
         private int currentLineIndex;
         private Action onSequenceComplete;
         private bool didPauseTime;
-        private float previousTimeScale = 1f;
         private bool cursorWasVisible;
         private CursorLockMode previousCursorLockMode;
 
@@ -71,6 +70,12 @@ namespace Gurindam.Dialogue
 
         private void OnDestroy()
         {
+            if (didPauseTime)
+            {
+                GameplayTimeController.ReleasePause(this);
+                didPauseTime = false;
+            }
+
             if (Instance == this)
             {
                 Instance = null;
@@ -129,8 +134,7 @@ namespace Gurindam.Dialogue
 
             if (sequence.PauseGameplay)
             {
-                previousTimeScale = Time.timeScale;
-                Time.timeScale = 0f;
+                GameplayTimeController.AcquirePause(this, 0f);
                 didPauseTime = true;
             }
 
@@ -205,7 +209,7 @@ namespace Gurindam.Dialogue
 
             if (didPauseTime)
             {
-                Time.timeScale = previousTimeScale;
+                GameplayTimeController.ReleasePause(this);
                 didPauseTime = false;
             }
 

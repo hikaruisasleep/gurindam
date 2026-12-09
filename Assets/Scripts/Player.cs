@@ -45,6 +45,7 @@ public class Player : MonoBehaviour, IDamageable
     public bool isMeleeAttack => animatorController != null && animatorController.isMeleeAttack;
     public PlayerBlowbackState BlowbackState => blowback != null ? blowback.CurrentState : PlayerBlowbackState.None;
     public bool IsInBlowback => blowback != null && blowback.IsActive;
+    public bool IsDead => health != null && health.IsDead;
 
     private Transform mainCamera;
     private bool eventsBound;
@@ -122,6 +123,7 @@ public class Player : MonoBehaviour, IDamageable
     private void HandleTakeDamage() => onTakeDamage?.Invoke();
     private void HandleDeath()
     {
+        rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: player died.");
         blowback?.ResetState();
         meleeCombat?.StopActiveSlashVfx();
         weaponAttachment?.HideImmediate();
@@ -175,6 +177,8 @@ public class Player : MonoBehaviour, IDamageable
 
     private void Update()
     {
+        if (Time.timeScale <= 0f || IsDead) return;
+
         float currentTime = Time.time;
 
         dash?.TickCooldowns(currentTime);
@@ -205,6 +209,8 @@ public class Player : MonoBehaviour, IDamageable
 
     private void FixedUpdate()
     {
+        if (Time.timeScale <= 0f || IsDead) return;
+
         float currentTime = Time.time;
         bool isDashActive = dash != null && dash.IsDashActive(currentTime);
         bool isBlowbackLaunching = blowback != null && blowback.IsLaunching;

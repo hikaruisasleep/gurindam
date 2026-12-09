@@ -32,12 +32,22 @@ namespace Gurindam.Boons
         [SerializeField] private List<BoonDefinition> allBoons = new List<BoonDefinition>();
 
         private Action onSelectionComplete;
+        private bool holdsTimePause;
 
         private void Awake()
         {
             if (root != null)
             {
                 root.SetActive(false);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (holdsTimePause)
+            {
+                holdsTimePause = false;
+                GameplayTimeController.ReleasePause(this);
             }
         }
 
@@ -107,7 +117,8 @@ namespace Gurindam.Boons
                 if (cards[i].descriptionText != null) cards[i].descriptionText.text = boon.Description;
             }
 
-            Time.timeScale = 0f;
+            GameplayTimeController.AcquirePause(this, 0f);
+            holdsTimePause = true;
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
 
@@ -130,7 +141,16 @@ namespace Gurindam.Boons
                 root.SetActive(false);
             }
 
-            Time.timeScale = 1f;
+            if (holdsTimePause)
+            {
+                holdsTimePause = false;
+                GameplayTimeController.ReleasePause(this);
+            }
+            else
+            {
+                GameplayTimeController.EnsureUnpausedIfIdle();
+            }
+
             onSelectionComplete?.Invoke();
             onSelectionComplete = null;
         }

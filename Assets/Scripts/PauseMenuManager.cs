@@ -65,8 +65,11 @@ public class PauseMenuManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        pauseOverlay = null;
-        firstSelectedButton = null;
+        if (isPaused)
+        {
+            Resume();
+        }
+
         ResolveSceneReferences();
         if (pauseOverlay != null)
         {
@@ -78,11 +81,7 @@ public class PauseMenuManager : MonoBehaviour
     {
         if (pauseOverlay == null)
         {
-            GameObject found = GameObject.Find("PauseOverlay") ?? GameObject.Find("Pause Overlay") ?? GameObject.Find("PauseMenu");
-            if (found != null)
-            {
-                pauseOverlay = found;
-            }
+            pauseOverlay = FindOverlayInScene(SceneManager.GetActiveScene());
         }
 
         if (firstSelectedButton == null && pauseOverlay != null)
@@ -93,6 +92,52 @@ public class PauseMenuManager : MonoBehaviour
                 firstSelectedButton = firstBtn.gameObject;
             }
         }
+    }
+
+    private static GameObject FindOverlayInScene(Scene scene)
+    {
+        if (!scene.IsValid() || !scene.isLoaded)
+        {
+            return null;
+        }
+
+        GameObject[] roots = scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            GameObject match = FindNamedRecursive(roots[i].transform, "PauseOverlay")
+                ?? FindNamedRecursive(roots[i].transform, "Pause Overlay")
+                ?? FindNamedRecursive(roots[i].transform, "PauseMenu");
+            if (match != null)
+            {
+                return match;
+            }
+        }
+
+        return null;
+    }
+
+    private static GameObject FindNamedRecursive(Transform current, string targetName)
+    {
+        if (current == null)
+        {
+            return null;
+        }
+
+        if (string.Equals(current.name, targetName, System.StringComparison.Ordinal))
+        {
+            return current.gameObject;
+        }
+
+        for (int i = 0; i < current.childCount; i++)
+        {
+            GameObject found = FindNamedRecursive(current.GetChild(i), targetName);
+            if (found != null)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     private void OnEnable()
@@ -174,8 +219,19 @@ public class PauseMenuManager : MonoBehaviour
             return;
         }
 
+        if (pauseOverlay == null)
+        {
+            ResolveSceneReferences();
+        }
+
+        if (pauseOverlay == null)
+        {
+            Debug.LogWarning($"[{nameof(PauseMenuManager)}] Cannot pause: pauseOverlay is not assigned or found in the active scene.", this);
+            return;
+        }
+
         isPaused = true;
-        Time.timeScale = pausedTimeScale;
+        GameplayTimeController.AcquirePause(this, pausedTimeScale);
 
         if (pauseAudio)
         {
@@ -210,7 +266,7 @@ public class PauseMenuManager : MonoBehaviour
         }
 
         isPaused = false;
-        Time.timeScale = 1f;
+        GameplayTimeController.ReleasePause(this);
 
         if (pauseAudio)
         {
@@ -239,6 +295,7 @@ public class PauseMenuManager : MonoBehaviour
     public void doButtonRestart()
     {
         Resume();
+        GameplayTimeController.ResetAll();
         LoadScene(string.IsNullOrWhiteSpace(gameplaySceneName)
             ? SceneManager.GetActiveScene().name
             : gameplaySceneName);
@@ -248,6 +305,7 @@ public class PauseMenuManager : MonoBehaviour
     public void doButtonQuitToMenu()
     {
         Resume();
+        GameplayTimeController.ResetAll();
 
         if (string.IsNullOrWhiteSpace(mainMenuSceneName))
         {

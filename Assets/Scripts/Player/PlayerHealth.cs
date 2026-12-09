@@ -29,10 +29,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private float baseMaxHealth;
     private bool shieldReady;
     private float shieldRefreshTimer;
+    private bool isDead;
 
     public float CurrentHealth => currentHealth;
     public float HealthPercent => (maxHealth > 0f) ? currentHealth / maxHealth : 0f;
     public bool IsIframeActive => iframeTimer > 0f;
+    public bool IsDead => isDead;
 
     public void Initialize(Func<bool> dashInvincibleCheck, Action disableControlsCallback, Action<DamageInfo> blowbackCallback = null)
     {
@@ -45,6 +47,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         currentHealth = maxHealth;
         shieldReady = Gurindam.Boons.BoonStatModifiers.HasOneHitShield();
         shieldRefreshTimer = 0f;
+        isDead = false;
         playerRenderers = GetComponentsInChildren<Renderer>();
 
         if (Gurindam.Boons.BoonManager.Instance != null)
@@ -202,6 +205,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void Die()
     {
+        isDead = true;
         Debug.Log("Player has died!");
         onDeathDisableControls?.Invoke();
         onDeath?.Invoke();
