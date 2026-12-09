@@ -53,7 +53,7 @@ namespace Gurindam.Boss.Cindaku
                 facing,
                 new Vector3(1.5f, 1f, 8f),
                 anticipation,
-                context.HitboxPrefabs.meleeHitboxPrefab,
+                context.HitboxPrefabs.ancestralThrustPrefab ?? context.HitboxPrefabs.meleeHitboxPrefab,
                 config.hitboxData,
                 context.BossObject,
                 onParried: context.OnParried,

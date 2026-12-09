@@ -7,6 +7,7 @@ namespace Gurindam.Boss.Cindaku
     public struct CindakuHitboxPrefabs
     {
         public BossAttackHitbox meleeHitboxPrefab;
+        public BossAttackHitbox ancestralThrustPrefab;
         public BossAttackHitbox projectileHitboxPrefab;
         public BossAttackHitbox dashHitboxPrefab;
         public BossAttackHitbox howlPulseOuterRingPrefab;

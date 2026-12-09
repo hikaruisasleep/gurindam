@@ -39,6 +39,7 @@ namespace Gurindam.EditorTools
             so.FindProperty("rb").objectReferenceValue = rb;
             so.ApplyModifiedProperties();
 
+            CindakuHitboxPrefabGenerator.WireExistingHitboxPrefabs(boss);
             EditorUtility.SetDirty(target);
             Debug.Log(
                 $"[CindakuBossSetupUtility] Wired CindakuBoss on '{target.name}'. " +
