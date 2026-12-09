@@ -513,5 +513,65 @@ namespace Gurindam.Tests.EditMode
             Assert.AreEqual(1, knockbackEvents);
             Assert.AreEqual(7.0f, player.transform.position.z, 0.1f);
         }
+
+        [Test]
+        public void AncestralThrustAttack_UsesDedicatedPrefabWhenAssigned_AndFallsBackToMelee()
+        {
+            var (boss, _, _, arena, _) = CreateBossHarness();
+
+            var meleeGo = Track(new GameObject("MeleePrefab"));
+            meleeGo.AddComponent<BoxCollider>();
+            meleeGo.AddComponent<Rigidbody>();
+            var meleePrefab = meleeGo.AddComponent<BossAttackHitbox>();
+
+            var thrustGo = Track(new GameObject("ThrustPrefab"));
+            thrustGo.AddComponent<BoxCollider>();
+            thrustGo.AddComponent<Rigidbody>();
+            var thrustPrefab = thrustGo.AddComponent<BossAttackHitbox>();
+
+            // 1. Dedicated ancestralThrustPrefab assigned -> spawns thrustPrefab instance
+            var prefabsWithDedicated = new CindakuHitboxPrefabs
+            {
+                meleeHitboxPrefab = meleePrefab,
+                ancestralThrustPrefab = thrustPrefab
+            };
+
+            var config = AncestralThrustConfig.Default;
+            config.anticipation = 0.05f;
+            var contextWithDedicated = new CindakuAttackContext(
+                boss.transform,
+                boss.gameObject,
+                arena,
+                boss.TelegraphSpawner,
+                prefabsWithDedicated,
+                null);
+
+            var attack = new AncestralThrustAttack(config);
+            attack.Enter(contextWithDedicated);
+            boss.TelegraphSpawner.Tick(config.anticipation + 0.01f);
+            Assert.AreEqual(1, boss.TelegraphSpawner.ActiveHitboxCount);
+            Assert.IsNotNull(GameObject.Find("ThrustPrefab(Clone)"));
+            boss.TelegraphSpawner.CancelAll();
+
+            // 2. ancestralThrustPrefab null -> falls back to meleeHitboxPrefab
+            var prefabsFallback = new CindakuHitboxPrefabs
+            {
+                meleeHitboxPrefab = meleePrefab,
+                ancestralThrustPrefab = null
+            };
+            var contextFallback = new CindakuAttackContext(
+                boss.transform,
+                boss.gameObject,
+                arena,
+                boss.TelegraphSpawner,
+                prefabsFallback,
+                null);
+
+            attack.Enter(contextFallback);
+            boss.TelegraphSpawner.Tick(config.anticipation + 0.01f);
+            Assert.AreEqual(1, boss.TelegraphSpawner.ActiveHitboxCount);
+            Assert.IsNotNull(GameObject.Find("MeleePrefab(Clone)"));
+            boss.TelegraphSpawner.CancelAll();
+        }
     }
 }
