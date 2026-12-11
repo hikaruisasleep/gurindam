@@ -34,6 +34,14 @@ namespace Gurindam.SaveSystem
             DontDestroyOnLoad(gameObject);
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
         private void Update()
         {
             if (HasActiveProfile)
@@ -60,6 +68,12 @@ namespace Gurindam.SaveSystem
 
         public SaveProfileData CreateProfile(string profileId, string profileName, string initialSceneName = "Arena")
         {
+            if (SaveProfileStorage.Exists(profileId))
+            {
+                Debug.LogWarning($"[SaveManager] Profile '{profileId}' already exists.");
+                return null;
+            }
+
             var profile = new SaveProfileData
             {
                 profileId = profileId,
@@ -107,7 +121,7 @@ namespace Gurindam.SaveSystem
             bool deleted = SaveProfileStorage.Delete(profileId);
             if (deleted)
             {
-                if (HasActiveProfile && ActiveProfile.profileId == profileId)
+                if (HasActiveProfile && string.Equals(ActiveProfile.profileId, profileId, StringComparison.OrdinalIgnoreCase))
                 {
                     ActiveProfile = null;
                 }
@@ -124,7 +138,8 @@ namespace Gurindam.SaveSystem
         public void AddHeritagePoints(int amount)
         {
             if (!HasActiveProfile || amount <= 0) return;
-            ActiveProfile.heritagePoints += amount;
+            long sum = (long)ActiveProfile.heritagePoints + amount;
+            ActiveProfile.heritagePoints = sum > int.MaxValue ? int.MaxValue : (int)sum;
         }
 
         public bool UnlockAbility(string abilityId)

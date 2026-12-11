@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Gurindam.SaveSystem;
 using NUnit.Framework;
 using UnityEngine;
@@ -11,10 +12,14 @@ namespace Gurindam.Tests.EditMode
         private readonly List<string> createdProfileIds = new List<string>();
         private GameObject saveManagerGo;
         private SaveManager saveManager;
+        private string tempSavesDir;
 
         [SetUp]
         public void SetUp()
         {
+            tempSavesDir = Path.Combine(Path.GetTempPath(), "GurindamSaveTests_" + Guid.NewGuid().ToString("N"));
+            SaveProfileStorage.SavesDirectoryOverride = tempSavesDir;
+
             saveManagerGo = new GameObject("TestSaveManager");
             saveManager = saveManagerGo.AddComponent<SaveManager>();
         }
@@ -22,15 +27,27 @@ namespace Gurindam.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
-            foreach (string id in createdProfileIds)
+            try
             {
-                SaveProfileStorage.Delete(id);
-            }
-            createdProfileIds.Clear();
+                foreach (string id in createdProfileIds)
+                {
+                    SaveProfileStorage.Delete(id);
+                }
+                createdProfileIds.Clear();
 
-            if (saveManagerGo != null)
+                if (saveManagerGo != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(saveManagerGo);
+                }
+
+                if (!string.IsNullOrEmpty(tempSavesDir) && Directory.Exists(tempSavesDir))
+                {
+                    Directory.Delete(tempSavesDir, true);
+                }
+            }
+            finally
             {
-                UnityEngine.Object.DestroyImmediate(saveManagerGo);
+                SaveProfileStorage.SavesDirectoryOverride = null;
             }
         }
 
@@ -139,6 +156,69 @@ namespace Gurindam.Tests.EditMode
 
             Assert.IsTrue(saveManager.DeleteProfile(id));
             Assert.IsTrue(deletedEventFired);
+            Assert.IsFalse(saveManager.HasActiveProfile);
+        }
+
+        [Test]
+        public void Storage_TryLoad_FallsBackToBackupWhenPrimaryCorrupt()
+        {
+            string id = NewTestProfileId();
+            var first = new SaveProfileData { profileId = id, profileName = "First", heritagePoints = 42 };
+            var second = new SaveProfileData { profileId = id, profileName = "Second", heritagePoints = 99 };
+
+            Assert.IsTrue(SaveProfileStorage.Save(first));
+            Assert.IsTrue(SaveProfileStorage.Save(second));
+
+            string primaryPath = SaveProfileStorage.GetProfilePath(id);
+            File.WriteAllText(primaryPath, "{corrupt");
+
+            Assert.IsTrue(SaveProfileStorage.TryLoad(id, out SaveProfileData restored));
+            Assert.AreEqual("First", restored.profileName);
+            Assert.AreEqual(42, restored.heritagePoints);
+        }
+
+        [Test]
+        public void Storage_TryLoad_RejectsBlankOrUnsupportedSchemaAndSanitizesFields()
+        {
+            string id = NewTestProfileId();
+            Directory.CreateDirectory(SaveProfileStorage.SavesDirectory);
+            string path = SaveProfileStorage.GetProfilePath(id);
+
+            File.WriteAllText(path, "{}");
+            Assert.IsFalse(SaveProfileStorage.TryLoad(id, out _));
+
+            File.WriteAllText(path, $"{{\"schemaVersion\":999,\"profileId\":\"{id}\"}}");
+            Assert.IsFalse(SaveProfileStorage.TryLoad(id, out _));
+
+            File.WriteAllText(path, $"{{\"schemaVersion\":1,\"profileId\":\"{id}\",\"heritagePoints\":-50,\"playTimeSeconds\":-10.0,\"currentSceneName\":\"\"}}");
+            Assert.IsTrue(SaveProfileStorage.TryLoad(id, out SaveProfileData sanitized));
+            Assert.AreEqual(0, sanitized.heritagePoints);
+            Assert.AreEqual(0f, sanitized.playTimeSeconds);
+            Assert.AreEqual("Arena", sanitized.currentSceneName);
+            Assert.IsNotNull(sanitized.seenDialogueSequenceIds);
+            Assert.IsNotNull(sanitized.princessRoutes);
+        }
+
+        [Test]
+        public void Storage_SanitizesReservedNamesAndGuardsNullPath()
+        {
+            string conPath = SaveProfileStorage.GetProfilePath("CON");
+            Assert.IsTrue(conPath.EndsWith("_CON.json", StringComparison.OrdinalIgnoreCase));
+            Assert.Throws<ArgumentException>(() => SaveProfileStorage.GetProfilePath(null));
+        }
+
+        [Test]
+        public void SaveManager_GuardsOverwriteCaseInsensitiveDeleteAndOverflow()
+        {
+            createdProfileIds.Add("slot1");
+            Assert.IsNotNull(saveManager.CreateProfile("slot1", "Scholar", "Arena"));
+            Assert.IsNull(saveManager.CreateProfile("slot1", "Duplicate", "Arena"));
+
+            saveManager.AddHeritagePoints(int.MaxValue);
+            saveManager.AddHeritagePoints(100);
+            Assert.AreEqual(int.MaxValue, saveManager.ActiveProfile.heritagePoints);
+
+            Assert.IsTrue(saveManager.DeleteProfile("SLOT1"));
             Assert.IsFalse(saveManager.HasActiveProfile);
         }
     }

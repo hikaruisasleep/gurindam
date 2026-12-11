@@ -15,10 +15,28 @@ namespace Gurindam.SaveSystem
         private const string TempExtension = ".tmp";
         private const string BackupExtension = ".bak";
 
-        public static string SavesDirectory => Path.Combine(Application.persistentDataPath, SavesFolderName);
+        private const int CurrentSchemaVersion = 1;
+
+        private static readonly HashSet<string> WindowsReservedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+        };
+
+        public static string SavesDirectoryOverride { get; set; }
+
+        public static string SavesDirectory => !string.IsNullOrEmpty(SavesDirectoryOverride)
+            ? SavesDirectoryOverride
+            : Path.Combine(Application.persistentDataPath, SavesFolderName);
 
         public static string GetProfilePath(string profileId)
         {
+            if (string.IsNullOrWhiteSpace(profileId))
+            {
+                throw new ArgumentException("Profile ID cannot be null or whitespace.", nameof(profileId));
+            }
+
             string safeId = SanitizeProfileId(profileId);
             return Path.Combine(SavesDirectory, safeId + FileExtension);
         }
@@ -37,6 +55,7 @@ namespace Gurindam.SaveSystem
                 return false;
             }
 
+            string tempPath = null;
             try
             {
                 Directory.CreateDirectory(SavesDirectory);
@@ -44,10 +63,16 @@ namespace Gurindam.SaveSystem
                 data.TouchLastPlayed();
                 string json = JsonUtility.ToJson(data, true);
                 string targetPath = GetProfilePath(data.profileId);
-                string tempPath = targetPath + TempExtension;
+                tempPath = targetPath + TempExtension;
                 string backupPath = targetPath + BackupExtension;
 
-                File.WriteAllText(tempPath, json);
+                using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+                using (var writer = new StreamWriter(fs, new System.Text.UTF8Encoding(false)))
+                {
+                    writer.Write(json);
+                    writer.Flush();
+                    fs.Flush(true);
+                }
 
                 if (File.Exists(targetPath))
                 {
@@ -63,6 +88,10 @@ namespace Gurindam.SaveSystem
             catch (Exception ex)
             {
                 Debug.LogError($"[SaveProfileStorage] Failed to save profile '{data.profileId}': {ex.Message}");
+                if (!string.IsNullOrEmpty(tempPath) && File.Exists(tempPath))
+                {
+                    try { File.Delete(tempPath); } catch { /* ignore cleanup failure */ }
+                }
                 return false;
             }
         }
@@ -73,21 +102,64 @@ namespace Gurindam.SaveSystem
             if (string.IsNullOrWhiteSpace(profileId)) return false;
 
             string targetPath = GetProfilePath(profileId);
-            if (!File.Exists(targetPath)) return false;
+            if (TryDeserializeAndValidate(targetPath, profileId, out data))
+            {
+                return true;
+            }
+
+            string backupPath = targetPath + BackupExtension;
+            if (TryDeserializeAndValidate(backupPath, profileId, out data))
+            {
+                Debug.LogWarning($"[SaveProfileStorage] Primary save for '{profileId}' was missing or corrupt; restored from backup.");
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TryDeserializeAndValidate(string filePath, string profileId, out SaveProfileData data)
+        {
+            data = null;
+            if (!File.Exists(filePath)) return false;
 
             try
             {
-                string json = File.ReadAllText(targetPath);
+                string json = File.ReadAllText(filePath);
                 data = JsonUtility.FromJson<SaveProfileData>(json);
-                if (data == null) return false;
+                if (data == null || string.IsNullOrWhiteSpace(data.profileId))
+                {
+                    data = null;
+                    return false;
+                }
+
+                if (data.schemaVersion != CurrentSchemaVersion)
+                {
+                    Debug.LogWarning($"[SaveProfileStorage] Unsupported schemaVersion {data.schemaVersion} for profile '{profileId}'.");
+                    data = null;
+                    return false;
+                }
 
                 data.unlockedAbilities ??= new List<string>();
                 data.collectedGurindamFragments ??= new List<string>();
+                data.seenDialogueSequenceIds ??= new List<string>();
+                data.princessRoutes ??= new List<PrincessRouteProgress>();
+
+                if (data.heritagePoints < 0) data.heritagePoints = 0;
+                if (float.IsNaN(data.playTimeSeconds) || float.IsInfinity(data.playTimeSeconds) || data.playTimeSeconds < 0f)
+                {
+                    data.playTimeSeconds = 0f;
+                }
+                if (string.IsNullOrWhiteSpace(data.currentSceneName))
+                {
+                    data.currentSceneName = "Arena";
+                }
+
                 return true;
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[SaveProfileStorage] Failed to load profile '{profileId}': {ex.Message}");
+                Debug.LogWarning($"[SaveProfileStorage] Failed to load profile '{profileId}' from '{filePath}': {ex.Message}");
+                data = null;
                 return false;
             }
         }
@@ -98,6 +170,7 @@ namespace Gurindam.SaveSystem
 
             string targetPath = GetProfilePath(profileId);
             string backupPath = targetPath + BackupExtension;
+            string tempPath = targetPath + TempExtension;
 
             try
             {
@@ -110,6 +183,10 @@ namespace Gurindam.SaveSystem
                 if (File.Exists(backupPath))
                 {
                     File.Delete(backupPath);
+                }
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
                 }
                 return deleted;
             }
@@ -145,6 +222,10 @@ namespace Gurindam.SaveSystem
             foreach (char c in invalid)
             {
                 sanitized = sanitized.Replace(c, '_');
+            }
+            if (WindowsReservedNames.Contains(sanitized))
+            {
+                sanitized = "_" + sanitized;
             }
             return sanitized;
         }

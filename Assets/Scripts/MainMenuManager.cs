@@ -1,3 +1,4 @@
+using Gurindam.SaveSystem;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -33,6 +34,10 @@ public class MainMenuManager : MonoBehaviour
     [Tooltip("Title screen returned to by the Back button. Leave empty to just close the settings/save screen.")]
     [SerializeField] private string mainMenuSceneName = MainMenuSceneName;
 
+    [Header("Save System")]
+    [Tooltip("Default save profile ID used by doButtonContinue when no slot is active.")]
+    [SerializeField] private string defaultProfileId = "slot1";
+
     /// <summary>Play button: opens the save-slot screen, or gameplay directly if none is set.</summary>
     public void doButtonPlay()
     {
@@ -45,9 +50,41 @@ public class MainMenuManager : MonoBehaviour
         doButtonContinue();
     }
 
-    /// <summary>Save-slot button: starts the game and loads gameplay.</summary>
+    /// <summary>Save-slot button: ensures an active save profile and loads gameplay.</summary>
     public void doButtonContinue()
     {
+        if (SaveManager.Instance != null && !SaveManager.Instance.HasActiveProfile)
+        {
+            LoadOrCreateProfile(defaultProfileId);
+        }
+
+        LoadScene(gameplaySceneName);
+    }
+
+    /// <summary>Save-slot button: loads an existing profile or creates it, then loads gameplay.</summary>
+    public void doButtonSelectSlot(string profileId)
+    {
+        string resolvedId = string.IsNullOrWhiteSpace(profileId) ? defaultProfileId : profileId.Trim();
+        LoadOrCreateProfile(resolvedId);
+        LoadScene(gameplaySceneName);
+    }
+
+    /// <summary>New-save button: creates a profile (or loads it if it already exists), then loads gameplay.</summary>
+    public void doButtonNewSave(string profileId)
+    {
+        SaveManager saveManager = SaveManager.Instance;
+        if (saveManager != null)
+        {
+            string resolvedId = string.IsNullOrWhiteSpace(profileId)
+                ? FindNextAvailableSlotId()
+                : profileId.Trim();
+
+            if (saveManager.CreateProfile(resolvedId, resolvedId, gameplaySceneName) == null)
+            {
+                LoadOrCreateProfile(resolvedId);
+            }
+        }
+
         LoadScene(gameplaySceneName);
     }
 
@@ -77,6 +114,39 @@ public class MainMenuManager : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    private void LoadOrCreateProfile(string profileId)
+    {
+        SaveManager saveManager = SaveManager.Instance;
+        if (saveManager == null || string.IsNullOrWhiteSpace(profileId))
+        {
+            return;
+        }
+
+        if (saveManager.LoadProfile(profileId))
+        {
+            return;
+        }
+
+        if (saveManager.CreateProfile(profileId, profileId, gameplaySceneName) == null)
+        {
+            Debug.LogWarning($"[{nameof(MainMenuManager)}] Could not load or create save profile '{profileId}'.", this);
+        }
+    }
+
+    private string FindNextAvailableSlotId()
+    {
+        for (int i = 1; i <= 99; i++)
+        {
+            string candidate = $"slot{i}";
+            if (!SaveProfileStorage.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return defaultProfileId;
     }
 
     private static void LoadScene(string sceneName)
