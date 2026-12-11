@@ -84,10 +84,14 @@ def main():
     args, skip, graph_out = sys.argv[1:], set(SKIP), None
     while "--skip" in args:
         i = args.index("--skip")
+        if i + 1 >= len(args):
+            sys.exit("error: --skip requires a folder name")
         skip.add(args[i + 1])
         del args[i:i + 2]
     if "--graph" in args:
         i = args.index("--graph")
+        if i + 1 >= len(args):
+            sys.exit("error: --graph requires a file path")
         graph_out = Path(args[i + 1]).resolve()
         del args[i:i + 2]
     root = Path(args[0]).resolve() if args else Path(__file__).resolve().parent.parent
@@ -101,8 +105,12 @@ def main():
         if re.match(r"^[a-z]+:", target) or target.startswith("#") or "{" in target:
             return  # web link, anchor, or a template's {placeholder}
         checked += 1
-        path = (f.parent / urllib.parse.unquote(target.split("#")[0])).resolve()
-        if not path.exists():
+        raw = urllib.parse.unquote(target.split("#")[0])
+        if not raw or raw.startswith(("/", "\\")) or Path(raw).is_absolute():
+            broken.append(f"{rel}: {target}")
+            return
+        path = (f.parent / raw).resolve()
+        if not path.is_relative_to(root) or not path.exists():
             broken.append(f"{rel}: {target}")
         elif path.suffix == ".md" and path != f.resolve():
             try:
@@ -136,8 +144,11 @@ def main():
                     if not looks_like_path(p):
                         continue
                     checked += 1
+                    if p.startswith(("/", "\\")) or Path(p).is_absolute():
+                        broken.append(f"{rel}: input `{p}`")
+                        continue
                     hits = [(f.parent / p).resolve(), (root / p).resolve()]
-                    if not any(h.exists() or (not strict and h.parent.is_dir()) for h in hits):
+                    if not any(h.is_relative_to(root) and (h.exists() or (not strict and h.parent.is_dir())) for h in hits):
                         broken.append(f"{rel}: input `{p}`")
         nodes.append({"node": rel, "type": field(front, "type"), "title": title or f.stem,
                       "description": field(front, "description"), "tags": field(front, "tags")})

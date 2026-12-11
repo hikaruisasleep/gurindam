@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Dungeon/Dungeon Boss.unity
     guid: e42cc134c3fb8ec499d16e13cfcf0aa5
+  - enabled: 1
+    path: Assets/Scenes/Settings.unity
+    guid: 920480ea148640c4aa0518ea025c056d
   m_configObjects:
     com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 1a04ca5eb033754419475c1ea337cb37, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 5e04d82ab7ead8845bc6865408296e5e, type: 2}

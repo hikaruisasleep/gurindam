@@ -51,7 +51,9 @@ def main():
         sys.exit(__doc__)
     root = Path(__file__).resolve().parent.parent
     for arg in sys.argv[1:]:
-        folder = Path(arg) if Path(arg).is_dir() else root / arg
+        arg_path = Path(arg)
+        root_candidate = root / arg_path
+        folder = root_candidate if root_candidate.is_dir() else arg_path
         if not folder.is_dir():
             print(f"skipped {arg}: no such folder")
             continue
