@@ -25,6 +25,9 @@ public class Enemy : MonoBehaviour, IDamageable
     public Color hitColor = Color.red;
     private Color originalColor;
     private bool hasOriginalColor;
+    private MaterialPropertyBlock colorPropertyBlock;
+    private static readonly int BaseColorShaderId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorShaderId = Shader.PropertyToID("_Color");
     public float flashDuration = 0.15f;
 
     [Header("Simple Chase AI")]
@@ -39,11 +42,6 @@ public class Enemy : MonoBehaviour, IDamageable
     private float slowTimer = 0f;
     private float slowMultiplier = 1f;
     private bool isDead = false;
-
-    [Header("Ranged Attack")]
-    public HurtboxEnemy projectilePrefab;
-    public Transform firePoint;
-    private float attackTimer = 0f;
 
     [Header("Combat AI")]
     [SerializeField] protected float detectionRange = 20f;
@@ -72,12 +70,14 @@ public class Enemy : MonoBehaviour, IDamageable
     protected int strafeSign = 1;
     protected Vector3 lockedAttackDirection = Vector3.forward;
     protected Vector3 desiredHorizontalVelocity = Vector3.zero;
-    private bool hitFlashing = false;
+    protected bool hitFlashing = false;
     private float hitFlashTimer = 0f;
     private bool attackExecutedThisCycle = false;
+    private Player cachedPlayerComp;
 
     public bool IsStaggered => stunTimer > 0f || knockbackTimer > 0f;
     public EnemyAIState CurrentState => aiState;
+    public bool IsDead => isDead;
     public Vector3 LockedAttackDirection => lockedAttackDirection;
     public Vector3 DesiredHorizontalVelocity => desiredHorizontalVelocity;
 
@@ -89,7 +89,6 @@ public class Enemy : MonoBehaviour, IDamageable
     protected virtual void Start()
     {
         EnsureInitialized();
-        attackTimer = attackCooldown;
         if (playerXf == null)
         {
             Player player = FindFirstObjectByType<Player>();
@@ -192,7 +191,7 @@ public class Enemy : MonoBehaviour, IDamageable
         }
     }
 
-    private void RestoreOriginalColor()
+    protected void RestoreOriginalColor()
     {
         if (modelRenderer != null && hasOriginalColor)
         {
@@ -205,7 +204,30 @@ public class Enemy : MonoBehaviour, IDamageable
         if (modelRenderer == null) return;
         if (Application.isPlaying)
         {
-            modelRenderer.material.color = color;
+            if (colorPropertyBlock == null)
+            {
+                colorPropertyBlock = new MaterialPropertyBlock();
+            }
+
+            modelRenderer.GetPropertyBlock(colorPropertyBlock);
+            Material sharedMat = modelRenderer.sharedMaterial;
+            if (sharedMat != null)
+            {
+                if (sharedMat.HasProperty(BaseColorShaderId))
+                {
+                    colorPropertyBlock.SetColor(BaseColorShaderId, color);
+                }
+                if (sharedMat.HasProperty(ColorShaderId))
+                {
+                    colorPropertyBlock.SetColor(ColorShaderId, color);
+                }
+            }
+            else
+            {
+                colorPropertyBlock.SetColor(BaseColorShaderId, color);
+                colorPropertyBlock.SetColor(ColorShaderId, color);
+            }
+            modelRenderer.SetPropertyBlock(colorPropertyBlock);
         }
     }
     private void Die()
@@ -291,6 +313,21 @@ public class Enemy : MonoBehaviour, IDamageable
             return;
         }
 
+        if (cachedPlayerComp == null || cachedPlayerComp.transform != playerXf)
+        {
+            cachedPlayerComp = playerXf.GetComponent<Player>();
+        }
+        if (cachedPlayerComp != null && cachedPlayerComp.IsInBlowback)
+        {
+            if (aiState != EnemyAIState.Idle && !hitFlashing)
+            {
+                RestoreOriginalColor();
+            }
+            aiState = EnemyAIState.Idle;
+            desiredHorizontalVelocity = Vector3.zero;
+            return;
+        }
+
         Vector3 toPlayer = playerXf.position - transform.position;
         toPlayer.y = 0f;
         float dist = toPlayer.magnitude;
@@ -346,34 +383,6 @@ public class Enemy : MonoBehaviour, IDamageable
                 }
                 break;
         }
-
-        if (projectilePrefab != null && playerXf != null)
-        {
-            Vector3 toPlayerRanged = playerXf.position - transform.position;
-            toPlayerRanged.y = 0f;
-
-            if (toPlayerRanged.magnitude <= attackRange)
-            {
-                attackTimer -= Time.deltaTime;
-                if (attackTimer <= 0f)
-                {
-                    ShootRanged(toPlayerRanged.normalized);
-                    attackTimer = attackCooldown;
-                }
-            }
-        }
-    }
-
-    private void ShootRanged(Vector3 fireDir)
-    {
-        if (fireDir == Vector3.zero) fireDir = transform.forward;
-
-        Vector3 spawnPos = firePoint != null
-            ? firePoint.position
-            : transform.position + Vector3.up * 1f + fireDir * 0.8f;
-
-        HurtboxEnemy projectile = Instantiate(projectilePrefab, spawnPos, Quaternion.LookRotation(fireDir));
-        projectile.Initialize(gameObject, fireDir);
     }
 
     protected virtual void TickChase(float dt, Vector3 toPlayer, float dist)
@@ -394,12 +403,6 @@ public class Enemy : MonoBehaviour, IDamageable
             return;
         }
 
-        if (stoppingDistance > 0f && dist <= stoppingDistance)
-        {
-            desiredHorizontalVelocity = Vector3.zero;
-            FaceDirection(toPlayer);
-        }
-
         if (dist <= attackRange)
         {
             if (attackCooldownTimer <= 0f)
@@ -412,6 +415,13 @@ public class Enemy : MonoBehaviour, IDamageable
             aiState = EnemyAIState.Strafe;
             stateTimer = strafeDuration;
             desiredHorizontalVelocity = Vector3.zero;
+            return;
+        }
+
+        if (stoppingDistance > 0f && dist <= stoppingDistance)
+        {
+            desiredHorizontalVelocity = Vector3.zero;
+            FaceDirection(toPlayer);
             return;
         }
 

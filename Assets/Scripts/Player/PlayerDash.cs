@@ -67,10 +67,38 @@ public class PlayerDash : MonoBehaviour
     public void UpdateCollisionPhasing(float currentTime)
     {
         bool isDashActive = IsDashActive(currentTime);
-        int enemyLayerIndex = GetLayerFromMask(enemyLayer);
-        int objectPhasingIndex = GetLayerFromMask(ObjectPhasingLayer);
-        Physics.IgnoreLayerCollision(gameObject.layer, enemyLayerIndex, isDashActive);
-        Physics.IgnoreLayerCollision(gameObject.layer, objectPhasingIndex, isDashActive);
+        SetLayerMaskCollisionIgnore(gameObject.layer, enemyLayer, isDashActive);
+        SetLayerMaskCollisionIgnore(gameObject.layer, ObjectPhasingLayer, isDashActive);
+    }
+
+    private void OnDisable()
+    {
+        ResetCollisionPhasing();
+    }
+
+    private void OnDestroy()
+    {
+        ResetCollisionPhasing();
+    }
+
+    private void ResetCollisionPhasing()
+    {
+        SetLayerMaskCollisionIgnore(gameObject.layer, enemyLayer, false);
+        SetLayerMaskCollisionIgnore(gameObject.layer, ObjectPhasingLayer, false);
+    }
+
+    private static void SetLayerMaskCollisionIgnore(int sourceLayer, LayerMask mask, bool ignore)
+    {
+        int maskValue = mask.value;
+        if (maskValue == 0) return;
+
+        for (int i = 0; i < 32; i++)
+        {
+            if (((1 << i) & maskValue) != 0)
+            {
+                Physics.IgnoreLayerCollision(sourceLayer, i, ignore);
+            }
+        }
     }
 
     public bool TryExecuteDash(bool dashRequested, bool isMoving, Vector3 dashDirection, float currentTime, Action onDashExecuted = null)
@@ -179,6 +207,6 @@ public class PlayerDash : MonoBehaviour
                 return i;
             }
         }
-        return 0;
+        return -1;
     }
 }

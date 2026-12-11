@@ -156,7 +156,7 @@ namespace Gurindam.Tests.EditMode
             so.FindProperty("preferredMinRange").floatValue = 5.5f;
             so.FindProperty("attackRange").floatValue = 11.5f;
             so.FindProperty("telegraphDuration").floatValue = 0.4f;
-            so.FindProperty("projectilePrefab").objectReferenceValue = projPrefab;
+            so.FindProperty("rangedProjectilePrefab").objectReferenceValue = projPrefab;
             so.ApplyModifiedProperties();
             ranged.SetPlayerTarget(playerGo.transform);
 
@@ -207,17 +207,20 @@ namespace Gurindam.Tests.EditMode
         public void EnemyArchetypePrefabs_ExistAndHaveRequiredComponents()
         {
             var charger = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Enemy_Charger.prefab");
-            var ranged = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Enemy_Ranged.prefab");
+            var durjana = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemy_Durjana.prefab");
             var brute = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/Enemy_Brute.prefab");
             var proj = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemies/EnemyProjectile.prefab");
 
             Assert.IsNotNull(charger, "Enemy_Charger.prefab missing");
-            Assert.IsNotNull(ranged, "Enemy_Ranged.prefab missing");
+            Assert.IsNotNull(durjana, "Enemy_Durjana.prefab missing");
             Assert.IsNotNull(brute, "Enemy_Brute.prefab missing");
             Assert.IsNotNull(proj, "EnemyProjectile.prefab missing");
 
             Assert.IsNotNull(charger.GetComponent<EnemyCharger>());
-            Assert.IsNotNull(ranged.GetComponent<EnemyRanged>());
+            var ranged = durjana.GetComponent<EnemyRanged>();
+            Assert.IsNotNull(ranged);
+            var so = new SerializedObject(ranged);
+            Assert.IsNotNull(so.FindProperty("rangedProjectilePrefab").objectReferenceValue, "Enemy_Durjana.prefab must wire rangedProjectilePrefab");
             Assert.IsNotNull(brute.GetComponent<EnemyBrute>());
             Assert.IsNotNull(proj.GetComponent<EnemyProjectile>());
         }

@@ -18,6 +18,7 @@ namespace Gurindam.Enemies
         private Vector3 moveDirection = Vector3.forward;
         private GameObject owner;
         private bool initialized;
+        private bool consumed;
 
         private void Awake()
         {
@@ -65,7 +66,7 @@ namespace Gurindam.Enemies
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other == null) return;
+            if (consumed || other == null) return;
             if (owner != null && (other.gameObject == owner || other.transform.IsChildOf(owner.transform)))
             {
                 return;
@@ -85,12 +86,18 @@ namespace Gurindam.Enemies
                     });
                 }
 
+                consumed = true;
+                Collider col = GetComponent<Collider>();
+                if (col != null) col.enabled = false;
                 Destroy(gameObject);
                 return;
             }
 
             if (obstacleMask.value != 0 && ((1 << other.gameObject.layer) & obstacleMask.value) != 0)
             {
+                consumed = true;
+                Collider col = GetComponent<Collider>();
+                if (col != null) col.enabled = false;
                 Destroy(gameObject);
             }
         }

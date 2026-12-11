@@ -43,7 +43,7 @@ public class PlayerAutoTargeting : MonoBehaviour
 
             Vector3 start = transform.position + Vector3.up * 1f;
             Vector3 end = enemyTransform.position + Vector3.up * 1f;
-            if (Physics.Linecast(start, end, LayerMask.GetMask("Obstacles"))) continue;
+            if (Physics.Linecast(start, end, LayerMask.GetMask("Obstacle"))) continue;
 
             float alignment = Vector3.Dot(searchDirection, toEnemy.normalized);
             bool inCone = alignment >= targetConeThreshold;

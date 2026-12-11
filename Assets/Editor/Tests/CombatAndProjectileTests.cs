@@ -346,13 +346,28 @@ namespace Gurindam.Tests.EditMode
             Assert.AreEqual(1, playerDmg.HitCount);
             Assert.AreEqual(17f, playerDmg.LastDamageInfo.damage, 0.001f);
             Assert.AreSame(shooter, playerDmg.LastDamageInfo.attacker);
+            Assert.IsFalse(projGo.GetComponent<BoxCollider>().enabled);
 
-            // Obstacle layer destroys projectile without damaging
+            // Second trigger call on consumed projectile does not double-hit
+            InvokePrivate(proj, "OnTriggerEnter", playerCol);
+            Assert.AreEqual(1, playerDmg.HitCount);
+
+            // Obstacle layer destroys a fresh projectile without damaging
+            var proj2Go = Track(new GameObject("EnemyProjectile2"));
+            proj2Go.AddComponent<BoxCollider>();
+            proj2Go.AddComponent<Rigidbody>();
+            var proj2 = proj2Go.AddComponent<EnemyProjectile>();
+            var so2 = new SerializedObject(proj2);
+            so2.FindProperty("obstacleMask").intValue = 1 << TestLayer;
+            so2.ApplyModifiedPropertiesWithoutUndo();
+            proj2.Initialize(shooter, Vector3.forward, 17f, 12f);
+
             var obstacleGo = Track(new GameObject("Obstacle"));
             obstacleGo.layer = TestLayer;
             var obstacleCol = obstacleGo.AddComponent<BoxCollider>();
             LogAssert.Expect(LogType.Error, EditModeDestroyError);
-            InvokePrivate(proj, "OnTriggerEnter", obstacleCol);
+            InvokePrivate(proj2, "OnTriggerEnter", obstacleCol);
+            Assert.IsFalse(proj2Go.GetComponent<BoxCollider>().enabled);
         }
 
         [Test]

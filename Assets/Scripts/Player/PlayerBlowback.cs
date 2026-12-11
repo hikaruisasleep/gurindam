@@ -76,7 +76,9 @@ public class PlayerBlowback : MonoBehaviour
     public bool IsGroundedKnockdown => currentState == PlayerBlowbackState.Grounded;
     public bool IsGettingUp => currentState == PlayerBlowbackState.Getup;
     public bool IsInvulnerable => invulnerableDuringLaunchAndGrounded &&
-        (currentState == PlayerBlowbackState.Launch || currentState == PlayerBlowbackState.Grounded);
+        (currentState == PlayerBlowbackState.Launch ||
+         currentState == PlayerBlowbackState.Grounded ||
+         currentState == PlayerBlowbackState.Getup);
     public float StageElapsed => stageElapsed;
     public float AccumulatedMinorDamage => accumulatedMinorDamage;
     public float EffectiveDamageThreshold => blowbackDamageThreshold > 0f ? blowbackDamageThreshold : DefaultBlowbackDamageThreshold;

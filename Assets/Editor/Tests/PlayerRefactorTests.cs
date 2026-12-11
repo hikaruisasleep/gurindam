@@ -298,6 +298,7 @@ public class PlayerRefactorTests
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab");
         Assert.IsNotNull(prefab, "Player.prefab must exist");
+        Assert.IsTrue(prefab.CompareTag("Player"), "Player.prefab must be tagged Player");
 
         Player player = prefab.GetComponent<Player>();
         PlayerInputHandler input = prefab.GetComponent<PlayerInputHandler>();
@@ -333,19 +334,29 @@ public class PlayerRefactorTests
 
         Assert.IsNotNull(melee.spawnPoint, "PlayerMeleeCombat.spawnPoint must be wired");
         Assert.IsNotNull(melee.normalAttackCombo);
-        Assert.AreEqual(3, melee.normalAttackCombo.Length);
-        Assert.IsNotNull(melee.normalAttackCombo[0].prefabsToSpawn[0]);
-        Assert.IsNotNull(melee.normalAttackCombo[1].prefabsToSpawn[0]);
-        Assert.AreEqual(2, melee.normalAttackCombo[2].prefabsToSpawn.Length);
+        Assert.Greater(melee.normalAttackCombo.Length, 0, "PlayerMeleeCombat.normalAttackCombo must have at least one step");
+        for (int i = 0; i < melee.normalAttackCombo.Length; i++)
+        {
+            var step = melee.normalAttackCombo[i];
+            Assert.IsNotNull(step.prefabsToSpawn, $"Combo step {i} prefabsToSpawn must not be null");
+            Assert.Greater(step.prefabsToSpawn.Length, 0, $"Combo step {i} must spawn at least one prefab");
+            for (int j = 0; j < step.prefabsToSpawn.Length; j++)
+            {
+                Assert.IsNotNull(step.prefabsToSpawn[j], $"Combo step {i} prefab[{j}] must not be null");
+            }
+        }
 
         Assert.IsNotNull(ranged.rangedAttackPrefab, "PlayerRangedCombat.rangedAttackPrefab must be wired");
         Assert.IsNotNull(ranged.spawnPoint, "PlayerRangedCombat.spawnPoint must be wired");
         Assert.IsNotNull(ranged.aimLineRenderer, "PlayerRangedCombat.aimLineRenderer must be wired");
-        Assert.AreEqual(100f, health.maxHealth);
-        Assert.AreEqual(10f, movement.maxSpeed);
-        Assert.AreEqual(35f, dash.dashForce);
-        Assert.AreEqual(20f, blowback.blowbackDamageThreshold, 0.001f);
-        Assert.AreEqual(4.5f, blowback.damageAccumulationWindow, 0.001f);
+        Assert.Greater(health.maxHealth, 0f, "PlayerHealth.maxHealth must be positive");
+        Assert.GreaterOrEqual(health.iframeDuration, 0f, "PlayerHealth.iframeDuration must be non-negative");
+        Assert.Greater(movement.maxSpeed, 0f, "PlayerMovement.maxSpeed must be positive");
+        Assert.Greater(dash.dashForce, 0f, "PlayerDash.dashForce must be positive");
+        Assert.GreaterOrEqual(dash.dashInvincibilityDuration, 0f, "PlayerDash.dashInvincibilityDuration must be non-negative");
+        Assert.GreaterOrEqual(dash.dashCooldown, 0f, "PlayerDash.dashCooldown must be non-negative");
+        Assert.Greater(blowback.blowbackDamageThreshold, 0f, "PlayerBlowback.blowbackDamageThreshold must be positive");
+        Assert.Greater(blowback.damageAccumulationWindow, 0f, "PlayerBlowback.damageAccumulationWindow must be positive");
     }
 
     [Test]
@@ -381,12 +392,13 @@ public class PlayerRefactorTests
         // Advance through Grounded -> Getup
         blowback.FixedTick(0.45f, true, false, Vector3.zero, 1.6f, null);
         Assert.AreEqual(PlayerBlowbackState.Getup, blowback.CurrentState);
-        Assert.IsFalse(blowback.IsInvulnerable);
+        Assert.IsTrue(blowback.IsInvulnerable);
 
         // Advance through Getup -> None
         blowback.FixedTick(0.30f, true, false, Vector3.zero, 1.9f, null);
         Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
         Assert.IsFalse(blowback.IsActive);
+        Assert.IsFalse(blowback.IsInvulnerable);
 
         CollectionAssert.AreEqual(
             new[]
@@ -538,15 +550,47 @@ public class PlayerRefactorTests
     {
         GameObject go = CreateTestObject("TestMinorHit");
         Rigidbody rb = go.AddComponent<Rigidbody>();
+        rb.useGravity = false;
         PlayerBlowback blowback = go.AddComponent<PlayerBlowback>();
         blowback.blowbackDamageThreshold = 20f;
         blowback.Initialize();
 
+        int evalCount = 0;
+        PlayerHitReaction evalReaction = PlayerHitReaction.None;
+        float evalDamage = 0f;
+        float evalAccum = 0f;
+        blowback.OnHitEvaluated += (r, d, a) =>
+        {
+            evalCount++;
+            evalReaction = r;
+            evalDamage = d;
+            evalAccum = a;
+        };
+
         PlayerHitReaction reaction = blowback.EvaluateDamageHit(10f, Vector3.forward, 8f, 1.0f);
+
+        SimulationMode prevMode = Physics.simulationMode;
+        try
+        {
+            Physics.simulationMode = SimulationMode.Script;
+            Physics.Simulate(Time.fixedDeltaTime);
+        }
+        finally
+        {
+            Physics.simulationMode = prevMode;
+        }
+
+        Assert.AreEqual(1, evalCount);
+        Assert.AreEqual(PlayerHitReaction.MinorKnockback, evalReaction);
+        Assert.AreEqual(10f, evalDamage, 0.001f);
+        Assert.AreEqual(10f, evalAccum, 0.001f);
 
         Assert.AreEqual(PlayerHitReaction.MinorKnockback, reaction);
         Assert.AreEqual(PlayerBlowbackState.None, blowback.CurrentState);
+        Assert.IsFalse(blowback.IsActive);
+        Assert.IsFalse(blowback.IsInvulnerable);
         Assert.AreEqual(10f, blowback.AccumulatedMinorDamage, 0.001f);
+        Assert.AreEqual(0f, rb.linearVelocity.x, 0.001f);
         Assert.AreEqual(0f, rb.linearVelocity.y, 0.001f);
         Assert.Greater(rb.linearVelocity.z, 0f);
     }

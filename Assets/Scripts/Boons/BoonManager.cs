@@ -14,6 +14,7 @@ namespace Gurindam.Boons
 
         private readonly Dictionary<BoonId, int> activeStacks = new Dictionary<BoonId, int>();
         private readonly Dictionary<BoonId, BoonDefinition> definitions = new Dictionary<BoonId, BoonDefinition>();
+        private readonly Dictionary<BoonId, BoonRarity> activeRarities = new Dictionary<BoonId, BoonRarity>();
         private readonly Dictionary<BoonPrincess, int> runPrincessCounts = new Dictionary<BoonPrincess, int>();
 
         public event Action<BoonDefinition, int> OnBoonGranted;
@@ -29,6 +30,14 @@ namespace Gurindam.Boons
             }
 
             Instance = this;
+            if (Application.isPlaying)
+            {
+                if (transform.parent != null)
+                {
+                    transform.SetParent(null);
+                }
+                DontDestroyOnLoad(gameObject);
+            }
         }
 
         private void OnDestroy()
@@ -39,7 +48,7 @@ namespace Gurindam.Boons
             }
         }
 
-        public void GrantBoon(BoonDefinition boon)
+        public void GrantBoon(BoonDefinition boon, BoonRarity rarity = BoonRarity.Common)
         {
             if (boon == null)
             {
@@ -47,6 +56,7 @@ namespace Gurindam.Boons
             }
 
             definitions[boon.BoonId] = boon;
+            activeRarities[boon.BoonId] = rarity;
             int newCount = GetStacks(boon.BoonId) + 1;
             activeStacks[boon.BoonId] = newCount;
 
@@ -77,6 +87,11 @@ namespace Gurindam.Boons
         public BoonDefinition GetDefinition(BoonId id)
         {
             return definitions.TryGetValue(id, out BoonDefinition def) ? def : null;
+        }
+
+        public BoonRarity GetRarity(BoonId id)
+        {
+            return activeRarities.TryGetValue(id, out BoonRarity rarity) ? rarity : BoonRarity.Common;
         }
 
         public int GetPrincessRunCount(BoonPrincess princess)
@@ -111,6 +126,7 @@ namespace Gurindam.Boons
         {
             activeStacks.Clear();
             definitions.Clear();
+            activeRarities.Clear();
             runPrincessCounts.Clear();
             OnBoonsCleared?.Invoke();
         }

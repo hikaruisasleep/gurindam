@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 public class SceneTeleporter : MonoBehaviour
 {
     [Header("Teleport Settings")]
-    [SerializeField] private string targetSceneName = "Dungeon";
+    [SerializeField] private string targetSceneName = "Dungeon 1";
     [SerializeField] private string playerTag = "Player";
 
     private bool isTransitioning = false;
@@ -14,9 +14,14 @@ public class SceneTeleporter : MonoBehaviour
         if (isTransitioning) return;
 
         // Verify if the object touching the trigger is the Player
-        if (other.CompareTag(playerTag) || other.GetComponentInParent<Player>() != null)
+        Player player = other.GetComponentInParent<Player>();
+        if (other.CompareTag(playerTag) || player != null)
         {
             isTransitioning = true;
+            PlayerHealth playerHealth = player != null
+                ? player.GetComponent<PlayerHealth>()
+                : other.GetComponentInParent<PlayerHealth>();
+            RunStateManager.PrepareForSceneTransition(targetSceneName, playerHealth);
             Debug.Log($"Teleporting to {targetSceneName}...");
             SceneManager.LoadScene(targetSceneName);
         }

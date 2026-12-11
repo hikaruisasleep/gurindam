@@ -41,7 +41,7 @@ namespace Gurindam.Boons
 
         private void OnTriggerEnter(Collider other)
         {
-            if (consumed || !other.CompareTag("Player"))
+            if (consumed || !IsPlayerCollider(other))
             {
                 return;
             }
@@ -55,10 +55,15 @@ namespace Gurindam.Boons
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.CompareTag("Player"))
+            if (IsPlayerCollider(other))
             {
                 playerInRange = false;
             }
+        }
+
+        private static bool IsPlayerCollider(Collider other)
+        {
+            return other.CompareTag("Player") || other.GetComponentInParent<Player>() != null;
         }
 
         private void Interact()

@@ -9,8 +9,8 @@ namespace Gurindam.Enemies
     public class EnemyRanged : Enemy
     {
         [Header("Ranged Settings")]
-        [SerializeField] private EnemyProjectile projectilePrefab;
-        [SerializeField] private Transform firePoint;
+        [SerializeField] private EnemyProjectile rangedProjectilePrefab;
+        [SerializeField] private Transform rangedFirePoint;
         [SerializeField] private float projectileDamage = 10f;
         [SerializeField] private float projectileSpeed = 11f;
 
@@ -35,16 +35,16 @@ namespace Gurindam.Enemies
         {
             SetRendererColor(telegraphColor);
 
-            if (projectilePrefab == null)
+            if (rangedProjectilePrefab == null)
             {
                 return;
             }
 
-            Vector3 spawnPos = firePoint != null
-                ? firePoint.position
+            Vector3 spawnPos = rangedFirePoint != null
+                ? rangedFirePoint.position
                 : transform.position + Vector3.up * 1.0f + lockedAttackDirection * 0.8f;
 
-            EnemyProjectile inst = Instantiate(projectilePrefab, spawnPos, Quaternion.LookRotation(lockedAttackDirection));
+            EnemyProjectile inst = Instantiate(rangedProjectilePrefab, spawnPos, Quaternion.LookRotation(lockedAttackDirection));
             inst.Initialize(gameObject, lockedAttackDirection, projectileDamage, projectileSpeed);
             lastSpawnedProjectile = inst;
         }

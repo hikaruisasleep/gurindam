@@ -103,7 +103,7 @@ namespace Gurindam.Boons
                 {
                     cards[i].button.gameObject.SetActive(true);
                     cards[i].button.onClick.RemoveAllListeners();
-                    cards[i].button.onClick.AddListener(() => SelectBoon(boon));
+                    cards[i].button.onClick.AddListener(() => SelectBoon(boon, rarity));
                 }
 
                 if (cards[i].iconImage != null)
@@ -128,9 +128,9 @@ namespace Gurindam.Boons
             }
         }
 
-        private void SelectBoon(BoonDefinition boon)
+        private void SelectBoon(BoonDefinition boon, BoonRarity rarity)
         {
-            BoonManager.Instance?.GrantBoon(boon);
+            BoonManager.Instance?.GrantBoon(boon, rarity);
             Close();
         }
 

@@ -29,7 +29,10 @@ namespace Gurindam.Enemies
 
         protected override void OnExecuteAttack()
         {
-            base.OnExecuteAttack();
+            if (!hitFlashing)
+            {
+                RestoreOriginalColor();
+            }
             DealMeleeHitToPlayer(slamDamage, slamRadius, slamKnockback);
         }
 

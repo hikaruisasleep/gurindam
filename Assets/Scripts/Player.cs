@@ -129,6 +129,9 @@ public class Player : MonoBehaviour, IDamageable
         weaponAttachment?.HideImmediate();
         animatorController?.TriggerDeath();
         onDeath?.Invoke();
+
+        PlayerDeathHandler deathHandler = FindFirstObjectByType<PlayerDeathHandler>();
+        deathHandler?.OnPlayerDeath();
     }
 
     private void BindBlowbackEvents()

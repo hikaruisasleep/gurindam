@@ -195,6 +195,7 @@ public class EnemySpawner : MonoBehaviour
         if (playerXf == null)
         {
             Debug.LogError("Unable to spawn wave: Player reference is missing.");
+            countdown = Mathf.Max(0.5f, minSecondsBetweenWaves);
             state = SpawnerState.Waiting;
             yield break;
         }
@@ -245,11 +246,15 @@ public class EnemySpawner : MonoBehaviour
         Vector3 direction = (playerXf.position - validPos).normalized;
         direction.y = 0;
 
-        // Default to normal enemy; 50% chance to pick Durjana if assigned
-        GameObject selectedPrefab = wave.enemyPrefab;
-        if (wave.durjanaPrefab != null && Random.value > 0.5f)
+        GameObject selectedPrefab = prefab != null ? prefab : wave.enemyPrefab;
+        if ((wave.entries == null || wave.entries.Count == 0) && selectedPrefab == wave.enemyPrefab && wave.durjanaPrefab != null && Random.value > 0.5f)
         {
             selectedPrefab = wave.durjanaPrefab;
+        }
+        if (selectedPrefab == null)
+        {
+            Debug.LogError("[EnemySpawner] SpawnEnemy called with null prefab.");
+            return;
         }
 
         GameObject enemyInst = Instantiate(selectedPrefab, validPos, Quaternion.identity);

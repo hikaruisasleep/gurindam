@@ -12,8 +12,8 @@ GameObject:
   - component: {fileID: 7625717106621326903}
   - component: {fileID: 401014521309737779}
   - component: {fileID: 7655842832623791632}
-  - component: {fileID: 6746115143667921885}
   - component: {fileID: -8666589039875946800}
+  - component: {fileID: 3038659223207948049}
   m_Layer: 7
   m_Name: Enemy_Durjana
   m_TagString: Untagged
@@ -114,32 +114,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &6746115143667921885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3271077425212966326}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7779d64f5ecc85c4ea85f5c8126eda7c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  maxHealth: 30
-  currentHealth: 0
-  contactDamage: 10
-  modelRenderer: {fileID: 401014521309737779}
-  hitColor: {r: 1, g: 0, b: 0, a: 1}
-  flashDuration: 0.15
-  speed: 1.5
-  stoppingDistance: 14
-  retreatDistance: 8
-  knockbackDuration: 0.2
-  projectilePrefab: {fileID: 7944850885316759244, guid: 4f4945331ff347c4bb4a952387788a51, type: 3}
-  firePoint: {fileID: 0}
-  attackRange: 16
-  attackCooldown: 3.5
 --- !u!54 &-8666589039875946800
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -167,6 +141,49 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 4
   m_CollisionDetection: 0
+--- !u!114 &3038659223207948049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3271077425212966326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c65149a9ce9a0c4d90145f0b054e861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Enemies.EnemyRanged
+  maxHealth: 30
+  currentHealth: 0
+  contactDamage: 10
+  modelRenderer: {fileID: 401014521309737779}
+  hitColor: {r: 1, g: 0, b: 0, a: 1}
+  flashDuration: 0.15
+  speed: 1.5
+  stoppingDistance: 14
+  retreatDistance: 8
+  knockbackDuration: 0.2
+  detectionRange: 20
+  attackRange: 16
+  preferredMinRange: 8
+  telegraphDuration: 0.5
+  attackDuration: 0.25
+  recoveryDuration: 0.55
+  attackCooldown: 3.5
+  strafeDuration: 0.7
+  strafeSpeedMultiplier: 0.6
+  attackLungeSpeed: 0
+  attackDamage: 12
+  attackHitRadius: 1.8
+  attackKnockback: 6
+  knockbackResistance: 0
+  separationRadius: 1.6
+  separationWeight: 1.4
+  telegraphColor: {r: 1, g: 0.72, b: 0.12, a: 1}
+  rangedProjectilePrefab: {fileID: 6470901930586692499, guid: e725516ada20cb9478bb38e6bf7e2b56, type: 3}
+  rangedFirePoint: {fileID: 0}
+  projectileDamage: 10
+  projectileSpeed: 11
 --- !u!1001 &5485824725620910354
 PrefabInstance:
   m_ObjectHideFlags: 0

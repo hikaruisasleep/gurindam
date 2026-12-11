@@ -15,13 +15,29 @@ public class PlayerDeathHandler : MonoBehaviour
     [Header("Scene Flow")]
     [SerializeField] private string arenaSceneName = "Arena";
 
+    private static readonly string[] DeathOverlayFallbackNames =
+    {
+        "DeathUIOverlay",
+        "DeathOverlay",
+        "DeathPanel",
+        "DeathScreen",
+        "GameOverOverlay",
+        "GameOverPanel",
+        "GameOverUI",
+        "GameOverScreen"
+    };
+
     private Coroutine deathCoroutine;
+    private bool deathHandled;
 
     void Start()
     {
+        deathHandled = false;
         GameplayTimeController.ClearSlowdown(this);
         GameplayTimeController.ReleasePause(this);
         GameplayTimeController.EnsureUnpausedIfIdle();
+
+        ResolveDeathUIOverlay();
 
         // Keep the Game Over UI hidden initially
         if (deathUIOverlay != null)
@@ -48,16 +64,21 @@ public class PlayerDeathHandler : MonoBehaviour
             deathCoroutine = null;
         }
 
+        deathHandled = false;
         GameplayTimeController.ClearSlowdown(this);
         GameplayTimeController.ReleasePause(this);
     }
 
     public void OnPlayerDeath()
     {
-        if (deathCoroutine == null)
+        if (deathHandled || deathCoroutine != null)
         {
-            deathCoroutine = StartCoroutine(DeathSequenceRoutine());
+            return;
         }
+
+        deathHandled = true;
+        RunStateManager.Instance?.ResetRunState();
+        deathCoroutine = StartCoroutine(DeathSequenceRoutine());
     }
 
     private IEnumerator DeathSequenceRoutine()
@@ -82,11 +103,17 @@ public class PlayerDeathHandler : MonoBehaviour
         GameplayTimeController.AcquirePause(this, 0f);
 
         // Display the Game Over overlay
+        ResolveDeathUIOverlay();
         if (deathUIOverlay != null)
         {
             deathUIOverlay.SetActive(true);
         }
+        else
+        {
+            Debug.LogWarning("[PlayerDeathHandler] deathUIOverlay is not assigned and no fallback overlay was found.", this);
+        }
 
+        RunStateManager.Instance?.ResetRunState();
         BoonManager.Instance?.ClearRunBoons();
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
@@ -94,11 +121,39 @@ public class PlayerDeathHandler : MonoBehaviour
         deathCoroutine = null;
     }
 
+    private void ResolveDeathUIOverlay()
+    {
+        if (deathUIOverlay != null)
+        {
+            return;
+        }
+
+        Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < transforms.Length; i++)
+        {
+            Transform candidate = transforms[i];
+            if (candidate == null)
+            {
+                continue;
+            }
+
+            for (int j = 0; j < DeathOverlayFallbackNames.Length; j++)
+            {
+                if (string.Equals(candidate.name, DeathOverlayFallbackNames[j], System.StringComparison.OrdinalIgnoreCase))
+                {
+                    deathUIOverlay = candidate.gameObject;
+                    return;
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Clears run boons, restores time scale, and returns to the Arena scene.
     /// </summary>
     public void ReturnToArena()
     {
+        RunStateManager.Instance?.ResetRunState();
         BoonManager.Instance?.ClearRunBoons();
         GameplayTimeController.ResetAll();
         SceneManager.LoadScene(arenaSceneName);

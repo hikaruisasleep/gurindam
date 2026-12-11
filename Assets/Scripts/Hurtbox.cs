@@ -36,6 +36,8 @@ public class Hurtbox : MonoBehaviour
     private bool isComboFinisher;
     private int remainingPierces;
     private bool finisherAoETriggered;
+    private bool consumed;
+    private Collider cachedCollider;
     private Action<int> onFinishedWithHitCount;
 
     public HurtboxAttackType AttackType => attackType;
@@ -50,6 +52,7 @@ public class Hurtbox : MonoBehaviour
         }
         rb.isKinematic = true;
         rb.useGravity = false;
+        cachedCollider = GetComponent<Collider>();
     }
 
     public void ConfigureAttack(HurtboxAttackType type, bool comboFinisher = false, Action<int> finishedCallback = null)
@@ -65,6 +68,7 @@ public class Hurtbox : MonoBehaviour
         this.attacker = attacker;
         this.moveDirection = direction.normalized;
         this.boonRuntime = attacker != null ? attacker.GetComponent<PlayerBoonRuntime>() : null;
+        this.consumed = false;
 
         if (attackType == HurtboxAttackType.Ranged)
         {
@@ -97,6 +101,13 @@ public class Hurtbox : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (consumed) return;
+
+        if (attacker != null && (other.gameObject == attacker || other.transform.IsChildOf(attacker.transform)))
+        {
+            return;
+        }
+
         // Check if the hit object is in the target mask
         if (((1 << other.gameObject.layer) & targetMask) != 0)
         {
@@ -141,6 +152,15 @@ public class Hurtbox : MonoBehaviour
                     }
                     else
                     {
+                        consumed = true;
+                        if (cachedCollider == null)
+                        {
+                            cachedCollider = GetComponent<Collider>();
+                        }
+                        if (cachedCollider != null)
+                        {
+                            cachedCollider.enabled = false;
+                        }
                         Destroy(gameObject);
                     }
                 }
@@ -203,6 +223,7 @@ public class Hurtbox : MonoBehaviour
         {
             Collider col = aoeOverlapBuffer[i];
             if (col == null) continue;
+            if (attacker != null && (col.gameObject == attacker || col.transform.IsChildOf(attacker.transform))) continue;
 
             IDamageable target = col.GetComponentInParent<IDamageable>();
             if (target == null || hitTargets.Contains(target)) continue;

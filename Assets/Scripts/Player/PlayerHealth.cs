@@ -35,6 +35,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public float HealthPercent => (maxHealth > 0f) ? currentHealth / maxHealth : 0f;
     public bool IsIframeActive => iframeTimer > 0f;
     public bool IsDead => isDead;
+    public bool ShieldReady => shieldReady;
+    public float ShieldRefreshTimer => shieldRefreshTimer;
 
     public void Initialize(Func<bool> dashInvincibleCheck, Action disableControlsCallback, Action<DamageInfo> blowbackCallback = null)
     {
@@ -44,14 +46,35 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (rb == null) rb = GetComponent<Rigidbody>();
         baseMaxHealth = maxHealth;
         maxHealth = baseMaxHealth + Gurindam.Boons.BoonStatModifiers.GetMaxHealthBonus();
-        currentHealth = maxHealth;
-        shieldReady = Gurindam.Boons.BoonStatModifiers.HasOneHitShield();
-        shieldRefreshTimer = 0f;
+
+        if (RunStateManager.TryRestorePlayerHealth(out float savedHealth, out bool savedShieldReady, out float savedShieldRefreshTimer) && savedHealth > 0f)
+        {
+            currentHealth = Mathf.Clamp(savedHealth, 0f, maxHealth);
+            if (Gurindam.Boons.BoonStatModifiers.HasOneHitShield())
+            {
+                shieldReady = savedShieldReady;
+                shieldRefreshTimer = Mathf.Max(0f, savedShieldRefreshTimer);
+            }
+            else
+            {
+                shieldReady = false;
+                shieldRefreshTimer = 0f;
+            }
+        }
+        else
+        {
+            currentHealth = maxHealth;
+            shieldReady = Gurindam.Boons.BoonStatModifiers.HasOneHitShield();
+            shieldRefreshTimer = 0f;
+        }
+
         isDead = false;
         playerRenderers = GetComponentsInChildren<Renderer>();
 
         if (Gurindam.Boons.BoonManager.Instance != null)
         {
+            Gurindam.Boons.BoonManager.Instance.OnBoonGranted -= HandleBoonGranted;
+            Gurindam.Boons.BoonManager.Instance.OnBoonsCleared -= HandleBoonsCleared;
             Gurindam.Boons.BoonManager.Instance.OnBoonGranted += HandleBoonGranted;
             Gurindam.Boons.BoonManager.Instance.OnBoonsCleared += HandleBoonsCleared;
         }
@@ -126,7 +149,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void HandleEnemyContact(GameObject go)
     {
         Enemy enemy = go.GetComponentInParent<Enemy>();
-        if (enemy != null)
+        if (enemy != null && !enemy.IsDead)
         {
             Vector3 hitDir = (transform.position - go.transform.position).normalized;
             hitDir.y = 0;
@@ -145,6 +168,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageInfo damageInfo)
     {
+        if (currentHealth <= 0f) return;
+        if (float.IsNaN(damageInfo.damage) || float.IsInfinity(damageInfo.damage) || damageInfo.damage < 0f) return;
+
         bool isInvincible = (iframeTimer > 0f) || (isDashInvincibleCheck != null && isDashInvincibleCheck());
         if (isInvincible) return;
 
@@ -206,6 +232,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        RunStateManager.Instance?.ResetRunState();
         Debug.Log("Player has died!");
         onDeathDisableControls?.Invoke();
         onDeath?.Invoke();

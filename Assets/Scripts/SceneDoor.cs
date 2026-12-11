@@ -41,9 +41,11 @@ public class SceneDoor : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (!isUnlocked || isLoading) return;
-        if (other.GetComponentInParent<Player>() == null) return;
+        Player player = other.GetComponentInParent<Player>();
+        if (player == null) return;
 
         isLoading = true;
+        RunStateManager.PrepareForSceneTransition(targetSceneName, player.GetComponent<PlayerHealth>());
         SceneManager.LoadScene(targetSceneName);
     }
 }

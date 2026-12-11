@@ -107,8 +107,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     public Vector3 GetMouseWorldPosition(Transform origin)
     {
-        if (Camera.main == null) return origin.position + origin.forward;
-        Vector2 screenMousePos = Mouse.current != null ? Mouse.current.position.ReadValue() : (Vector2)Input.mousePosition;
+        if (Camera.main == null || Mouse.current == null) return origin.position + origin.forward;
+        Vector2 screenMousePos = Mouse.current.position.ReadValue();
         Ray ray = Camera.main.ScreenPointToRay(screenMousePos);
         Plane plane = new Plane(Vector3.up, origin.position);
         if (plane.Raycast(ray, out float enter))
