@@ -15,7 +15,7 @@ Defines the single polymorphic damage contract (`IDamageable.TakeDamage(DamageIn
 
 ## Why this shape
 
-A minimal interface + value-type `DamageInfo` decouples hitboxes (`Hurtbox`, `BossAttackHitbox`) from concrete receiver types (`Player`, `PlayerHealth`, `Enemy`, `CindakuHealth`).
+A small interface and value-type `DamageInfo` decouple hitboxes (`Hurtbox`, `BossAttackHitbox`) from concrete receiver types (`Player`, `PlayerHealth`, `Enemy`, `CindakuHealth`).
 
 ## Shape
 
@@ -29,7 +29,7 @@ Citations: `Assets/Scripts/Interfaces/IDamageable.cs:2-17`
 - **owns:** none
 - **owned-by:** none (shared interface)
 - **joins:** [player-facade.md](../player/player-facade.md), [player-health-death.md](../player/player-health-death.md), [enemy.md](enemy.md), [cindaku-health.md](../boss-cindaku/cindaku-health.md), [hurtbox.md](hurtbox.md), [boss-attack-hitbox.md](../boss-cindaku/boss-attack-hitbox.md)
-- **looks-like-but-is-not:** `BossHitboxData` (configures boss hitbox properties including `isParryable`, whereas `DamageInfo` is the runtime hit payload)
+- **looks-like-but-is-not:** `BossHitboxData` (configures boss hitbox properties including `isParryable`, while `DamageInfo` is the runtime hit payload)
 
 ## If you change this
 
@@ -41,7 +41,7 @@ Citations: `Assets/Scripts/Interfaces/IDamageable.cs:2-17`
 | Surface | Role |
 |---|---|
 | `Player`, `PlayerHealth`, `Enemy`, `CindakuHealth`, `CindakuPhantom` | Implement `IDamageable` |
-| `Hurtbox`, `BossAttackHitbox`, `PlayerHealth.HandleEnemyContact` | Construct and send `DamageInfo` |
+| `Hurtbox`, `BossAttackHitbox`, `PlayerHealth.HandleEnemyContact` | Build and send `DamageInfo` |
 
 ## See
 

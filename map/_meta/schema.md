@@ -6,7 +6,7 @@ Closed node types: `object` (nouns) and `process` (verbs).
 
 - Card filenames: `kebab-case.md`.
 - All links and frontmatter `consumes:` / `produces:` `.md` paths must be relative and resolve under `_tools/links.py`.
-- Paths containing spaces must be URL-encoded (`%20`) or wrapped in `<...>`.
+- URL-encode spaces in paths (`%20`) or wrap the path in `<...>`.
 
 ## `object` Frontmatter & Sections
 

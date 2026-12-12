@@ -15,11 +15,11 @@ Trigger-based scene transitions: `SceneDoor` starts locked and unlocks via `Enem
 
 ## Why this shape
 
-`SceneDoor` prevents players from skipping an active encounter room before waves clear, whereas `SceneTeleporter` serves as an always-open portal (e.g. hub → first dungeon).
+`SceneDoor` stops players from skipping an active encounter room before waves clear. `SceneTeleporter` acts as an always-open portal (for example, hub → first dungeon).
 
 ## Shape
 
-- `SceneDoor`: `[RequireComponent(typeof(Collider))]`, sets `isTrigger = true`, disables collider when `startLocked = true`, `Unlock()` enables collider and `showWhenUnlocked` objects, `OnTriggerEnter` checks `other.GetComponentInParent<Player>() != null` and calls `SceneManager.LoadScene(targetSceneName)`.
+- `SceneDoor`: `[RequireComponent(typeof(Collider))]`, sets `isTrigger = true`, disables the collider when `startLocked = true`. `Unlock()` enables the collider and `showWhenUnlocked` objects; `OnTriggerEnter` checks `other.GetComponentInParent<Player>() != null` and calls `SceneManager.LoadScene(targetSceneName)`.
 - `SceneTeleporter` (`DungeonTeleporter.cs`): checks `CompareTag(playerTag)` or `GetComponentInParent<Player>() != null` and calls `SceneManager.LoadScene(targetSceneName)`.
 
 Citations: `Assets/Scripts/SceneDoor.cs:5-49`, `Assets/Scripts/DungeonTeleporter.cs:4-24`

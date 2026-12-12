@@ -24,7 +24,7 @@ Enabled in `EditorBuildSettings.asset` (`live`, indices 0–8):
 2. `Dungeon 1.unity` .. `Dungeon 5.unity`, `Dungeon Boss.unity`
 
 Present on disk but **NOT** in `EditorBuildSettings.asset` (`leftover` / unbuilt):
-- `Assets/Scenes/Settings.unity` (referenced by `MainMenuManager.SettingsSceneName = "Settings"`, so `doButtonSettings()` works in Editor only unless added to Build Settings).
+- `Assets/Scenes/Settings.unity` (referenced by `MainMenuManager.SettingsSceneName = "Settings"`, so `doButtonSettings()` works only in Editor unless added to Build Settings).
 
 Citations: `ProjectSettings/EditorBuildSettings.asset:1-38`, `Assets/Scripts/MainMenuManager.cs:19,91`
 

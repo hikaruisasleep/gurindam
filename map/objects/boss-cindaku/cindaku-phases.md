@@ -11,18 +11,18 @@ description: Unified CindakuBoss facade, arena context, visual feedback, and mod
 
 # Cindaku Boss & Modular Attacks (`CindakuBoss`, `CindakuArenaContext`, `CindakuVisualFeedback`, `Attacks/*`)
 
-Orchestrates Cindaku's progression across `Phase1` (`100%–65%`), `Phase2` (`65%–25%`, full bar restore), `Phase3` (`25%–5%`, full bar restore), and `FinalStandoff` (`5%–0%`, no restore) via a unified `CindakuBoss` facade (mirroring `Player.cs`) and pure-C# deterministic `ICindakuAttack` modules.
+Runs Cindaku's progression across `Phase1` (`100%–65%`), `Phase2` (`65%–25%`, full bar restore), `Phase3` (`25%–5%`, full bar restore), and `FinalStandoff` (`5%–0%`, no restore) through one `CindakuBoss` facade (mirroring `Player.cs`) and pure-C# deterministic `ICindakuAttack` modules.
 
 ## Why this shape
 
-Replacing the four separate phase MonoBehaviours (`CindakuPhaseController`, `CindakuPhase1/2/3Sequencer`) with `CindakuBoss` + `ICindakuAttack` modules eliminates coroutine cancellation bugs, centralizes `PhaseTransition` invulnerability and `Ancestral Repulse` spawning, isolates scene geometry in `CindakuArenaContext`, and provides Track B audiovisual event seams in `CindakuVisualFeedback`.
+Replacing four separate phase MonoBehaviours (`CindakuPhaseController`, `CindakuPhase1/2/3Sequencer`) with `CindakuBoss` + `ICindakuAttack` modules removes coroutine cancellation bugs. It also centralizes `PhaseTransition` invulnerability and `Ancestral Repulse` spawning, isolates scene geometry in `CindakuArenaContext`, and provides Track B audiovisual event seams in `CindakuVisualFeedback`.
 
 ## Shape
 
-- `CindakuBoss`: resolves `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `TelegraphHitboxSpawner`, `CindakuVisualFeedback`; drives deterministic `Tick(dt)` (`TickForTest(dt)`), `StartEncounter()`, `DebugSkipToPhase(CindakuPhase)`, `F2`/`F3`/`F4` debug hotkeys, and immediate 5% Final Standoff entry blowback (`OnFinalStandoffKnockback` → `Player.TriggerBlowback`).
+- `CindakuBoss`: resolves `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `TelegraphHitboxSpawner`, and `CindakuVisualFeedback`. Drives deterministic `Tick(dt)` (`TickForTest(dt)`), `StartEncounter()`, `DebugSkipToPhase(CindakuPhase)`, `F2`/`F3`/`F4` debug hotkeys, and 5% Final Standoff entry blowback (`OnFinalStandoffKnockback` → `Player.TriggerBlowback`).
 - `CindakuArenaContext`: holds `arenaCenter`, `playerTransform`, `floorReference`, and phase bounds (`15f` → `12.75f` → `6f`).
 - `CindakuVisualFeedback`: `MaterialPropertyBlock` phase tinting and deterministic parry blink (`Track B` event seams).
-- `Attacks/`: `SilekHarimauAttack`, `TalismanFanAttack`, `AncestralThrustAttack`, `MistStalkAttack`, `PhantomPackAttack` (+ `CindakuPhantom` ranged-hit counter-lunge), `DualityComboAttack` (min dash distance `10f` + fixed-duration scaling on 3rd parryable body dash), `FinalStandoffAttack`.
+- `Attacks/`: `SilekHarimauAttack`, `TalismanFanAttack`, `AncestralThrustAttack`, `MistStalkAttack`, `PhantomPackAttack` (+ `CindakuPhantom` ranged-hit counter-lunge), `DualityComboAttack` (min dash distance `10f` + fixed-duration scaling on 3rd parryable body dash), and `FinalStandoffAttack`.
 
 Citations: `Assets/Scripts/Boss/Cindaku/CindakuBoss.cs:13-485`, `Assets/Scripts/Boss/Cindaku/CindakuArenaContext.cs:8-115`, `Assets/Scripts/Boss/Cindaku/CindakuVisualFeedback.cs:10-141`
 
@@ -31,7 +31,7 @@ Citations: `Assets/Scripts/Boss/Cindaku/CindakuBoss.cs:13-485`, `Assets/Scripts/
 - **owns:** `ICindakuAttack` roster, `CindakuAttackContext`, `CindakuPhantom` clones, `TalismanFan` markers
 - **owned-by:** `/Cindaku_Greybox` in `Dungeon Boss.unity`
 - **joins:** [cindaku-health.md](cindaku-health.md), [cindaku-state-machine.md](cindaku-state-machine.md), [boss-attack-hitbox.md](boss-attack-hitbox.md), [cindaku-spawner.md](cindaku-spawner.md)
-- **looks-like-but-is-not:** `CindakuStateMachine` (handles stagger/neutral/transition states, not phase attack selection)
+- **looks-like-but-is-not:** `CindakuStateMachine` (handles stagger, neutral, and transition states, not phase attack selection)
 
 ## If you change this
 

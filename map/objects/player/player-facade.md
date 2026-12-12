@@ -11,17 +11,17 @@ description: Player coordinator facade, InputSystem polling, and Animator parame
 
 # Player Facade (`Player`, `PlayerInputHandler`, `PlayerAnimatorController`)
 
-Thin coordinator (`Player`) that owns deterministic update ordering across modular `Player*` components, `InputSystem` action polling (`PlayerInputHandler`), and Animator parameter/event state (`PlayerAnimatorController`).
+Thin coordinator (`Player`) that owns deterministic update order across modular `Player*` components, `InputSystem` action polling (`PlayerInputHandler`), and Animator parameter and event state (`PlayerAnimatorController`).
 
 ## Why this shape
 
-Separating input, locomotion, combat, health, and animation into sibling `MonoBehaviour`s while keeping `Player` as the single external facade preserves existing scene/prefab `IDamageable` and `UnityEvent` bindings without a monolithic script.
+Splitting input, locomotion, combat, health, and animation into sibling `MonoBehaviour`s while keeping `Player` as the single public facade preserves scene and prefab `IDamageable` and `UnityEvent` bindings without a monolithic script.
 
 ## Shape
 
-- `Player` initializes all modules in `Start()`, forwards `onHealthChanged` / `onTakeDamage` / `onDeath` from `PlayerHealth`, routes non-lethal knockback to `PlayerBlowback`, and ticks `Update` → `FixedUpdate` → `LateUpdate` in fixed order (halting normal movement/combat while `IsInBlowback`).
-- `PlayerInputHandler` binds `Move`, `Dash`, `Attack`, `AltAttack`, `Skill`, `Ultimate`, `Interact` via `InputSystem.actions`, buffers attack/dash requests, and raycasts mouse aim onto the horizontal player plane.
-- `PlayerAnimatorController` caches `Animator` parameter hashes and exposes `isWalking`, `isDashing`, `isMeleeAttack1..3`, `isChargingAttack`, `chargeAttackRelease`, `meleeAttackStage`, `isBlowback`, `blowbackStage`, and `TriggerUkemi()`.
+- `Player`: initializes all modules in `Start()`, forwards `onHealthChanged` / `onTakeDamage` / `onDeath` from `PlayerHealth`, routes non-lethal knockback to `PlayerBlowback`, and ticks `Update` → `FixedUpdate` → `LateUpdate` in fixed order (halting normal movement and combat while `IsInBlowback`).
+- `PlayerInputHandler`: binds `Move`, `Dash`, `Attack`, `AltAttack`, `Skill`, `Ultimate`, `Interact` via `InputSystem.actions`, buffers attack and dash inputs, and raycasts mouse aim onto the horizontal player plane.
+- `PlayerAnimatorController`: caches `Animator` parameter hashes and exposes `isWalking`, `isDashing`, `isMeleeAttack1..3`, `isChargingAttack`, `chargeAttackRelease`, `meleeAttackStage`, `isBlowback`, `blowbackStage`, and `TriggerUkemi()`.
 
 Citations: `Assets/Scripts/Player.cs:9-209`, `Assets/Scripts/Player/PlayerInputHandler.cs:7-120`, `Assets/Scripts/Player/PlayerAnimatorController.cs:8-160`
 
@@ -41,8 +41,8 @@ Citations: `Assets/Scripts/Player.cs:9-209`, `Assets/Scripts/Player/PlayerInputH
 
 | Surface | Role |
 |---|---|
-| `Player.prefab` | Serializes modular component references & `UnityEvent`s |
-| `PlayerHealthBar`, `DamageFeedbackEffects`, `Enemy`, `SceneDoor`, `SceneTeleporter` | Reads `Player` events or detects `Player` in parent |
+| `Player.prefab` | Serializes modular component references and `UnityEvent`s |
+| `PlayerHealthBar`, `DamageFeedbackEffects`, `Enemy`, `SceneDoor`, `SceneTeleporter` | Read `Player` events or detect `Player` in parent |
 
 ## See
 

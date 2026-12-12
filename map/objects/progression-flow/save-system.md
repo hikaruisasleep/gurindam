@@ -15,13 +15,13 @@ Manages multi-profile save/load, play-time tracking, Heritage Points, unlocked a
 
 ## Why this shape
 
-Atomic temp-file + backup replacement in `SaveProfileStorage` protects progression against interrupted saves, while `DontDestroyOnLoad` `SaveManager.Instance` persists across scene loads and auto-saves on pause/quit.
+Atomic temp-file and backup replacement in `SaveProfileStorage` protects progression against interrupted saves. `DontDestroyOnLoad` `SaveManager.Instance` persists across scene loads and auto-saves on pause or quit.
 
 ## Shape
 
-- `SaveManager`: singleton (`DontDestroyOnLoad`), tracks `ActiveProfile`, increments `playTimeSeconds` in `Update()`, auto-saves in `OnApplicationPause`/`OnApplicationQuit`, and exposes idempotent `UnlockAbility` / `CollectGurindamFragment` plus `AddHeritagePoints` and `SetCurrentScene`.
+- `SaveManager`: singleton (`DontDestroyOnLoad`), tracks `ActiveProfile`, adds `playTimeSeconds` in `Update()`, auto-saves in `OnApplicationPause`/`OnApplicationQuit`, and exposes idempotent `UnlockAbility` / `CollectGurindamFragment`, `AddHeritagePoints`, and `SetCurrentScene`.
 - `SaveProfileData`: `[Serializable]` DTO (`schemaVersion = 1`, `profileId`, `profileName`, `lastPlayedUtc`, `playTimeSeconds`, `currentSceneName`, `heritagePoints`, `unlockedAbilities`, `collectedGurindamFragments`).
-- `SaveProfileStorage`: static helper writing `Application.persistentDataPath/Saves/<sanitizedId>.json` via `.tmp` + `File.Replace(..., .bak)`.
+- `SaveProfileStorage`: static helper that writes `Application.persistentDataPath/Saves/<sanitizedId>.json` via `.tmp` + `File.Replace(..., .bak)`.
 
 Citations: `Assets/Scripts/SaveSystem/SaveManager.cs:10-153`, `Assets/Scripts/SaveSystem/SaveProfileData.cs:11-38`, `Assets/Scripts/SaveSystem/SaveProfileStorage.cs:11-151`
 
@@ -30,7 +30,7 @@ Citations: `Assets/Scripts/SaveSystem/SaveManager.cs:10-153`, `Assets/Scripts/Sa
 - **owns:** `SaveProfileData` files under `Application.persistentDataPath/Saves/`
 - **owned-by:** `save-selection.unity` (`SaveData` GameObject)
 - **joins:** [scenes-and-build.md](scenes-and-build.md) (`currentSceneName`), [save-load-profile.md](../../processes/save-load-profile.md)
-- **looks-like-but-is-not:** `PlayerPrefs` (not used; profile persistence is JSON files)
+- **looks-like-but-is-not:** `PlayerPrefs` (not used; profile persistence uses JSON files)
 
 ## If you change this
 

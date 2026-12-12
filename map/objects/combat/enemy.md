@@ -11,16 +11,16 @@ description: Standard enemy chase AI/health and screen-flash/camera-shake hit fe
 
 # Enemy & Hit Feedback (`Enemy`, `DamageFeedbackEffects`)
 
-Basic chase enemy implementing `IDamageable` (`Enemy`), paired with UI screen-flash and camera-shake feedback (`DamageFeedbackEffects`) that listens to `Player.onTakeDamage`.
+Basic chase enemy implementing `IDamageable` (`Enemy`), paired with UI screen-flash and camera-shake feedback (`DamageFeedbackEffects`) subscribed to `Player.onTakeDamage`.
 
 ## Why this shape
 
-`Enemy` keeps common-enemy combat minimal (direct chase in `FixedUpdate`, knockback suspension timer, red flash on hit, `Destroy` on 0 HP), while `DamageFeedbackEffects` auto-subscribes to `Player` so damage juice works across scenes without per-enemy wiring.
+`Enemy` keeps common-enemy combat simple (direct chase in `FixedUpdate`, knockback timer, red hit flash, `Destroy` at 0 HP). `DamageFeedbackEffects` auto-subscribes to `Player` so hit feedback works across scenes without per-enemy wiring.
 
 ## Shape
 
-- `Enemy`: caches `Player` transform on `Start()`; `TakeDamage` decrements `currentHealth`, flashes `modelRenderer`, applies `Impulse` knockback while setting `knockbackTimer`, and calls `Destroy(gameObject)` at `<= 0`.
-- `DamageFeedbackEffects`: auto-binds `Camera.main` and `Player.onTakeDamage` on `Start()`, unbinds on `OnDestroy()`, and runs `FlashRoutine` + `ShakeRoutine` coroutines.
+- `Enemy`: caches the `Player` transform in `Start()`. `TakeDamage` reduces `currentHealth`, flashes `modelRenderer`, applies `Impulse` knockback with `knockbackTimer`, and calls `Destroy(gameObject)` at `<= 0`.
+- `DamageFeedbackEffects`: auto-binds `Camera.main` and `Player.onTakeDamage` in `Start()`, unbinds in `OnDestroy()`, and runs `FlashRoutine` and `ShakeRoutine` coroutines.
 
 Citations: `Assets/Scripts/Enemy.cs:4-118`, `Assets/Scripts/DamageFeedbackEffects.cs:5-147`
 

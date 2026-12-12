@@ -11,17 +11,17 @@ description: Polarity-aware boss hitbox (BossAttackHitbox, BossHitboxData) and d
 
 # Boss Attack Hitbox & Telegraph (`BossAttackHitbox`, `BossHitboxData`, `TelegraphHitboxSpawner`)
 
-Implements polarity-aware boss attack hitboxes (`isParryable` vs unparryable) and deterministic, cancellable ground-telegraph anticipation timers (`TelegraphShape`: `Line`, `Cone`, `Crescent`, `Circle`) with `parryLeadIn` support.
+Implements polarity-aware boss attack hitboxes (`isParryable` vs unparryable) and deterministic, cancellable ground-telegraph timers (`TelegraphShape`: `Line`, `Cone`, `Crescent`, `Circle`) with `parryLeadIn` support.
 
 ## Why this shape
 
-Ticking `TelegraphHitboxSpawner` deterministically from `CindakuBoss` with ref-counted parry windows (`HasActiveParryWindow`), `MaterialPropertyBlock` tinting, and `CindakuObjectUtility.SafeDestroy` eliminates coroutine leaks, `Destroy` EditMode errors, and `GameObject.Find("Spawner")` coupling.
+`CindakuBoss` ticks `TelegraphHitboxSpawner` deterministically with ref-counted parry windows (`HasActiveParryWindow`), `MaterialPropertyBlock` tinting, and `CindakuObjectUtility.SafeDestroy`. This removes coroutine leaks, EditMode `Destroy` errors, and `GameObject.Find("Spawner")` coupling.
 
 ## Shape
 
-- `BossHitboxData`: `[Serializable]` struct with `isParryable`, `damage`, `knockbackForce`, `activeDuration`, `speed`.
-- `BossAttackHitbox`: trigger collider + kinematic `Rigidbody`; deterministic `Tick(dt)` lifetime + `Cancel()`; if `isParryable && other.GetComponentInParent<Hurtbox>() != null`, calls `TryParry()` (invokes `onParriedCallback`, destroys hitbox); otherwise damages `IDamageable` matching `targetMask` once.
-- `TelegraphHitboxSpawner`: spawns greybox primitive (`Cube`/`Cylinder`, collider removed) with `MaterialPropertyBlock`; opens ref-counted parry window at `anticipationDuration - parryLeadIn` for parryable attacks; `CancelAll()` cleans up all pending telegraphs and active hitboxes.
+- `BossHitboxData`: `[Serializable]` struct with `isParryable`, `damage`, `knockbackForce`, `activeDuration`, and `speed`.
+- `BossAttackHitbox`: trigger collider + kinematic `Rigidbody` with deterministic `Tick(dt)` lifetime and `Cancel()`. If `isParryable && other.GetComponentInParent<Hurtbox>() != null`, it calls `TryParry()` (fires `onParriedCallback` and destroys the hitbox); otherwise it damages `IDamageable` matching `targetMask` once.
+- `TelegraphHitboxSpawner`: spawns a greybox primitive (`Cube`/`Cylinder`, collider removed) with `MaterialPropertyBlock`. It opens a ref-counted parry window at `anticipationDuration - parryLeadIn` for parryable attacks; `CancelAll()` clears all pending telegraphs and active hitboxes.
 
 Citations: `Assets/Scripts/Boss/Cindaku/BossHitboxData.cs:10-26`, `Assets/Scripts/Boss/Cindaku/BossAttackHitbox.cs:13-163`, `Assets/Scripts/Boss/Cindaku/TelegraphHitboxSpawner.cs:11-263`
 

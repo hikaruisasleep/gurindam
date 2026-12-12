@@ -1,10 +1,10 @@
 # effects - Change-Impact Index
 
-"If you are changing X, open these cards before editing."
+"If you change X, read these cards before editing."
 
 ## Codebase Change Routing
 
-| If you are changing | Open these cards first | Usually does NOT hit |
+| If you change | Open these cards first | Usually does NOT hit |
 |---|---|---|
 | `IDamageable` / `DamageInfo` | [damage-contract](../objects/combat/damage-contract.md), [damage-and-stagger](../processes/damage-and-stagger.md) | `SaveSystem`, `EnemySpawner`, menus |
 | `Player` update order or facade API | [player-facade](../objects/player/player-facade.md), [player-health-death](../objects/player/player-health-death.md) | `EnemySpawner`, `SaveSystem` |
@@ -21,5 +21,5 @@
 
 ## Outside-Code Consumers (Invisible to C# Grep)
 
-- **Unity Scenes & Prefabs (`Assets/Scenes/**`, `Assets/Prefabs/**`):** Serialize `MonoBehaviour` script GUIDs, `[SerializeField]` field names, `UnityEvent` method names (e.g. `doButtonPlay`, `Unlock`, `OnPlayerDeath`), and scene name strings (`targetSceneName`). Renaming any serialized field without `[FormerlySerializedAs]` or renaming Inspector-bound public methods silently breaks scene/prefab wiring.
+- **Unity Scenes & Prefabs (`Assets/Scenes/**`, `Assets/Prefabs/**`):** Serialize `MonoBehaviour` script GUIDs, `[SerializeField]` field names, `UnityEvent` method names (such as `doButtonPlay`, `Unlock`, `OnPlayerDeath`), and scene name strings (`targetSceneName`). Renaming any serialized field without `[FormerlySerializedAs]` or renaming Inspector-bound public methods silently breaks scene and prefab wiring.
 - **Unity Build Settings (`ProjectSettings/EditorBuildSettings.asset`):** Controls which scenes `SceneManager.LoadScene` can load in player builds.

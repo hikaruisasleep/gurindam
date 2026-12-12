@@ -15,14 +15,14 @@ Handles camera-relative horizontal velocity (`PlayerMovement`), impulse dashing 
 
 ## Why this shape
 
-Using a spring-suspended `CapsuleCollider` (elevated by `stepClearance`) avoids physical snagging on stairs/slopes while keeping `Rigidbody` velocity responsive for dash-cancels and knockback.
+A spring-suspended `CapsuleCollider` (raised by `stepClearance`) avoids snagging on stairs and slopes while keeping `Rigidbody` velocity responsive for dash-cancels and knockback.
 
 ## Shape
 
-- `PlayerMovement`: computes camera-relative XZ input, applies acceleration/deceleration, supports dash-cancel when input opposes velocity (`alignment < -0.7f`), and suppresses rotation during active melee `Hurtbox` or ranged aiming.
-- `PlayerDash`: manages `dashForce`, `dashCooldown`, `dashInvincibilityDuration` (formerly `dashDuration`), optional `doubleDash`, `ExecuteUkemiDash(...)` for immediate Ukemi recovery, and toggles `Physics.IgnoreLayerCollision` against `enemyLayer` and `ObjectPhasingLayer`.
-- `PlayerGroundSuspension`: `SphereCast` downward with lookahead to update `IsGrounded`, apply critically damped spring force (suppressed during `PlayerBlowback.IsLaunching`), stair climb/descend assist, and extra `airborneGravityMultiplier`.
-- `PlayerBlowback`: 3-stage blowback (`Launch` → `Grounded` → `Getup` → `None`) with `IsInvulnerable` during `Launch`/`Grounded` and **Dash Ukemi** (`ukemiPreGroundWindow` / `ukemiPostGroundWindow` = `0.15s`) that bypasses `Grounded` and `Getup` on a well-timed dash press. Also evaluates `EvaluateDamageHit` against `blowbackDamageThreshold` (`20f`) and `damageAccumulationWindow` (`4.5s`): major hits (`>= threshold`) trigger immediate blowback, while minor hits (`< threshold`) apply horizontal `MinorKnockback` and accumulate within the rolling window to trigger `AccumulatedBlowback` once the threshold is reached.
+- `PlayerMovement`: computes camera-relative XZ input, applies acceleration and deceleration, supports dash-cancel when input opposes velocity (`alignment < -0.7f`), and suppresses rotation during active melee `Hurtbox` or ranged aiming.
+- `PlayerDash`: manages `dashForce`, `dashCooldown`, `dashInvincibilityDuration` (formerly `dashDuration`), optional `doubleDash`, and `ExecuteUkemiDash(...)` for immediate Ukemi recovery; toggles `Physics.IgnoreLayerCollision` against `enemyLayer` and `ObjectPhasingLayer`.
+- `PlayerGroundSuspension`: runs a downward `SphereCast` with lookahead to update `IsGrounded`, applies critically damped spring force (suppressed during `PlayerBlowback.IsLaunching`), assists stair climb/descend, and applies `airborneGravityMultiplier`.
+- `PlayerBlowback`: 3-stage blowback (`Launch` → `Grounded` → `Getup` → `None`) with `IsInvulnerable` during `Launch`/`Grounded` and **Dash Ukemi** (`ukemiPreGroundWindow` / `ukemiPostGroundWindow` = `0.15s`) to skip `Grounded` and `Getup` on a timed dash press. `EvaluateDamageHit` checks `blowbackDamageThreshold` (`20f`) and `damageAccumulationWindow` (`4.5s`): hits `>= threshold` trigger immediate blowback, while smaller hits apply horizontal `MinorKnockback` and accumulate within the window to trigger `AccumulatedBlowback`.
 
 Citations: `Assets/Scripts/Player/PlayerMovement.cs:6-109`, `Assets/Scripts/Player/PlayerDash.cs:7-113`, `Assets/Scripts/Player/PlayerGroundSuspension.cs:6-113`
 
@@ -30,12 +30,12 @@ Citations: `Assets/Scripts/Player/PlayerMovement.cs:6-109`, `Assets/Scripts/Play
 
 - **owns:** none
 - **owned-by:** [player-facade.md](player-facade.md)
-- **joins:** [player-health-death.md](player-health-death.md) (`dash.IsDashActive` supplies dash invincibility check), [player-combat.md](player-combat.md) (`IsAimingRanged` & `HasActiveHurtbox` constrain speed/rotation)
-- **looks-like-but-is-not:** `Player.cs` (orchestrates `FixedTickMovement` / `FixedTickSuspension`, does not compute physics)
+- **joins:** [player-health-death.md](player-health-death.md) (`dash.IsDashActive` supplies dash invincibility check), [player-combat.md](player-combat.md) (`IsAimingRanged` & `HasActiveHurtbox` limit speed and rotation)
+- **looks-like-but-is-not:** `Player.cs` (drives `FixedTickMovement` and `FixedTickSuspension`, does not compute physics)
 
 ## If you change this
 
-- **Hits:** [player-facade.md](player-facade.md), [player-health-death.md](player-health-death.md), `Player.prefab` physics/layer settings
+- **Hits:** [player-facade.md](player-facade.md), [player-health-death.md](player-health-death.md), `Player.prefab` physics and layer settings
 - **Does not hit:** [cindaku-health.md](../boss-cindaku/cindaku-health.md), [save-system.md](../progression-flow/save-system.md)
 
 ## Surfaces
@@ -43,7 +43,7 @@ Citations: `Assets/Scripts/Player/PlayerMovement.cs:6-109`, `Assets/Scripts/Play
 | Surface | Role |
 |---|---|
 | `Player.FixedUpdate` | Drives `FixedTickSuspension`, `UpdateCollisionPhasing`, `FixedTickMovement`, `TryExecuteDash` |
-| `PlayerRefactorTests.cs` | EditMode tests for dash/movement/suspension |
+| `PlayerRefactorTests.cs` | EditMode tests for dash, movement, and suspension |
 
 ## See
 

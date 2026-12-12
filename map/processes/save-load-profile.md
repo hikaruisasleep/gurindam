@@ -10,22 +10,22 @@ description: Profile creation, loading, progression mutation, and atomic JSON pe
 
 # Save and Load Profile
 
-Creates, loads, mutates, and atomically persists `SaveProfileData` across scenes via the `DontDestroyOnLoad` `SaveManager` singleton and `SaveProfileStorage`.
+Creates, loads, updates, and atomically saves `SaveProfileData` across scenes via the `DontDestroyOnLoad` `SaveManager` singleton and `SaveProfileStorage`.
 
 ## Input → Movement → Output
 
-UI or gameplay code calls `CreateProfile`, `LoadProfile`, `AddHeritagePoints`, `UnlockAbility`, `CollectGurindamFragment`, or `SaveActiveProfile` on `SaveManager.Instance`. `SaveProfileStorage` serializes `SaveProfileData` to JSON under `Application.persistentDataPath/Saves/`, writing to `.tmp` before replacing the target `.json` (keeping `.bak`). Events (`OnProfileLoaded`, `OnProfileSaved`, `OnProfileDeleted`) notify listeners.
+UI or gameplay code calls `CreateProfile`, `LoadProfile`, `AddHeritagePoints`, `UnlockAbility`, `CollectGurindamFragment`, or `SaveActiveProfile` on `SaveManager.Instance`. `SaveProfileStorage` serializes `SaveProfileData` to JSON under `Application.persistentDataPath/Saves/`, writing `.tmp` before replacing `.json` (and keeping `.bak`). Events (`OnProfileLoaded`, `OnProfileSaved`, `OnProfileDeleted`) notify listeners.
 
 ## Why this shape
 
-Writing to `.tmp` and calling `File.Replace` with `.bak` avoids partial-write corruption if the application exits mid-save, while `OnApplicationPause` and `OnApplicationQuit` provide automatic persistence hooks.
+Writing to `.tmp` and calling `File.Replace` with `.bak` prevents partial-write corruption if the game exits mid-save. `OnApplicationPause` and `OnApplicationQuit` provide automatic save hooks.
 
 ## Steps
 
-1. `SaveManager.Awake()` enforces singleton `Instance` and calls `DontDestroyOnLoad(gameObject)` (`Assets/Scripts/SaveSystem/SaveManager.cs:25-35`).
+1. `SaveManager.Awake()` sets the singleton `Instance` and calls `DontDestroyOnLoad(gameObject)` (`Assets/Scripts/SaveSystem/SaveManager.cs:25-35`).
 2. `CreateProfile` / `LoadProfile` / `SaveActiveProfile` delegate to `SaveProfileStorage.Save` or `TryLoad` (`Assets/Scripts/SaveSystem/SaveManager.cs:61-103`).
-3. `SaveProfileStorage.Save` sanitizes `profileId`, updates `lastPlayedUtc`, writes `.tmp`, and `File.Replace`s target with `.bak` (`Assets/Scripts/SaveSystem/SaveProfileStorage.cs:32-68`).
-4. Progression helpers (`AddHeritagePoints`, `UnlockAbility`, `CollectGurindamFragment`) mutate `ActiveProfile` idempotently (`Assets/Scripts/SaveSystem/SaveManager.cs:124-146`).
+3. `SaveProfileStorage.Save` sanitizes `profileId`, updates `lastPlayedUtc`, writes `.tmp`, and replaces the target `.json` with `.bak` via `File.Replace` (`Assets/Scripts/SaveSystem/SaveProfileStorage.cs:32-68`).
+4. Progression helpers (`AddHeritagePoints`, `UnlockAbility`, `CollectGurindamFragment`) update `ActiveProfile` idempotently (`Assets/Scripts/SaveSystem/SaveManager.cs:124-146`).
 
 ## If you change this
 

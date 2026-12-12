@@ -15,15 +15,15 @@ Player attack hitbox component (despite the name "Hurtbox") spawned by `PlayerMe
 
 ## Why this shape
 
-Attaching an isolated kinematic `Rigidbody` prevents child collider events from bubbling up to the `Player`'s `Rigidbody`, while `HashSet<IDamageable> hitTargets` prevents multi-hitting the same target in one swing/projectile.
+An isolated kinematic `Rigidbody` stops child collider events from bubbling up to the `Player`'s `Rigidbody`. `HashSet<IDamageable> hitTargets` prevents hitting the same target twice in one swing or projectile.
 
 ## Shape
 
 - `[RequireComponent(typeof(Collider))]` and `[RequireComponent(typeof(Rigidbody))]` (`isKinematic = true`, `useGravity = false`).
 - `ConfigureAttack(HurtboxAttackType, bool comboFinisher, Action<int> finishedCallback)` sets `AttackType` (`Melee`, `Ranged`, `Other`), finisher AoE eligibility, and hit-count callback.
-- `Initialize(GameObject attacker, Vector3 direction)` applies boon speed/pierce/lifetime scaling and schedules `Destroy(gameObject, lifetime)`.
-- `Update()` translates along `Vector3.forward * speed * Time.deltaTime`.
-- `OnTriggerEnter` checks `targetMask`, computes boon-modified damage/crit/backstab, sets `isRanged = attackType == HurtboxAttackType.Ranged`, and calls `damageable.TakeDamage(info)` once per target.
+- `Initialize(GameObject attacker, Vector3 direction)` applies boon speed, pierce, and lifetime scaling, then schedules `Destroy(gameObject, lifetime)`.
+- `Update()` moves along `Vector3.forward * speed * Time.deltaTime`.
+- `OnTriggerEnter` checks `targetMask`, computes boon-modified damage, crit, and backstab, sets `isRanged = attackType == HurtboxAttackType.Ranged`, and calls `damageable.TakeDamage(info)` once per target.
 
 Citations: `Assets/Scripts/Hurtbox.cs:7-146`
 
@@ -36,14 +36,14 @@ Citations: `Assets/Scripts/Hurtbox.cs:7-146`
 
 ## If you change this
 
-- **Hits:** [player-combat.md](../player/player-combat.md), [boss-attack-hitbox.md](../boss-cindaku/boss-attack-hitbox.md) (parry detection checks `GetComponentInParent<Hurtbox>()`), `Assets/Prefabs/Hurtbox/*.prefab`
+- **Hits:** [player-combat.md](../player/player-combat.md), [boss-attack-hitbox.md](../boss-cindaku/boss-attack-hitbox.md) (parry check uses `GetComponentInParent<Hurtbox>()`), `Assets/Prefabs/Hurtbox/*.prefab`
 - **Does not hit:** [enemy-spawner.md](enemy-spawner.md), [save-system.md](../progression-flow/save-system.md)
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| `Hurtbox_Diagonal1/2`, `Hurtbox_Horizontal`, `Hurtbox_Vertical`, `Hurtbox_Projectile` | Prefab variants configured with damage/speed/lifetime/`targetMask` |
+| `Hurtbox_Diagonal1/2`, `Hurtbox_Horizontal`, `Hurtbox_Vertical`, `Hurtbox_Projectile` | Prefab variants configured with damage, speed, lifetime, and `targetMask` |
 | `BossAttackHitbox` | Checks `other.GetComponentInParent<Hurtbox>()` for parry-break |
 
 ## See

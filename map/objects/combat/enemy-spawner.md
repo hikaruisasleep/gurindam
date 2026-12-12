@@ -11,16 +11,16 @@ description: Sole Inspector-configured wave spawner for standard encounter rooms
 
 # Enemy Spawner (`EnemySpawner`, `Wave`, `SpawnPattern`, `SpawnerState`)
 
-Scene-configured wave spawner (`EnemySpawner`) that is the sole authorized mechanism for populating standard encounter rooms with enemies.
+Scene-configured wave spawner (`EnemySpawner`) that is the sole authorized system for spawning enemies in standard encounter rooms.
 
 ## Why this shape
 
-Per [decision-log.md](../../../docs/production/decision-log.md), each encounter room scene owns one Inspector-configured `EnemySpawner` so wave composition and room completion (`onAllWavesCompleted`) stay consistent without ad-hoc enemy placement.
+Per [decision-log.md](../../../docs/production/decision-log.md), each encounter room owns one Inspector-configured `EnemySpawner`. This keeps wave setup and room clear events (`onAllWavesCompleted`) consistent without ad hoc enemy placement.
 
 ## Shape
 
-- `Wave`: `waveName`, `enemyPrefab`, `enemyCount`, `spawnDelaySeconds`, `pattern` (`Circle` | `Arc` | `Cross`), and pattern dimensions.
-- `EnemySpawner`: state machine `Waiting → Spawning → Active → Finished`; validates positions via optional `NavMesh.SamplePosition` + `minSpawnRadius` + ground raycast; polls `enemies[i] == null` in `Active` and invokes `onAllWavesCompleted` when all waves finish.
+- `Wave`: `waveName`, `enemyPrefab`, `enemyCount`, `spawnDelaySeconds`, `pattern` (`Circle` | `Arc` | `Cross`), and pattern sizes.
+- `EnemySpawner`: state machine `Waiting → Spawning → Active → Finished`. Validates spawn points with optional `NavMesh.SamplePosition`, `minSpawnRadius`, and ground raycast; polls `enemies[i] == null` in `Active` and invokes `onAllWavesCompleted` when all waves end.
 
 Citations: `Assets/Scripts/EnemySpawner.cs:7-250`
 
@@ -29,7 +29,7 @@ Citations: `Assets/Scripts/EnemySpawner.cs:7-250`
 - **owns:** spawned [enemy.md](enemy.md) instances
 - **owned-by:** each encounter room scene (`Dungeon 1..5.unity`, `Arena.unity`)
 - **joins:** [scene-navigation.md](../progression-flow/scene-navigation.md) (`onAllWavesCompleted` wires to `SceneDoor.Unlock` in Inspector)
-- **looks-like-but-is-not:** `CindakuSpawner` (spawns/activates the Cindaku boss in `Dungeon Boss.unity`, not wave enemies)
+- **looks-like-but-is-not:** `CindakuSpawner` (spawns or activates the Cindaku boss in `Dungeon Boss.unity`, not wave enemies)
 
 ## If you change this
 

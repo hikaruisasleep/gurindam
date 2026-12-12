@@ -10,22 +10,22 @@ description: Scene-configured EnemySpawner wave cycle through enemy defeat and S
 
 # Enemy Wave Spawning
 
-Populates standard encounter rooms sequentially from Inspector-configured `Wave` entries in `EnemySpawner` and unlocks room exit doors upon completion.
+Populates standard encounter rooms sequentially from Inspector-configured `Wave` entries in `EnemySpawner` and unlocks room exit doors on completion.
 
 ## Input → Movement → Output
 
-On room `Start()`, `EnemySpawner` locates `Player` and counts down `minSecondsBetweenWaves` (`Waiting`). Each wave calculates `Circle`/`Arc`/`Cross` positions, validates them against `minSpawnRadius`/ground/NavMesh, and instantiates `wave.enemyPrefab` (`Spawning` → `Active`). Once all spawned enemies are destroyed (`null`), `OnWaveComplete()` advances to the next wave or invokes `onAllWavesCompleted` (`Finished`), unlocking `SceneDoor`.
+On room `Start()`, `EnemySpawner` finds `Player` and counts down `minSecondsBetweenWaves` (`Waiting`). Each wave computes `Circle`/`Arc`/`Cross` positions, validates them against `minSpawnRadius`, ground, and NavMesh, and spawns `wave.enemyPrefab` (`Spawning` → `Active`). When all spawned enemies are destroyed (`null`), `OnWaveComplete()` starts the next wave or invokes `onAllWavesCompleted` (`Finished`), unlocking `SceneDoor`.
 
 ## Why this shape
 
-Keeping `EnemySpawner` as the single Inspector-configured population authority per room prevents desynchronized wave counts and ensures `onAllWavesCompleted` reliably gates `SceneDoor.Unlock()`.
+Keeping `EnemySpawner` as the single Inspector-configured population authority per room prevents wave-count drift and ensures `onAllWavesCompleted` gates `SceneDoor.Unlock()` reliably.
 
 ## Steps
 
 1. `EnemySpawner.Start()` sets `countdown = minSecondsBetweenWaves` and caches `playerXf` (`Assets/Scripts/EnemySpawner.cs:56-72`).
 2. In `Waiting`, once `countdown <= 0`, `SpawnWave(waves[currentWaveIndex])` enters `Spawning` (`Assets/Scripts/EnemySpawner.cs:93-106,130-151`).
-3. `SpawnEnemy` computes `CalculateRawSpawnPosition` (`Circle`, `Arc`, `Cross`) and `ValidateSpawnPosition`, instantiates `wave.enemyPrefab`, and tracks it in `enemies` (`Assets/Scripts/EnemySpawner.cs:153-250`).
-4. In `Active`, `Update()` prunes `null` entries; when `enemies.Count == 0`, `OnWaveComplete()` starts the next wave or invokes `onAllWavesCompleted` (`Assets/Scripts/EnemySpawner.cs:78-128`).
+3. `SpawnEnemy` runs `CalculateRawSpawnPosition` (`Circle`, `Arc`, `Cross`) and `ValidateSpawnPosition`, instantiates `wave.enemyPrefab`, and tracks it in `enemies` (`Assets/Scripts/EnemySpawner.cs:153-250`).
+4. In `Active`, `Update()` removes `null` entries; when `enemies.Count == 0`, `OnWaveComplete()` starts the next wave or invokes `onAllWavesCompleted` (`Assets/Scripts/EnemySpawner.cs:78-128`).
 5. `SceneDoor.Unlock()` (bound via Inspector `UnityEvent`) enables the exit trigger (`Assets/Scripts/SceneDoor.cs:24-28`).
 
 ## If you change this

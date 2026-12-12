@@ -11,16 +11,16 @@ description: Delayed boss spawn/activation trigger that starts CindakuBoss encou
 
 # Cindaku Spawner (`CindakuSpawner`)
 
-Waits `spawnDelay` seconds after scene load, instantiates or activates `cindakuPrefabOrInstance` (`CindakuBoss`), and calls `StartEncounter()`.
+Waits `spawnDelay` seconds after scene load, spawns or activates `cindakuPrefabOrInstance` (`CindakuBoss`), and calls `StartEncounter()`.
 
 ## Why this shape
 
-Separating boss entrance delay and prefab-vs-scene-instance activation from `CindakuBoss` lets `Dungeon Boss.unity` use either an inactive scene object or a prefab without modifying boss combat logic.
+Separating boss entrance delay and prefab-vs-scene-instance activation from `CindakuBoss` lets `Dungeon Boss.unity` use either an inactive scene object or a prefab without changing boss combat logic.
 
 ## Shape
 
 - `Start()` coroutine yields `WaitForSeconds(spawnDelay)` (default `5.0f`).
-- Checks `cindakuPrefabOrInstance.gameObject.scene.IsValid()` to decide between `Instantiate` at `spawnPoint` vs `SetActive(true)`.
+- Checks `cindakuPrefabOrInstance.gameObject.scene.IsValid()` to choose between `Instantiate` at `spawnPoint` and `SetActive(true)`.
 - Assigns `SpawnedBoss` and calls `instance.StartEncounter()`.
 
 Citations: `Assets/Scripts/Boss/Cindaku/CindakuSpawner.cs:9-41`
@@ -30,7 +30,7 @@ Citations: `Assets/Scripts/Boss/Cindaku/CindakuSpawner.cs:9-41`
 - **owns:** `SpawnedBoss`
 - **owned-by:** `Dungeon Boss.unity` (`/Game Manager`)
 - **joins:** [cindaku-phases.md](cindaku-phases.md) (`StartEncounter`)
-- **looks-like-but-is-not:** `EnemySpawner` (handles multi-wave standard enemies, not the boss)
+- **looks-like-but-is-not:** `EnemySpawner` (manages multi-wave standard enemies, not the boss)
 
 ## If you change this
 

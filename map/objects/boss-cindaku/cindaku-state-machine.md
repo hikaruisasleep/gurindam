@@ -15,14 +15,14 @@ Drives Cindaku's high-level state (`Neutral`, `NeutralAttack`, `Staggered`, `Pha
 
 ## Why this shape
 
-Keeping `CindakuStateMachine` a pure deterministic FSM ticked by `CindakuBoss.Tick(dt)` eliminates `Update()`/coroutine race conditions, removes `GameObject.Find("Spawner")` coupling, and makes stagger + wake-up transitions 100% EditMode-testable.
+`CindakuStateMachine` is a pure deterministic FSM ticked by `CindakuBoss.Tick(dt)`. This removes `Update()` and coroutine race conditions, removes `GameObject.Find("Spawner")` coupling, and makes stagger and wake-up transitions 100% EditMode-testable.
 
 ## Shape
 
 - `CindakuEnums.cs`: `CindakuState` (`Neutral`, `NeutralAttack`, `Staggered`, `PhaseTransition`, `Dead`), `CindakuPhase` (`Inactive`, `Phase1`, `Phase2`, `Phase3`, `FinalStandoff`, `Defeated`), `TelegraphShape`.
 - `TriggerParryStagger(float? durationOverride = null)` resets `staggerElapsed`, clears `wakeUpWarningTriggered`, and enters `CindakuState.Staggered`.
 - `ForceWakeUpSequence()` fast-forwards `staggerElapsed` to `activeStaggerDuration - wakeUpWarningLeadTime` and raises `OnWakeUpWarning`.
-- `Tick(dt, bossTransform, playerPosition, hasPlayer)`: stationary for `stationaryDuration` (4s), then translates away from `playerPosition` at `retreatSpeed`; fires `OnWakeUpWarning` at `remaining <= 1.2s`; at `remaining <= 0` fires `OnWakeUpRepulseReady` and returns to `Neutral` (if still `Staggered`).
+- `Tick(dt, bossTransform, playerPosition, hasPlayer)` holds position for `stationaryDuration` (4s), then moves away from `playerPosition` at `retreatSpeed`. It fires `OnWakeUpWarning` at `remaining <= 1.2s`, then fires `OnWakeUpRepulseReady` at `remaining <= 0` and returns to `Neutral` (if still `Staggered`).
 
 Citations: `Assets/Scripts/Boss/Cindaku/CindakuEnums.cs:3-29`, `Assets/Scripts/Boss/Cindaku/CindakuStateMachine.cs:10-143`
 
@@ -31,7 +31,7 @@ Citations: `Assets/Scripts/Boss/Cindaku/CindakuEnums.cs:3-29`, `Assets/Scripts/B
 - **owns:** `CindakuState`, `IsParryableWindowActive`
 - **owned-by:** `CindakuBoss` on `/Cindaku_Greybox`
 - **joins:** [cindaku-health.md](cindaku-health.md), [cindaku-phases.md](cindaku-phases.md), [boss-attack-hitbox.md](boss-attack-hitbox.md)
-- **looks-like-but-is-not:** `CindakuBoss` (orchestrates phase progression, attacks, and `PhaseTransition` health restore)
+- **looks-like-but-is-not:** `CindakuBoss` (drives phase progression, attacks, and `PhaseTransition` health restore)
 
 ## If you change this
 

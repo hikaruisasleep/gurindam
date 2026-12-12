@@ -15,13 +15,13 @@ Implements the Scholar's Arbiter's Feather Pen melee combo chain (`PlayerMeleeCo
 
 ## Why this shape
 
-Both melee strikes and ranged projectiles spawn `Hurtbox` prefabs with `Initialize(gameObject, dir)`, unifying damage delivery through one collision component while keeping melee combo state separate from ranged charge/zoom state.
+Both melee strikes and ranged shots spawn `Hurtbox` prefabs with `Initialize(gameObject, dir)`. This unifies damage delivery in one collision component while keeping melee combo state separate from ranged charge and camera zoom state.
 
 ## Shape
 
-- `PlayerMeleeCombat`: cycles `normalAttackCombo` (`ComboStep[]`), resets after `comboResetDelay`, buffers `inputBufferWindow`, rotates toward `autoTargetProvider`, instantiates `Hurtbox` under `spawnPoint`, and triggers pooled `SlashVFXPool` ribbons synced to `BoonStatModifiers.GetAttackSpeedMultiplier()` (stopped on death via `StopActiveSlashVfx()`).
-- `PlayerRangedCombat`: holds `AltAttack` to charge over `chargedAttackDuration`, renders `aimLineRenderer` / `aimGhostLineRenderer`, zooms `CinemachineCamera.Lens.OrthographicSize`, and fires `rangedAttackPrefab` on release (cancelled if player dashes).
-- `PlayerAutoTargeting`: `Physics.OverlapSphere` on `enemyLayer`, filters `Obstacles` via `Physics.Linecast`, prioritizes aim cone (`targetConeThreshold`), distance (`targetDistanceTolerance`), then lowest `Enemy.CurrentHealth`.
+- `PlayerMeleeCombat`: cycles `normalAttackCombo` (`ComboStep[]`), resets after `comboResetDelay`, buffers `inputBufferWindow`, rotates toward `autoTargetProvider`, spawns `Hurtbox` under `spawnPoint`, and plays pooled `SlashVFXPool` ribbons synced to `BoonStatModifiers.GetAttackSpeedMultiplier()` (stopped on death via `StopActiveSlashVfx()`).
+- `PlayerRangedCombat`: holds `AltAttack` to charge over `chargedAttackDuration`, draws `aimLineRenderer` / `aimGhostLineRenderer`, zooms `CinemachineCamera.Lens.OrthographicSize`, and fires `rangedAttackPrefab` on release (cancelled if the player dashes).
+- `PlayerAutoTargeting`: runs `Physics.OverlapSphere` on `enemyLayer`, filters `Obstacles` with `Physics.Linecast`, and ranks targets by aim cone (`targetConeThreshold`), distance (`targetDistanceTolerance`), and lowest `Enemy.CurrentHealth`.
 
 Citations: `Assets/Scripts/Player/PlayerMeleeCombat.cs:8-165`, `Assets/Scripts/Player/PlayerRangedCombat.cs:6-223`, `Assets/Scripts/Player/PlayerAutoTargeting.cs:6-99`
 
@@ -29,8 +29,8 @@ Citations: `Assets/Scripts/Player/PlayerMeleeCombat.cs:8-165`, `Assets/Scripts/P
 
 - **owns:** spawns [hurtbox.md](../combat/hurtbox.md) instances and triggers [slash-ribbon-vfx.md](../combat/slash-ribbon-vfx.md) ribbons
 - **owned-by:** [player-facade.md](player-facade.md)
-- **joins:** [enemy.md](../combat/enemy.md) (`PlayerAutoTargeting` checks `Enemy.CurrentHealth`), [boss-attack-hitbox.md](../boss-cindaku/boss-attack-hitbox.md) (spawned `Hurtbox` parries `isParryable` boss hitboxes)
-- **looks-like-but-is-not:** `Hurtbox` (projectile/swing hitbox spawned by combat, not the combat controller itself)
+- **joins:** [enemy.md](../combat/enemy.md) (`PlayerAutoTargeting` reads `Enemy.CurrentHealth`), [boss-attack-hitbox.md](../boss-cindaku/boss-attack-hitbox.md) (spawned `Hurtbox` parries `isParryable` boss hitboxes)
+- **looks-like-but-is-not:** `Hurtbox` (projectile/swing hitbox spawned by combat, not the combat controller)
 
 ## If you change this
 
