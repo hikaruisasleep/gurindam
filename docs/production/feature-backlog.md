@@ -1,137 +1,137 @@
 # Feature Backlog
 
 > **Last updated:** 2026-12-07  
-> **Ordering:** Preserves the priority order supplied by the project owner.
+> **Ordering:** Follows the priority order supplied by the project owner.
 
-The ranking below is the current priority order, not a claim that every feature has already been fully estimated or decomposed.
+This ranking shows current priority order, not a claim that every feature is fully scoped or estimated.
 
 ## Priority 1 — Character dialogue system for lore and cultural elements
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `SaveProfileData` seen-dialogue persistence, `Speaker_*.asset`, and 5 authored `Seq_*.asset` sequences).
+**Current state:** Existing, EditMode-verified; PlayMode verification pending (`DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `SaveProfileData` seen-dialogue persistence, `Speaker_*.asset`, and 5 authored `Seq_*.asset` sequences).
 
-**Design intent:** Hades-style character conversations, where characters have identity, personality, authored dialogue, and continuity across encounters.
+**Design intent:** Hades-style character conversations where characters have identity, personality, authored lines, and continuity across runs.
 
-Dialogue and power acquisition are intended to work together. Characters should not be reduced to generic lore terminals or disconnected upgrade vendors.
+Dialogue and power acquisition work together. Do not reduce characters to generic lore terminals or plain upgrade vendors.
 
 **Initial scope to define:**
 - Character presentation and dialogue UI.
 - Starting, advancing, and ending a conversation.
 - Authored dialogue sequences.
-- Character-specific dialogue content.
-- Conditions for making dialogue available.
-- Persistent tracking of relevant conversation/progression state.
-- Integration with the character-associated power system.
+- Character-specific dialogue lines.
+- Conditions that unlock each sequence.
+- Persistent tracking of conversation and progression state.
+- Integration with the character power-up system.
 
 **Scope guardrails:**
 - No procedural dialogue generation.
-- No full relationship simulator unless required by the authored narrative.
-- No branching narrative framework beyond what the actual dialogue content needs.
-- Keep the initial cast and conversation count deliberately small.
+- No full relationship simulator unless the narrative requires it.
+- No branching framework beyond what authored dialogue needs.
+- Keep the initial cast and conversation count small.
 
-**Acceptance criteria:** To be defined from the actual narrative and academic requirements.
+**Acceptance criteria:** Define from the narrative and academic requirements.
 
 ## Priority 2 — Functional boss encounter
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`CindakuBoss`, `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `BossAttackHitbox`, `TelegraphHitboxSpawner`, modular `Attacks/*`, `CindakuSpawner`, and `CindakuBossTests.cs`).
+**Current state:** Existing, EditMode-verified; PlayMode verification pending (`CindakuBoss`, `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `BossAttackHitbox`, `TelegraphHitboxSpawner`, modular `Attacks/*`, `CindakuSpawner`, and `CindakuBossTests.cs`).
 
 **Required work areas:**
 - Boss entity and health/damage integration.
-- Encounter initialization and spawning.
-- Boss state / AI logic.
+- Encounter setup and spawning.
+- Boss state and AI logic.
 - At least one functional, readable attack pattern.
 - Telegraphing and attack resolution.
-- Damage, defeat, and encounter-completion handling.
-- Integration with the game's overall flow.
+- Damage, defeat, and completion handling.
+- Integration with the full game flow.
 
 **Scope guardrails:**
-- A functional, readable encounter takes priority over a large moveset.
-- Additional phases and attacks are optional unless required by the final design or professor.
-- Boss implementation must be tested in the existing colosseum scene.
+- Prioritize a functional, readable fight over a large moveset.
+- Extra phases and attacks are optional unless required by the design or professor.
+- Test the boss inside the existing colosseum scene.
 
-**Acceptance criteria:** The player can enter the arena, fight the boss, understand and respond to its attack, defeat it, and reach a clear completion state.
+**Acceptance criteria:** The player enters the arena, fights the boss, reads and responds to its attacks, defeats it, and reaches a clear completion state.
 
 ## Priority 3 — Character-associated power-up system
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking & rarity scaling, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence).
+**Current state:** Existing, EditMode-verified; PlayMode verification pending (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking and rarity scaling, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence).
 
-**Design intent:** A character-route progression system inspired by Hades and Elysian Realm's repeated selection of a character's powers.
+**Design intent:** A character-route progression system inspired by Hades and Elysian Realm's repeated selection of one character's powers.
 
-There is one playable protagonist. Other characters are sources of powers. Repeatedly accepting powers associated with a character advances that character's route and unlocks stronger powers.
+There is one playable protagonist. Other characters grant powers. Accepting powers from a character advances that character's route and unlocks stronger powers.
 
 **Core loop:**
-1. The player encounters or interacts with a character.
-2. The character presents an available power or selection.
-3. The player chooses a power associated with that character.
-4. The acquired power changes the player's combat capabilities.
-5. The choice advances that character's route progression.
-6. Route progression unlocks stronger tiers or additional powers.
-7. Later dialogue can acknowledge the player's route progression.
+1. The player meets or speaks with a character.
+2. The character offers a power selection.
+3. The player chooses a power from that character.
+4. The power modifies the player's combat abilities.
+5. The choice advances that character's route progress.
+6. Route progress unlocks stronger tiers or more powers.
+7. Later dialogue can reference the player's route progress.
 
 **Initial scope recommendation:**
-- A small number of characters.
+- A small cast of characters.
 - A small, authored power pool per character.
-- A simple route progression counter or equivalent.
-- A limited number of unlock tiers.
+- A simple route progress counter.
+- A small number of unlock tiers.
 - Clear prerequisites and readable power effects.
-- Persistence appropriate to the intended run / encounter structure.
+- Persistence matched to the run and encounter structure.
 
 **Scope guardrails:**
-- Do not build a huge boon catalogue.
+- Do not build a large boon catalogue.
 - Do not build a complex synergy graph for the first release.
-- Do not add a relationship/affinity simulation unless it is necessary.
-- Keep power effects compatible with the existing combat architecture.
+- Do not add a relationship or affinity simulator unless needed.
+- Keep power effects compatible with the existing combat system.
 
-**Acceptance criteria:** To be defined after the run/encounter persistence model and initial character roster are confirmed.
+**Acceptance criteria:** Define after confirming the run persistence model and initial character roster.
 
 ## Priority 4 — Multiple enemy types
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile`, and prefabs in `Assets/Prefabs/Enemies/`).
+**Current state:** Existing, EditMode-verified; PlayMode verification pending (`EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile`, and prefabs in `Assets/Prefabs/Enemies/`).
 
-**Design intent:** Add distinct enemy archetypes that create meaningfully different encounter situations.
+**Design intent:** Add distinct enemy archetypes that create different combat situations.
 
-**Architecture constraint:** Enemy population remains exclusively controlled by `EnemySpawner`. Each room's spawner is configured through that scene's Inspector.
+**Architecture constraint:** Only `EnemySpawner` controls enemy population. Configure each room's spawner in that scene's Inspector.
 
 **Scope guardrails:**
-- Prefer a small number of mechanically distinct archetypes over many cosmetic variants.
-- Reuse common health, damage, and other suitable shared infrastructure where practical.
-- New enemy types must be spawnable through the existing `EnemySpawner` architecture.
+- Prefer a few mechanically distinct archetypes over cosmetic variants.
+- Reuse shared health, damage, and movement systems where practical.
+- Spawn new enemy types only through `EnemySpawner`.
 
-**Acceptance criteria:** To be defined after enemy archetypes are selected.
+**Acceptance criteria:** Define after selecting the final enemy archetypes.
 
 ## Priority 5 — Better common enemy AI
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`Enemy.cs` upgraded with `EnemyAIState` (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`), `OverlapSphereNonAlloc` separation, and knockback resistance).
+**Current state:** Existing, EditMode-verified; PlayMode verification pending (`Enemy.cs` updated with `EnemyAIState` (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`), `OverlapSphereNonAlloc` separation, and knockback resistance).
 
-**Design intent:** Improve common-enemy behavior enough to create readable, engaging combat.
+**Design intent:** Improve common-enemy behavior to create readable, engaging combat.
 
 **Scope guardrails:**
-- Improve only behaviors that materially improve encounter quality.
-- Avoid building a generalized AI framework without a demonstrated need.
-- Keep behavior compatible with the existing enemy and spawning architecture.
+- Improve only behaviors that raise encounter quality.
+- Do not build a general AI framework without a clear need.
+- Keep AI behavior compatible with the existing enemy and spawner setup.
 
-**Acceptance criteria:** To be defined after the current AI is tested and its shortcomings are documented.
+**Acceptance criteria:** Define after testing the current AI and logging its gaps.
 
 ## Priority 6 — More sophisticated spawning algorithm
 
-**Current state:** Existing, EditMode-verified; in-Editor PlayMode verification pending (`EnemySpawner` + `SpawnPatternCalculator` supporting 7 patterns, mixed `WaveSpawnEntry` composition, and anti-overlap spacing).
+**Current state:** Existing, EditMode-verified; PlayMode verification pending (`EnemySpawner` + `SpawnPatternCalculator` supporting 7 patterns, mixed `WaveSpawnEntry` composition, and anti-overlap spacing).
 
 **Potential enhancements:**
-- Additional spawn geometries.
-- Support for different enemy types.
-- More expressive per-wave composition and configuration, if needed.
+- More spawn geometries.
+- Support for mixed enemy types.
+- More flexible per-wave setup if needed.
 
-**Architecture constraint:** `EnemySpawner` remains the sole authority for enemy population. Each room retains its own Inspector-configured spawner.
+**Architecture constraint:** `EnemySpawner` remains the sole authority for enemy population. Each room keeps its own Inspector-configured spawner.
 
 **Scope guardrails:**
-- Do not refactor to a centralized encounter database or introduce ScriptableObjects solely for architectural neatness.
-- Add only the spawning capabilities required by actual encounter designs.
-- Do not let spawning sophistication delay the boss or dialogue deliverables.
+- Do not refactor to a central encounter database or add ScriptableObjects just for neatness.
+- Add only the spawn features that actual encounters require.
+- Do not let spawner work delay boss or dialogue deliverables.
 
-**Acceptance criteria:** To be defined based on the final encounter designs.
+**Acceptance criteria:** Define from the final encounter designs.
 
 ## Backlog management rules
 
-- Preserve the priority ordering unless an explicit decision changes it.
-- Every feature must have a testable acceptance criterion before being called complete.
-- A feature can be reduced in scope without being silently redefined as complete.
-- Record changes to priority or release commitment in `decision-log.md`.
+- Keep this priority order unless an explicit decision changes it.
+- Give each feature a testable acceptance criterion before calling it complete.
+- You can reduce a feature's scope, but never silently redefine reduced scope as complete.
+- Record priority or scope changes in `decision-log.md`.

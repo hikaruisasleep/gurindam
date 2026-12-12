@@ -1,6 +1,6 @@
 # Decision Log
 
-Record decisions that materially affect architecture, feature scope, or the December submission. Newest entries go first.
+Record decisions that affect architecture, feature scope, or the December submission. Put newest entries first.
 
 ## 2026-12-13 — Use ASD-STE100-compatible English (~80/20) for agent and documentation work
 
@@ -10,67 +10,67 @@ Record decisions that materially affect architecture, feature scope, or the Dece
 
 **Governing rule:** Defined in [_shared/documentation-style.md](../../_shared/documentation-style.md) and routed from [AGENTS.md](../../AGENTS.md) and [_shared/CONTEXT.md](../../_shared/CONTEXT.md).
 
-**Rollout:** Existing documents are not rewritten yet; updates to existing documents await user confirmation.
+**Rollout:** Existing in-scope documentation is updated to match this standard (`docs/drafts/` remains unchanged).
 
 ## 2026-12-07 — Player hit reaction uses 3-stage blowback, Dash Ukemi tech, and major/minor damage threshold
 
-**Decision:** Player hit reactions distinguish between minor knockbacks and full 3-stage blowbacks (`Launch` → `Grounded/Knockdown` → `Getup/Recovery`) via `PlayerBlowback`, with a timed **Dash Ukemi** recovery.
+**Decision:** Player hit reactions separate minor knockbacks from full 3-stage blowbacks (`Launch` → `Grounded/Knockdown` → `Getup/Recovery`) through `PlayerBlowback`, with a timed **Dash Ukemi** recovery.
 
 **Design & implementation:**
-- **Major vs. minor hits:** Single hits dealing at least `blowbackDamageThreshold` (`20`) trigger an immediate 3-stage blowback (`MajorBlowback`); hits below threshold apply horizontal `MinorKnockback` and accumulate within `damageAccumulationWindow` (`4.5s`) to trigger `AccumulatedBlowback` once the threshold is reached.
-- **Dash Ukemi tech:** Pressing Dash within `0.15s` before or after landing from `Launch` bypasses `Grounded` and `Getup`, immediately executing an invulnerable recovery dash in the held input direction.
-- **5% Boss shockwave:** Reaching Cindaku's `5%` Final Standoff threshold triggers an immediate forced radial blowback (`ApplyFinalStandoffEntryKnockback`) to prevent parry spawn-camping.
+- **Major vs. minor hits:** Single hits that deal at least `blowbackDamageThreshold` (`20`) trigger an immediate 3-stage blowback (`MajorBlowback`). Smaller hits apply horizontal `MinorKnockback` and accumulate within `damageAccumulationWindow` (`4.5s`) to trigger `AccumulatedBlowback` at threshold.
+- **Dash Ukemi tech:** Pressing Dash within `0.15s` before or after landing from `Launch` skips `Grounded` and `Getup`, and runs an invulnerable recovery dash in the held input direction.
+- **5% Boss shockwave:** Reaching Cindaku's `5%` Final Standoff threshold triggers an immediate radial blowback (`ApplyFinalStandoffEntryKnockback`) to prevent parry spawn-camping.
 
 ## 2026-12-07 — Cindaku Boss Fight refactored to CindakuBoss facade, modular deterministic attacks, and multi-bar transitions
 
-**Decision:** Replace the fragmented `CindakuPhaseController` and `CindakuPhase1–3Sequencer` MonoBehaviours with a unified `CindakuBoss` facade (mirroring `Player.cs`) driving pure-C# deterministic `ICindakuAttack` modules and multi-bar phase transitions.
+**Decision:** Replace the fragmented `CindakuPhaseController` and `CindakuPhase1–3Sequencer` MonoBehaviours with one `CindakuBoss` facade (mirroring `Player.cs`) that drives deterministic `ICindakuAttack` modules and multi-bar phase transitions.
 
 **Implications:**
-- **Multi-bar transitions:** Reaching the `65%` (Phase 2) and `25%` (Phase 3) notches clamps staggered damage, forces the `1.2s` `Ancestral Repulse` wake-up, and enters an invulnerable `PhaseTransition` that restores full HP. Reaching `5%` (Final Standoff) enters without healing and repeats cleanly if dodged.
-- **Interactive Phantom Pack:** `PhantomPackAttack` spawns 3 orbiting `CindakuPhantom` entities (2 fake, 1 real); ranged hits destroy fakes, and hitting the real phantom despawns all fakes and triggers a parryable counter-lunge.
-- **Phase 3 dash scaling:** `DualityComboAttack`'s 3rd parryable body dash enforces a minimum dash distance (`10f`, dashing past closer players) and covers longer distances within the same fixed `activeDuration`.
+- **Multi-bar transitions:** Reaching `65%` (Phase 2) or `25%` (Phase 3) clamps staggered damage, forces the `1.2s` `Ancestral Repulse` wake-up, and enters an invulnerable `PhaseTransition` that restores full HP. Reaching `5%` (Final Standoff) enters without healing and repeats cleanly if dodged.
+- **Interactive Phantom Pack:** `PhantomPackAttack` spawns 3 orbiting `CindakuPhantom` entities (2 fake, 1 real). Ranged hits destroy fakes; hitting the real phantom despawns all fakes and triggers a parryable counter-lunge.
+- **Phase 3 dash scaling:** `DualityComboAttack`'s 3rd parryable body dash enforces a minimum dash distance (`10f`, dashing past closer players) and covers longer distances within the same `activeDuration`.
 
 ## 2026-11-18 — Character dialogue and power-ups are one connected design experience
 
-**Decision:** Dialogue and power-ups should work together, rather than being treated as unrelated features.
+**Decision:** Dialogue and power-ups work together as one connected feature, not two separate systems.
 
-**Design direction:** Inspired by Hades-style character conversations and Elysian Realm's repeated selection of a character's powers. There is one playable protagonist. Other characters provide powers. Repeatedly accepting a character's powers advances that character's route and unlocks stronger powers.
+**Design direction:** Inspired by Hades-style conversations and Elysian Realm's repeated selection of one character's powers. There is one playable protagonist. Other characters grant powers. Accepting powers from a character advances that character's route and unlocks stronger powers.
 
 **Implications:**
 - Character identity and authored dialogue matter.
-- Power acquisition advances route progression.
+- Power choices advance route progression.
 - Stronger powers unlock through repeated route investment.
-- Dialogue may acknowledge route progression and player choices.
+- Dialogue can acknowledge route progress and player choices.
 
-**Not decided:** Exact character roster, route thresholds, tier count, power count, persistence rules, and whether routes can be advanced concurrently.
+**Not decided:** Exact character roster, route thresholds, tier count, power count, persistence rules, and concurrent route advancement.
 
 ## 2026-11-18 — Enemy population is exclusively managed by EnemySpawner
 
-**Decision:** Enemy population must only be handled by the `EnemySpawner` script.
+**Decision:** Only `EnemySpawner` manages enemy population.
 
-**Current configuration:** Each standard encounter scene has its own `EnemySpawner`, configured through the Unity Inspector.
+**Current configuration:** Each standard encounter scene has its own `EnemySpawner`, configured in the Unity Inspector.
 
-**Implications:** New enemy types and spawning patterns must integrate with this architecture. Do not add parallel enemy-population mechanisms without an explicit decision.
+**Implications:** New enemy types and spawn patterns must integrate with `EnemySpawner`. Do not add parallel enemy-spawning systems without an explicit decision.
 
 ## 2026-11-18 — Five standard dungeons are single-room encounters
 
-**Decision / clarification:** A "dungeon" in the current project means one room for one encounter, not a multi-room level.
+**Decision / clarification:** A "dungeon" in this project means one room for one encounter, not a multi-room level.
 
-**Current content:** Five separate scenes use the same general template with different room layouts. A separate boss scene contains an empty colosseum environment.
+**Current content:** Five scenes share one room template with different layouts. A separate boss scene holds an empty colosseum environment.
 
-**Implications:** Track these as encounter rooms. Do not describe them as five complete multi-room dungeons.
+**Implications:** Track these scenes as encounter rooms. Do not describe them as multi-room dungeons.
 
 ## 2026-11-18 — Boss arena is environment-only
 
-**Decision / clarification:** The boss arena is currently an empty colosseum. There is no boss script, boss spawning mechanic, boss AI, or attack pattern.
+**Decision / clarification:** The boss arena is an empty colosseum with no boss script, spawn logic, AI, or attack pattern.
 
 **Academic constraint:** The professor requires an actual boss encounter.
 
-**Implications:** Boss implementation is required work, not a matter of merely populating the existing arena with an already implemented boss.
+**Implications:** Boss implementation is required work, not just placing an existing boss into the arena.
 
 ## 2026-11-18 — Preserve the supplied feature priority order
 
-**Decision:** The current outstanding-feature priority is:
+**Decision:** Keep this priority order for open features:
 1. Dialogue system for lore and cultural elements.
 2. Actual boss encounter.
 3. Power-up system.
@@ -78,20 +78,20 @@ Record decisions that materially affect architecture, feature scope, or the Dece
 5. Better common enemy AI.
 6. More sophisticated spawning algorithm.
 
-Reorder only through an explicit decision recorded here.
+Change this order only through a recorded decision.
 
 ## 2026-11-18 — Production documentation is separate from the aspirational GDD
 
-**Decision:** Keep the original GDD as a design reference. Use this production documentation to record implementation reality and the scope committed for the academic submission.
+**Decision:** Keep the original GDD as a design reference. Use these production docs to track implementation reality and the committed academic scope.
 
-**Rationale:** The GDD is acknowledged to be too ambitious for the remaining schedule. The production documents must not inherit every GDD feature as a release requirement.
+**Rationale:** The GDD is too large for the remaining schedule. Production docs must not inherit every GDD feature as a release requirement.
 
 ## Open decisions
 
-- Confirm the professor's complete acceptance criteria.
-- Confirm minimum required playable content and game-flow expectations.
+- Confirm the professor's full acceptance criteria.
+- Confirm minimum playable content and game-flow rules.
 - Define dialogue-system acceptance criteria and the initial character roster.
 - Define the first character routes and power tiers.
 - Define the minimum boss moveset and encounter flow.
 - Verify all five standard room scenes and their Inspector-configured spawners.
-- Verify scene transitions, start / failure / completion flow, and standalone build.
+- Verify scene transitions, start/failure/completion flow, and standalone builds.

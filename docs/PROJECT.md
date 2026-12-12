@@ -7,42 +7,42 @@
 
 ## Project identity
 
-Gurindam is a 3D action game with a Malay cultural theme. Its academic purpose includes designing the 3D assets needed for a Malay-culture-based game and developing a demonstrable game using the GDLC methodology.
+Gurindam is a 3D action game with a Malay cultural theme. Its academic goal is to build 3D assets for a Malay-culture game and deliver a demonstrable build using the GDLC methodology.
 
-The existing Game Design Document (GDD) describes a more ambitious action roguelite than the current production schedule can safely assume. The GDD is retained as a design reference; it is not, by itself, a commitment that every described feature will ship in the academic build.
+The original Game Design Document (GDD) describes a larger action-roguelite than the current schedule can support. Keep the GDD as a design reference; do not treat every GDD feature as a release requirement.
 
 ## Current production objective
 
-Deliver a complete, demonstrable game build by **2026-12-31**, meeting the professor's academic requirements. A boss encounter is explicitly required.
+Deliver a complete, playable build by **2026-12-31** that meets the professor's academic requirements. A boss encounter is required.
 
-The release scope must prioritize a coherent playable experience and the project's Malay cultural and narrative identity over breadth of systems or content.
+Prioritize a coherent playable loop and Malay cultural identity over system breadth.
 
 ## Core design direction
 
 - One playable protagonist.
-- Combat built around the existing melee and ranged combat foundations.
-- Encounter rooms are individual rooms, not multi-room dungeons.
-- Character dialogue and character-associated powers are intended to work together.
-- Repeatedly accepting powers from a character advances that character's route and unlocks stronger powers.
-- Cultural and lore delivery through character interactions is the highest-priority outstanding feature.
+- Combat built on the existing melee and ranged systems.
+- Encounter rooms are single rooms, not multi-room dungeons.
+- Character dialogue and character powers work together as one loop.
+- Accepting powers from a character advances that character's route and unlocks stronger powers.
+- Cultural and lore delivery through character interactions is the highest-priority open feature.
 
 ## Documentation authority
 
-Use the following hierarchy:
+Follow this hierarchy:
 
-1. `production/release-scope.md` defines what is required for the academic submission.
+1. `production/release-scope.md` defines what the academic submission requires.
 2. `production/project-status.md` records what is actually implemented.
-3. `production/feature-backlog.md` records outstanding work in priority order.
+3. `production/feature-backlog.md` lists open work in priority order.
 4. `production/decision-log.md` records scope and design decisions.
-5. The original GDD records the broader intended design and remains a reference, not an automatic release commitment.
+5. The original GDD remains a design reference, not an automatic release commitment.
 
 ## Status vocabulary
 
-- **Implemented:** present and verified to work.
-- **Incomplete:** implementation exists but does not yet meet its intended acceptance criteria.
-- **Unimplemented:** no functional implementation exists.
-- **Existing, verification pending:** an asset, scene, or component exists, but its complete functionality has not been verified.
-- **Deferred:** intentionally excluded from the December 2026 submission.
-- **Unknown:** not yet inspected or confirmed.
+- **Implemented:** Present and verified to work.
+- **Incomplete:** Implementation exists but does not meet acceptance criteria.
+- **Unimplemented:** No functional implementation exists.
+- **Existing, verification pending:** An asset, scene, or component exists, but its full behavior is not yet verified.
+- **Deferred:** Excluded from the December 2026 submission.
+- **Unknown:** Not yet inspected or confirmed.
 
-Never infer functional completion from the existence of an asset or scene.
+Never assume a feature works just because an asset or scene exists.
