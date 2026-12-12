@@ -7,15 +7,15 @@ produces: []
 
 # {process-name}
 
-{One sentence: the movement, not the nouns.}
+{Write one sentence that describes the action, not the nouns.}
 
 ## Input → Movement → Output
 
-{Three sentences.}
+{Write three short sentences.}
 
 ## Why this shape
 
-{What would break if the obvious shortcut existed.}
+{Explain what breaks if you take the obvious shortcut.}
 
 ## Steps
 

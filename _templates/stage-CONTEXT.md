@@ -1,24 +1,28 @@
 # {NN}_{stage-name} - {the job in five words}
 
-One job: {the single thing this stage does}.
+One job: {state the single task this stage performs}.
 
 ## Inputs
-- Working (this run): `../{prev-stage-folder}/output/{file}` (the previous folder's real name; renumbering the pipeline means editing this path)
+
+- Working (this run): `../{prev-stage-folder}/output/{file}` (Use the real folder name. Update this path if you renumber the pipeline.)
 - Reference (every run): `../../_shared/{rules-file}.md`
 - Reference (every run): `references/{stage-specific-guide}.md`
-- Example (optional): `examples/` (one real input and one good output from a run worth matching)
+- Example (optional): `examples/` (one real input and one good output to match)
 
-Do NOT load: {anything an eager agent would wrongly pull in: other stages' references, prior runs, the whole `_shared/` folder}.
+Do not load other stages' references, prior runs, or the full `_shared/` folder.
 
 ## Process
-1. If an input is missing or empty, stop and say which.
-2. {Transform, following the reference constraints. A step that is code names its command, run from the workspace root: Run `python _tools/{script}.py {args}`.}
-3. {Hard limits worth restating: length, count, format.}
+
+1. If an input is missing or empty, stop and report which input failed.
+2. {Transform the input and follow the reference rules. Name any command to run from the workspace root, such as `python _tools/{script}.py {args}`.}
+3. {Restate hard limits: length, count, and format.}
 
 ## Outputs
+
 - `{artifact}.md` -> `output/`
 
-{For a shelf of notes instead of a stage: the notes this folder holds and the sections each must carry, from `_meta/schema.md`.}
+{For a note shelf instead of a stage, list the notes in this folder and the required sections from `_meta/schema.md`.}
 
 ## Check
-{Who or what checks, as one concrete act: a person reads it aloud / `_tools/{script}.py` confirms the totals / a small model answers {question}. A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`. Edit the output in place; the next stage reads whatever is here.}
+
+{Name who or what checks the output as one concrete action: a person reads it aloud, `_tools/{script}.py` verifies totals, or a small model answers {question}. If a tool or agent checks it, write `check.md` beside the output with `pass` or `fail: <why>` on line 1. Edit the output in place because the next stage reads what is here.}

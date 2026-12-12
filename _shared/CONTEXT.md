@@ -2,7 +2,7 @@
 
 Stable, every-run rules for working on **The Origin of Gurindam**.
 
-Do NOT load all of `_shared/` at once. Load only the file matching your current task:
+Do not load all of `_shared/` at once. Load only the file that matches your task:
 
 | File | Load when |
 |---|---|

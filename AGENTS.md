@@ -14,7 +14,7 @@ Unity 6.2 (`6000.2.10f1` URP) 3D action-roguelite grounded in Malay cultural her
 | `_tools/` | Standard-library Python checks (`index.py`, `links.py`) |
 | `Assets/`, `Packages/`, `ProjectSettings/` | **Unity-owned** runtime, scenes, prefabs, and project settings (never restructured for ICM) |
 
-*Note:* Root `README.md`, `LICENSE`, `LICENSE-ASSETS`, and Unity's required directories remain at root by design.
+Root `README.md`, `LICENSE`, `LICENSE-ASSETS`, and Unity's required directories remain at root by design.
 
 ## Route by task
 

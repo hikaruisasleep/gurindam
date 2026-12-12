@@ -8,15 +8,15 @@ entity: {path to the owning file}
 
 # {Name}
 
-{One sentence. If the product word and the file/type name differ, say both.}
+{Write one sentence. If the product name and the file or type name differ, state both.}
 
 ## Why this shape
 
-{The load-bearing why, not a field tour.}
+{Explain the load-bearing design reason, not a field-by-field tour.}
 
 ## Shape
 
-- {keys, constraints, or owning files}
+- {List keys, constraints, or owning files.}
 
 Citations: `{path}:{line}`
 

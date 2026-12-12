@@ -1,6 +1,6 @@
 # The Origin of Gurindam — Workspace Context
 
-Navigate from [AGENTS.md](AGENTS.md) to the specific shelf your task needs; never load all of `_shared/`, `docs/`, or `map/` at once.
+Start at [AGENTS.md](AGENTS.md) and open only the shelf that your task needs. Do not load all of `_shared/`, `docs/`, or `map/` at once.
 
 ## Layers
 
