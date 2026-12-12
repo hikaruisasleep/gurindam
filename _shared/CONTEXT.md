@@ -11,3 +11,4 @@ Do NOT load all of `_shared/` at once. Load only the file matching your current 
 | [domain-rules.md](domain-rules.md) | working on gameplay, combat, saves, cultural lore, licensing, or LFS/vendor assets |
 | [git-workflow.md](git-workflow.md) | branching, committing, syncing, pushing, or writing an end-of-session report |
 | [agent-roles.md](agent-roles.md) | coordinating multiple agents, planning phases, or checking safety principles |
+| [documentation-style.md](documentation-style.md) | writing or updating documentation, agent files, plans, or reports (ASD-STE100 ~80/20 style) |

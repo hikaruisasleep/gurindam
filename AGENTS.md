@@ -7,7 +7,7 @@ Unity 6.2 (`6000.2.10f1` URP) 3D action-roguelite grounded in Malay cultural her
 | Folder | What it holds |
 |---|---|
 | [CONTEXT.md](CONTEXT.md) | L1 workspace router, authority hierarchy, and verification commands |
-| `_shared/` | L3 factory rules: Unity Editor, coding standards, domain rules, Git, agent roles |
+| `_shared/` | L3 factory rules: Unity Editor, coding standards, domain rules, Git, agent roles, documentation style |
 | `map/` | System map: verified edit graph of `Assets/` (`objects/`, `processes/`, `effects/`) |
 | `docs/` | Production status, release scope, backlog, decisions, user stories, and drafts |
 | `_templates/` | Blank ICM card and contract templates |
@@ -26,6 +26,7 @@ Unity 6.2 (`6000.2.10f1` URP) 3D action-roguelite grounded in Malay cultural her
 | working on combat, saves, lore, licensing, or LFS | [domain-rules.md](_shared/domain-rules.md) |
 | branching, committing, syncing, or reporting | [git-workflow.md](_shared/git-workflow.md) |
 | coordinating agents or planning phases | [agent-roles.md](_shared/agent-roles.md) |
+| writing or updating docs, plans, or agent files | [documentation-style.md](_shared/documentation-style.md) |
 | mapping impact or finding scripts/scenes | [map/AGENTS.md](map/AGENTS.md) |
 | checking scope, backlog, status, or user stories | [docs/CONTEXT.md](docs/CONTEXT.md) |
 
@@ -34,3 +35,7 @@ Unity 6.2 (`6000.2.10f1` URP) 3D action-roguelite grounded in Malay cultural her
 - Never hand-edit `.unity`, `.prefab`, `.asset`, or `.meta` files; use Unity Editor / Unity MCP.
 - Never run external C# compilers (`dotnet`, `msbuild`, `csc`) or unrequested `-batchmode` builds.
 - Never work directly on `main` or push non-`main` branches to `origin`.
+
+## Language convention
+
+Use ASD-STE100-compatible English (~80% STE-approved, ~20% modern English feel) for all agent-related and documentation-related work; see [_shared/documentation-style.md](_shared/documentation-style.md).

@@ -2,6 +2,16 @@
 
 Record decisions that materially affect architecture, feature scope, or the December submission. Newest entries go first.
 
+## 2026-12-13 — Use ASD-STE100-compatible English (~80/20) for agent and documentation work
+
+**Decision:** All agent-related and documentation-related work uses ASD-STE100-compatible English. Target about 80% STE-approved style and vocabulary with about 20% modern English feel. This is a soft target, not a strict compliance gate.
+
+**Scope & exceptions:** Applies to workspace governance, production and user-story docs, system map cards, templates, and agent outputs. Excludes in-game Malay cultural/lore text, code identifiers, verbatim quotes, and historical drafts (`docs/drafts/`).
+
+**Governing rule:** Defined in [_shared/documentation-style.md](../../_shared/documentation-style.md) and routed from [AGENTS.md](../../AGENTS.md) and [_shared/CONTEXT.md](../../_shared/CONTEXT.md).
+
+**Rollout:** Existing documents are not rewritten yet; updates to existing documents await user confirmation.
+
 ## 2026-12-07 — Player hit reaction uses 3-stage blowback, Dash Ukemi tech, and major/minor damage threshold
 
 **Decision:** Player hit reactions distinguish between minor knockbacks and full 3-stage blowbacks (`Launch` → `Grounded/Knockdown` → `Getup/Recovery`) via `PlayerBlowback`, with a timed **Dash Ukemi** recovery.
