@@ -15,5 +15,5 @@ MonoBehaviour:
   speakerId: kenanga_wangi
   displayName: Kenanga Wangi
   subtitle: THE PIERCING HORIZON
-  defaultPortrait: {fileID: 0}
+  defaultPortrait: {fileID: 21300000, guid: ea4bb36ca5145a342a3b2388a24e835b, type: 3}
   accentColor: {r: 0.88, g: 0.25, b: 0.48, a: 1}

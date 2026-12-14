@@ -15,5 +15,5 @@ MonoBehaviour:
   speakerId: kemuning_emas
   displayName: Kemuning Emas
   subtitle: THE FATAL THREAD
-  defaultPortrait: {fileID: 0}
+  defaultPortrait: {fileID: 21300000, guid: 12f091d049c206546982bfa3a60637c3, type: 3}
   accentColor: {r: 0.92, g: 0.72, b: 0.22, a: 1}
