@@ -34,7 +34,7 @@ Root `README.md`, `LICENSE`, `LICENSE-ASSETS`, and Unity's required directories 
 
 - Never hand-edit `.unity`, `.prefab`, `.asset`, or `.meta` files; use Unity Editor / Unity MCP.
 - Never run external C# compilers (`dotnet`, `msbuild`, `csc`) or unrequested `-batchmode` builds.
-- Never work directly on `main` or push non-`main` branches to `origin`.
+- Never work directly on `main` or `dev`; branch from `dev`, merge to `main` only on explicit user request, and do not push feature branches to `origin` without permission.
 
 ## Language convention
 
