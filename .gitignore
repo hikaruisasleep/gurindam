@@ -13,6 +13,8 @@
 
 # Local recovery backups (not part of the project)
 _preserved/
+Assets/_Recovery/
+Assets/_Recovery.meta
 
 # Unity crash / debug artifacts
 sysinfo.txt
