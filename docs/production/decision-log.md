@@ -2,6 +2,20 @@
 
 Record decisions that affect architecture, feature scope, or the December submission. Put newest entries first.
 
+## 2026-12-14 — Re-sort feature backlog after PlayMode verification of Priorities 1–6
+
+**Decision:** Move the six PlayMode-verified features into `Completed Backlog` and rank the eight remaining `Open Backlog` items by end-to-end game-loop criticality and dependencies:
+1. Proper save/load UI (`save-selection.unity`).
+2. Cindaku pre-fight dialogue (`Dungeon Boss.unity`).
+3. Victory screen (`Dungeon Boss.unity`).
+4. Game ending (post-Cindaku epilogue, completion recording, and return flow).
+5. Boon dialogue lines (all seven Puteri pools).
+6. Boon dialogue portraits (`Speaker_*.asset` sprites).
+7. Arena Puteri interactions (`Arena.unity`).
+8. Dialogue on Arena respawn (`PlayerDeathHandler` → `Arena.unity`).
+
+**Rationale:** Close the playable start-to-finish loop (save/load entry, boss intro, victory, and ending) before expanding boon dialogue assets and hub interactions.
+
 ## 2026-12-13 — Use ASD-STE100-compatible English (~80/20) for agent and documentation work
 
 **Decision:** All agent-related and documentation-related work uses ASD-STE100-compatible English. Target about 80% STE-approved style and vocabulary with about 20% modern English feel. This is a soft target, not a strict compliance gate.
