@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0a6bba56fe83b4c94ff02419ca2b34, type: 3}
+  m_Name: Seq_TanjungEmbun_Intro
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Dialogue.DialogueSequence
+  sequenceId: boon_tanjungembun_intro
+  pauseGameplay: 1
+  lines:
+  - speaker: {fileID: 11400000, guid: 1dbcc9552e9099a41b133f3a2c299c15, type: 2}
+    portraitOverride: {fileID: 0}
+    text: Breathe deeply, Scholar. Panic clouds judgment far faster than any enemy
+      blade.
+  - speaker: {fileID: 11400000, guid: 1dbcc9552e9099a41b133f3a2c299c15, type: 2}
+    portraitOverride: {fileID: 0}
+    text: I am Tanjung Embun. Let my calm ward turn aside harm and hold restless
+      foes in stillness.
+  minRouteCount: 0
+  playOnce: 0

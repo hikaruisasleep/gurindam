@@ -28,11 +28,13 @@ namespace Gurindam.Dialogue
         private int currentLineIndex;
         private Action onSequenceComplete;
         private bool didPauseTime;
+        private bool wasBlockedByOuterPause;
         private bool cursorWasVisible;
         private CursorLockMode previousCursorLockMode;
 
         public bool IsDialogueActive => activeSequence != null;
         public bool IsLineTyping { get; set; }
+        public int LastDialogueEndedFrame { get; private set; } = -1;
 
         public event Action<DialogueSequence> OnDialogueStarted;
         public event Action<DialogueSequence> OnDialogueEnded;
@@ -84,7 +86,25 @@ namespace Gurindam.Dialogue
 
         private void Update()
         {
-            if (!IsDialogueActive || !pollAdvanceKeys)
+            if (!IsDialogueActive)
+            {
+                wasBlockedByOuterPause = false;
+                return;
+            }
+
+            if (IsBlockedByOuterPause())
+            {
+                wasBlockedByOuterPause = true;
+                return;
+            }
+
+            if (wasBlockedByOuterPause)
+            {
+                wasBlockedByOuterPause = false;
+                return;
+            }
+
+            if (!pollAdvanceKeys)
             {
                 return;
             }
@@ -110,10 +130,30 @@ namespace Gurindam.Dialogue
 
         private void OnAdvanceActionPerformed(InputAction.CallbackContext context)
         {
-            if (IsDialogueActive)
+            if (!IsDialogueActive)
             {
-                AdvanceOrSkip();
+                return;
             }
+
+            if (IsBlockedByOuterPause())
+            {
+                wasBlockedByOuterPause = true;
+                return;
+            }
+
+            if (wasBlockedByOuterPause)
+            {
+                return;
+            }
+
+            AdvanceOrSkip();
+        }
+
+        private bool IsBlockedByOuterPause()
+        {
+            return didPauseTime
+                ? GameplayTimeController.ActivePauseCount > 1
+                : GameplayTimeController.HasActivePause;
         }
 
         /// <summary>
@@ -121,6 +161,12 @@ namespace Gurindam.Dialogue
         /// </summary>
         public void StartDialogue(DialogueSequence sequence, Action onComplete = null)
         {
+            if (IsDialogueActive)
+            {
+                Debug.LogWarning("[DialogueManager] StartDialogue called while dialogue is already active.", this);
+                return;
+            }
+
             if (sequence == null || sequence.Lines == null || sequence.Lines.Count == 0)
             {
                 onComplete?.Invoke();
@@ -131,6 +177,7 @@ namespace Gurindam.Dialogue
             currentLineIndex = 0;
             onSequenceComplete = onComplete;
             IsLineTyping = false;
+            wasBlockedByOuterPause = false;
 
             if (sequence.PauseGameplay)
             {
@@ -201,6 +248,8 @@ namespace Gurindam.Dialogue
             currentLineIndex = 0;
             onSequenceComplete = null;
             IsLineTyping = false;
+            wasBlockedByOuterPause = false;
+            LastDialogueEndedFrame = Time.frameCount;
 
             if (dialogueUI != null)
             {

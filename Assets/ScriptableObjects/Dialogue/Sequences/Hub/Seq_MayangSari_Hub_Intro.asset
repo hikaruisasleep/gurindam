@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0a6bba56fe83b4c94ff02419ca2b34, type: 3}
+  m_Name: Seq_MayangSari_Hub_Intro
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Dialogue.DialogueSequence
+  sequenceId: hub_mayangsari_intro
+  pauseGameplay: 1
+  lines:
+  - speaker: {fileID: 11400000, guid: d21db2b2c7331d043ab198cb5f276bbd, type: 2}
+    portraitOverride: {fileID: 0}
+    text: Rest a moment beneath this sanctuary's roof, Scholar. Every march into
+      the mist asks much of your spirit.
+  - speaker: {fileID: 11400000, guid: d21db2b2c7331d043ab198cb5f276bbd, type: 2}
+    portraitOverride: {fileID: 0}
+    text: My blessing endures beside you. Seek my mark in the halls ahead when you
+      need strength to withstand the storm.
+  minRouteCount: 0
+  playOnce: 0

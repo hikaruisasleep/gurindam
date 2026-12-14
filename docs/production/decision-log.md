@@ -2,6 +2,17 @@
 
 Record decisions that affect architecture, feature scope, or the December submission. Put newest entries first.
 
+## 2026-12-14 — Scope and architecture decisions for Boon dialogue, speaker portraits, and Arena Puteri NPCs
+
+**Decision:** Lock in reduced release scope and runtime architecture for Backlog Priorities 5, 6, and 7 ahead of the `2026-12-31` deadline:
+1. **Placeholder blank portraits (Priority 6):** Ship `8` clean 512x512 RGBA PNG placeholder portrait cards (`Assets/Art/UI/Portraits/Portrait_*.png`, Git LFS, `Sprite` import without mipmaps) wired to all `8` `Speaker_*.asset` files and `DialogueCanvas.prefab` (`preserveAspect = true`), keeping GUIDs stable for drop-in final art replacement later.
+2. **Lean English-only dialogue depth (Priorities 5 & 7):** Author `3` boon sequences per Puteri (`Intro` repeatable at `minRoute=0`, `Route1` at `minRoute=1`, `Route2` at `minRoute=3` = `21` boon sequences) and `1` repeatable hub sequence per Puteri (`Hub/Seq_<Puteri>_Hub_Intro.asset` with disjoint `hub_*` IDs = `7` hub sequences) in English only (keeping proper character and cultural names; no Malay couplets or pantun).
+3. **Unified `F` interact keybinding and HUD prompt:** Bind both `BoonOrb` and `HubInteractionController` to `F` + Gamepad South (aligned with `InputSystem_Actions.inputactions` `Player/Interact`, avoiding collision with `E` = `Player/Skill`). Display hub prompts in a dedicated `InteractionPromptCanvas.prefab` bottom-center pill raised above the Health Bar (`anchoredPosition.y = 140`).
+4. **Static `.blend` NPC poses:** Reference existing `Assets/Art/Characters/NPC_7 PUTRI/*/*.blend` assets as-is in `NPC_Puteri_*.prefab` with smooth yaw-turn toward the player on interaction; skip hub animations and `.fbx` conversion for December.
+5. **Single `BoonOrbSpawner` on `EnemySpawner` and isolated `BoonManager` child:** Keep `BoonOrbSpawner` exclusively on each Dungeon scene's `EnemySpawner` (`Dungeon 1`–`5.unity`, never duplicated on `Game Manager.prefab`). Move `BoonManager` (`DontDestroyOnLoad` singleton) off `Game Manager.prefab` root onto a dedicated `"BoonManager"` child GameObject so `BoonManager.Awake()` deduplication never destroys `EnemySpawner`, `PlayerDeathHandler`, or `PauseMenuManager` across dungeon transitions.
+
+**Rationale:** Delivers the complete Puteri Tujuh dialogue, portrait, and sanctuary hub loop cleanly before `2026-12-31` while reserving schedule margin for remaining critical-path items (save/load UI, Cindaku pre-fight intro, victory screen, and game ending) and preventing duplicate orb spawns or `DontDestroyOnLoad` teardown regressions.
+
 ## 2026-12-14 — Re-sort feature backlog after PlayMode verification of Priorities 1–6
 
 **Decision:** Move the six PlayMode-verified features into `Completed Backlog` and rank the eight remaining `Open Backlog` items by end-to-end game-loop criticality and dependencies:
