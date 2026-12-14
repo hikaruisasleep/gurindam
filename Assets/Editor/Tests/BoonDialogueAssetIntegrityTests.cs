@@ -152,7 +152,10 @@ namespace Gurindam.Tests.EditMode
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameManagerPrefabPath);
             Assert.IsNotNull(prefab, $"Missing prefab at '{GameManagerPrefabPath}'.");
-            Assert.IsNotNull(prefab.GetComponentInChildren<BoonManager>(true), "Game Manager.prefab must carry BoonManager.");
+            Assert.IsNull(prefab.GetComponent<BoonManager>(), "Game Manager.prefab root must NOT carry BoonManager (must live on a dedicated child GameObject).");
+            BoonManager childBoonManager = prefab.GetComponentInChildren<BoonManager>(true);
+            Assert.IsNotNull(childBoonManager, "Game Manager.prefab must carry BoonManager on a child GameObject.");
+            Assert.AreNotSame(prefab, childBoonManager.gameObject, "BoonManager must live on a dedicated child GameObject of Game Manager.prefab.");
             Assert.IsNull(prefab.GetComponentInChildren<BoonOrbSpawner>(true), "Game Manager.prefab must NOT carry a duplicate BoonOrbSpawner.");
         }
 
@@ -179,17 +182,21 @@ namespace Gurindam.Tests.EditMode
                 {
                     var enemySpawners = new List<EnemySpawner>();
                     var orbSpawners = new List<BoonOrbSpawner>();
+                    var boonManagers = new List<BoonManager>();
                     GameObject[] roots = scene.GetRootGameObjects();
                     for (int r = 0; r < roots.Length; r++)
                     {
                         enemySpawners.AddRange(roots[r].GetComponentsInChildren<EnemySpawner>(true));
                         orbSpawners.AddRange(roots[r].GetComponentsInChildren<BoonOrbSpawner>(true));
+                        boonManagers.AddRange(roots[r].GetComponentsInChildren<BoonManager>(true));
                     }
 
                     Assert.AreEqual(1, enemySpawners.Count, $"Expected 1 EnemySpawner in '{scenePath}'.");
                     Assert.AreEqual(1, orbSpawners.Count, $"Expected exactly 1 BoonOrbSpawner in '{scenePath}'.");
                     Assert.AreSame(enemySpawners[0].gameObject, orbSpawners[0].gameObject, $"BoonOrbSpawner must live on EnemySpawner in '{scenePath}'.");
-                    Assert.IsNull(enemySpawners[0].GetComponent<BoonManager>(), $"EnemySpawner must NOT carry BoonManager in '{scenePath}'.");
+                    Assert.IsNull(enemySpawners[0].GetComponent<BoonManager>(), $"EnemySpawner root must NOT carry BoonManager in '{scenePath}'.");
+                    Assert.AreEqual(1, boonManagers.Count, $"Expected exactly 1 BoonManager in '{scenePath}'.");
+                    Assert.AreNotSame(enemySpawners[0].gameObject, boonManagers[0].gameObject, $"BoonManager must live on its own child GameObject, not EnemySpawner root, in '{scenePath}'.");
 
                     SerializedObject so = new SerializedObject(orbSpawners[0]);
                     SerializedProperty poolsProp = so.FindProperty("princessDialogues");

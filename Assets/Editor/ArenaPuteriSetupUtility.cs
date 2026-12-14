@@ -317,7 +317,7 @@ namespace Gurindam.EditorTools
                 rootRect.anchorMin = new Vector2(0.5f, 0f);
                 rootRect.anchorMax = new Vector2(0.5f, 0f);
                 rootRect.pivot = new Vector2(0.5f, 0f);
-                rootRect.anchoredPosition = new Vector2(0f, 96f);
+                rootRect.anchoredPosition = new Vector2(0f, 140f);
                 rootRect.sizeDelta = new Vector2(460f, 64f);
 
                 CanvasGroup canvasGroup = promptRoot.AddComponent<CanvasGroup>();

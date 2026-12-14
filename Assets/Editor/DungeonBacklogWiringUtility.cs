@@ -181,9 +181,50 @@ namespace Gurindam.EditorTools
             bool modified = false;
             try
             {
-                if (gmContents.GetComponent<BoonManager>() == null)
+                // Keep DontDestroyOnLoad BoonManager off Game Manager root (which also hosts EnemySpawner).
+                BoonManager[] rootBoonManagers = gmContents.GetComponents<BoonManager>();
+                for (int i = 0; i < rootBoonManagers.Length; i++)
                 {
-                    gmContents.AddComponent<BoonManager>();
+                    if (rootBoonManagers[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(rootBoonManagers[i], true);
+                        modified = true;
+                    }
+                }
+
+                // Ensure a dedicated child GameObject named "BoonManager" hosts BoonManager.
+                BoonManager childBoonManager = null;
+                BoonManager[] childBoonManagers = gmContents.GetComponentsInChildren<BoonManager>(true);
+                for (int i = 0; i < childBoonManagers.Length; i++)
+                {
+                    if (childBoonManagers[i] != null && childBoonManagers[i].gameObject != gmContents)
+                    {
+                        if (childBoonManager == null)
+                        {
+                            childBoonManager = childBoonManagers[i];
+                        }
+                        else
+                        {
+                            UnityEngine.Object.DestroyImmediate(childBoonManagers[i], true);
+                            modified = true;
+                        }
+                    }
+                }
+
+                if (childBoonManager == null)
+                {
+                    Transform existingChild = gmContents.transform.Find("BoonManager");
+                    GameObject childGo = existingChild != null ? existingChild.gameObject : new GameObject("BoonManager");
+                    if (existingChild == null)
+                    {
+                        childGo.transform.SetParent(gmContents.transform, false);
+                    }
+                    childGo.AddComponent<BoonManager>();
+                    modified = true;
+                }
+                else if (childBoonManager.gameObject.name != "BoonManager")
+                {
+                    childBoonManager.gameObject.name = "BoonManager";
                     modified = true;
                 }
 
@@ -240,17 +281,31 @@ namespace Gurindam.EditorTools
                 }
             }
 
+            BoonManager sceneBoonManager = UnityEngine.Object.FindFirstObjectByType<BoonManager>(FindObjectsInactive.Include);
+            if (sceneBoonManager == null)
+            {
+                Debug.LogError($"[DungeonBacklogWiringUtility] No BoonManager found in '{scenePath}' after wiring; ensure Game Manager.prefab child 'BoonManager' is present.");
+            }
+            else if (sceneBoonManager.gameObject == spawner.gameObject)
+            {
+                Debug.LogError($"[DungeonBacklogWiringUtility] BoonManager is still on EnemySpawner root in '{scenePath}'.");
+            }
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
 
         private static void EnsureBoonOrbSpawnerOnEnemySpawner(EnemySpawner spawner)
         {
-            // Keep DontDestroyOnLoad BoonManager off EnemySpawner so singleton deduplication never destroys EnemySpawner.
-            BoonManager strayBoonManager = spawner.GetComponent<BoonManager>();
-            if (strayBoonManager != null)
+            // Keep DontDestroyOnLoad BoonManager off EnemySpawner root (never touching its child "BoonManager").
+            BoonManager[] strayRootBoonManagers = spawner.GetComponents<BoonManager>();
+            for (int i = 0; i < strayRootBoonManagers.Length; i++)
             {
-                Undo.DestroyObjectImmediate(strayBoonManager);
+                BoonManager stray = strayRootBoonManagers[i];
+                if (stray != null && (!PrefabUtility.IsPartOfPrefabInstance(stray) || PrefabUtility.IsAddedComponentOverride(stray)))
+                {
+                    Undo.DestroyObjectImmediate(stray);
+                }
             }
 
             BoonOrbSpawner orbSpawner = spawner.GetComponent<BoonOrbSpawner>();
