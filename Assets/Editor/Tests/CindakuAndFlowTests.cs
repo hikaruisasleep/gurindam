@@ -407,6 +407,58 @@ namespace Gurindam.Tests.EditMode
         }
 
         [Test]
+        public void SceneDoor_AutoUnlocksWhenEnemySpawnerCompletesAllWaves_AndUnsubscribesOnDisable()
+        {
+            var spawnerGo = Track(new GameObject("EnemySpawner"));
+            var spawner = spawnerGo.AddComponent<EnemySpawner>();
+
+            var doorGo = Track(new GameObject("SceneDoor_Auto"));
+            var col = doorGo.AddComponent<BoxCollider>();
+            var visualGo = Track(new GameObject("DoorVisual_Auto"));
+
+            var door = doorGo.AddComponent<SceneDoor>();
+            var so = new SerializedObject(door);
+            so.FindProperty("startLocked").boolValue = true;
+            var visualsProp = so.FindProperty("showWhenUnlocked");
+            visualsProp.arraySize = 1;
+            visualsProp.GetArrayElementAtIndex(0).objectReferenceValue = visualGo;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            InvokePrivate(door, "Awake");
+            InvokePrivate(door, "OnEnable");
+
+            Assert.IsFalse(col.enabled);
+            Assert.IsFalse(visualGo.activeSelf);
+
+            spawner.onAllWavesCompleted.Invoke();
+
+            Assert.IsTrue(col.enabled);
+            Assert.IsTrue(visualGo.activeSelf);
+
+            // Second door unsubscribes on OnDisable and stays locked when event fires
+            var door2Go = Track(new GameObject("SceneDoor_Disabled"));
+            var col2 = door2Go.AddComponent<BoxCollider>();
+            var visual2Go = Track(new GameObject("DoorVisual_Disabled"));
+
+            var door2 = door2Go.AddComponent<SceneDoor>();
+            var so2 = new SerializedObject(door2);
+            so2.FindProperty("startLocked").boolValue = true;
+            var visuals2Prop = so2.FindProperty("showWhenUnlocked");
+            visuals2Prop.arraySize = 1;
+            visuals2Prop.GetArrayElementAtIndex(0).objectReferenceValue = visual2Go;
+            so2.ApplyModifiedPropertiesWithoutUndo();
+
+            InvokePrivate(door2, "Awake");
+            InvokePrivate(door2, "OnEnable");
+            InvokePrivate(door2, "OnDisable");
+
+            spawner.onAllWavesCompleted.Invoke();
+
+            Assert.IsFalse(col2.enabled);
+            Assert.IsFalse(visual2Go.activeSelf);
+        }
+
+        [Test]
         public void PlayerHealthBar_UpdateHealthBar_ComputesRatioAndGuardsZeroOrNegativeMaxHealth()
         {
             var barGo = Track(new GameObject("PlayerHealthBar"));

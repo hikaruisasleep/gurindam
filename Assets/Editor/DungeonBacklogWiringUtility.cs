@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using Gurindam.Boons;
 using Gurindam.Dialogue;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 namespace Gurindam.EditorTools
@@ -51,6 +53,44 @@ namespace Gurindam.EditorTools
                 Name = name;
                 Pattern = pattern;
                 Entries = entries;
+            }
+        }
+
+        private static readonly string[] DungeonScenePaths =
+        {
+            "Assets/Scenes/Dungeon/Dungeon 1.unity",
+            "Assets/Scenes/Dungeon/Dungeon 2.unity",
+            "Assets/Scenes/Dungeon/Dungeon 3.unity",
+            "Assets/Scenes/Dungeon/Dungeon 4.unity",
+            "Assets/Scenes/Dungeon/Dungeon 5.unity"
+        };
+
+        [MenuItem("Gurindam/Dungeon/Repair SceneDoor Event Wiring")]
+        public static void RepairAllDungeonDoorEvents()
+        {
+            string originalScene = SceneManager.GetActiveScene().path;
+            try
+            {
+                for (int i = 0; i < DungeonScenePaths.Length; i++)
+                {
+                    Scene scene = EditorSceneManager.OpenScene(DungeonScenePaths[i], OpenSceneMode.Single);
+                    EnemySpawner spawner = Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
+                    if (RepairSceneDoorEventWiring(spawner))
+                    {
+                        EditorSceneManager.MarkSceneDirty(scene);
+                        EditorSceneManager.SaveScene(scene);
+                    }
+                }
+
+                AssetDatabase.SaveAssets();
+                Debug.Log("[DungeonBacklogWiringUtility] Repaired EnemySpawner.onAllWavesCompleted -> SceneDoor.Unlock across Dungeons 1-5.");
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(originalScene))
+                {
+                    EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
+                }
             }
         }
 
@@ -162,6 +202,7 @@ namespace Gurindam.EditorTools
                 }
                 WireBoonOrbSpawner(orbSpawner);
                 ConfigureEnemySpawnerWaves(spawner, waveSpecs);
+                RepairSceneDoorEventWiring(spawner);
                 EditorUtility.SetDirty(spawner.gameObject);
             }
 
@@ -288,6 +329,36 @@ namespace Gurindam.EditorTools
 
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(spawner);
+        }
+
+        private static bool RepairSceneDoorEventWiring(EnemySpawner spawner)
+        {
+            SceneDoor door = Object.FindFirstObjectByType<SceneDoor>(FindObjectsInactive.Include);
+            if (spawner == null || door == null)
+            {
+                return false;
+            }
+
+            if (spawner.onAllWavesCompleted == null)
+            {
+                spawner.onAllWavesCompleted = new UnityEvent();
+            }
+
+            for (int i = spawner.onAllWavesCompleted.GetPersistentEventCount() - 1; i >= 0; i--)
+            {
+                Object target = spawner.onAllWavesCompleted.GetPersistentTarget(i);
+                string methodName = spawner.onAllWavesCompleted.GetPersistentMethodName(i);
+                if (methodName == nameof(SceneDoor.Unlock) &&
+                    (target == null || target == door.gameObject || target == door))
+                {
+                    UnityEventTools.RemovePersistentListener(spawner.onAllWavesCompleted, i);
+                }
+            }
+
+            UnityEventTools.AddVoidPersistentListener(spawner.onAllWavesCompleted, door.Unlock);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(spawner);
+            EditorUtility.SetDirty(spawner);
+            return true;
         }
     }
 }
