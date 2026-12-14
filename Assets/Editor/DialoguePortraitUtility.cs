@@ -24,7 +24,8 @@ namespace Gurindam.EditorTools
             "CempakaIndah",
             "TanjungEmbun",
             "KemuningEmas",
-            "Cindaku"
+            "Cindaku",
+            "Placeholder"
         };
 
         [MenuItem("Gurindam/Dialogue/Configure & Wire Speaker Portraits")]

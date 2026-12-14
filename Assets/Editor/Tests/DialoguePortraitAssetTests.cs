@@ -25,7 +25,8 @@ namespace Gurindam.Tests.EditMode
             "CempakaIndah",
             "TanjungEmbun",
             "KemuningEmas",
-            "Cindaku"
+            "Cindaku",
+            "Placeholder"
         };
 
         private readonly List<Object> createdObjects = new List<Object>();

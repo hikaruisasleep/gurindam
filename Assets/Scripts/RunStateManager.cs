@@ -22,6 +22,7 @@ public class RunStateManager : MonoBehaviour
     private float savedCurrentHealth;
     private bool savedShieldReady;
     private float savedShieldRefreshTimer;
+    private bool pendingArenaRespawnDialogue;
 
     public bool HasSavedHealthState => hasSavedHealthState;
 
@@ -80,11 +81,27 @@ public class RunStateManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == LoadSceneMode.Single && IsResetScene(scene.name))
+        if (mode != LoadSceneMode.Single)
+        {
+            return;
+        }
+
+        if (IsMenuScene(scene.name))
+        {
+            pendingArenaRespawnDialogue = false;
+        }
+
+        if (IsResetScene(scene.name))
         {
             ResetRunState();
             Gurindam.Boons.BoonManager.Instance?.ClearRunBoons();
         }
+    }
+
+    private static bool IsMenuScene(string sceneName)
+    {
+        return string.Equals(sceneName, "mainmenu", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(sceneName, "save-selection", StringComparison.OrdinalIgnoreCase);
     }
 
     public static bool IsResetScene(string sceneName)
@@ -107,6 +124,11 @@ public class RunStateManager : MonoBehaviour
 
     public static void PrepareForSceneTransition(string targetSceneName, PlayerHealth playerHealth)
     {
+        if (IsMenuScene(targetSceneName))
+        {
+            ClearPendingArenaRespawnDialogue();
+        }
+
         if (IsResetScene(targetSceneName))
         {
             Instance?.ResetRunState();
@@ -158,5 +180,33 @@ public class RunStateManager : MonoBehaviour
         savedCurrentHealth = 0f;
         savedShieldReady = false;
         savedShieldRefreshTimer = 0f;
+    }
+
+    public static void MarkPendingArenaRespawnDialogue()
+    {
+        RunStateManager manager = Instance != null ? Instance : EnsureInstance();
+        if (manager != null)
+        {
+            manager.pendingArenaRespawnDialogue = true;
+        }
+    }
+
+    public static bool ConsumePendingArenaRespawnDialogue()
+    {
+        if (Instance == null || !Instance.pendingArenaRespawnDialogue)
+        {
+            return false;
+        }
+
+        Instance.pendingArenaRespawnDialogue = false;
+        return true;
+    }
+
+    public static void ClearPendingArenaRespawnDialogue()
+    {
+        if (Instance != null)
+        {
+            Instance.pendingArenaRespawnDialogue = false;
+        }
     }
 }
