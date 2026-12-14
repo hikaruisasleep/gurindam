@@ -67,54 +67,9 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 **Acceptance criteria:** After defeating Cindaku and continuing past the victory state, the ending sequence plays to completion, saves run-clear progress, and returns cleanly to the menu or hub.
 
-### Priority 5 — Boon dialogue lines
+### Priority 5 — Dialogue on Arena respawn
 
-**Current state:** Planned (`Seq_*.asset` sequences exist only for `MayangSari`, `MelurSari`, `KenangaWangi`, and `Cindaku`; `BungaPurnama`, `CempakaIndah`, `TanjungEmbun`, and `KemuningEmas` have no sequences yet).
-
-**Required work areas:**
-- Author `DialogueSequence` (`Seq_*.asset`) lines for `BungaPurnama`, `CempakaIndah`, `TanjungEmbun`, and `KemuningEmas`.
-- Expand route-tier follow-up sequences for `MayangSari`, `MelurSari`, and `KenangaWangi`.
-- Wire all seven Puteri pools into `BoonOrbSpawner.princessDialogues`.
-
-**Scope guardrails:**
-- Keep each sequence concise and authored by hand; do not add procedural dialogue generation.
-- Match each Puteri's cultural identity and boon theme.
-
-**Acceptance criteria:** Every Puteri `BoonOrb` plays an authored dialogue sequence before opening `BoonSelectionUI`, and later route tiers select progression-specific lines.
-
-### Priority 6 — Boon dialogue portraits
-
-**Current state:** Planned (`Speaker_*.asset` files exist in `Assets/ScriptableObjects/Dialogue/Speakers/`, and `DialogueUI` has `portraitImage`, but speaker portrait sprites need creation and assignment).
-
-**Required work areas:**
-- Prepare portrait sprite assets for all seven Puteri and Cindaku.
-- Assign each portrait sprite to its `Assets/ScriptableObjects/Dialogue/Speakers/Speaker_*.asset`.
-- Verify aspect ratio, framing, and `DialogueUI.portraitImage` display across dialogue lines.
-
-**Scope guardrails:**
-- Reuse existing `DialogueUI.portraitImage` and `DialogueSpeaker` fields without changing the dialogue schema.
-- One base portrait per speaker is sufficient unless emotional variants are explicitly needed.
-
-**Acceptance criteria:** Every dialogue line displays the matching character portrait in `DialogueUI` without distortion or missing-sprite blanks.
-
-### Priority 7 — Arena Puteri interactions
-
-**Current state:** Planned (`NPC_7 PUTRI` character models exist in `Assets/Art/Characters/NPC_7 PUTRI/`, but interactive NPCs and `DialogueCanvas` are not placed in `Arena.unity`).
-
-**Required work areas:**
-- Place and wire interactive Puteri NPCs in `Arena.unity` using `Assets/Art/Characters/NPC_7 PUTRI/`.
-- Add proximity interaction triggers and prompts that call `DialogueManager` / `DialogueUI`.
-- Select sequences by route progress and seen state via `DialogueSequenceSelector` and `SaveProfileData`.
-
-**Scope guardrails:**
-- Reuse `DialogueManager`, `DialogueUI`, and `DialogueSequenceSelector` without building a separate hub dialogue system.
-- Keep hub interactions focused on conversation and route continuity rather than full vendor menus.
-
-**Acceptance criteria:** The player approaches a Puteri in `Arena.unity`, starts a conversation, advances all lines, and sees seen-dialogue state persist across runs.
-
-### Priority 8 — Dialogue on Arena respawn
-
-**Current state:** Planned (`PlayerDeathHandler` reloads `Arena.unity`, and `DialogueCanvas` is not yet wired to trigger a post-death respawn sequence).
+**Current state:** Planned (`PlayerDeathHandler` reloads `Arena.unity` and `DialogueCanvas.prefab` is now present in `Arena.unity`, but no post-death respawn trigger or sequence is wired yet).
 
 **Required work areas:**
 - Track post-death return state in `RunStateManager` or `SaveProfileData` when `PlayerDeathHandler` transitions back to `Arena.unity`.
@@ -252,6 +207,30 @@ There is one playable protagonist. Other characters grant powers. Accepting powe
 - Do not let spawner work delay boss or dialogue deliverables.
 
 **Acceptance criteria:** Define from the final encounter designs.
+
+### Completed 7 — Boon dialogue lines (approved lean scope)
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`21` English-only `Seq_<Puteri>_*.asset` files — `3` per Puteri: `Intro` repeatable fallback at `minRoute=0`, `Route1` at `minRoute=1`, `Route2` at `minRoute=3` — authored via `PuteriBoonDialogueAuthoringUtility`, wired into `EnemySpawner.BoonOrbSpawner` across `Dungeon 1`–`5.unity` via `DungeonBacklogWiringUtility`, `BoonOrb` unified on `F` + Gamepad South, `BoonManager` isolated on a dedicated child GameObject of `Game Manager.prefab`, and verified by `BoonDialogueAssetIntegrityTests` + `Dungeon 1.unity` PlayMode).
+
+**Approved scope note:** Reduced to lean `3` sequences per Puteri in English only (keeping proper names, without Malay couplets or Tier 3 / separate repeat assets) per the `2026-12-14` scope decision in [decision-log.md](decision-log.md).
+
+**Acceptance criteria:** Every Puteri `BoonOrb` plays an authored dialogue sequence before `BoonSelectionUI` opens, and route tiers `0`, `1`, and `3` select progression-specific lines without returning `null`.
+
+### Completed 8 — Boon dialogue portraits (approved placeholder scope)
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`8` placeholder blank 512x512 RGBA PNG sprites in `Assets/Art/UI/Portraits/Portrait_*.png` tracked via Git LFS, configured as `Sprite` without mipmaps and wired to all `8` `Speaker_*.asset` files via `DialoguePortraitUtility`, `DialogueCanvas.prefab` + `DialogueUI.Awake()` enforce `preserveAspect = true`, verified by `DialoguePortraitAssetTests` + `Arena.unity` / `Dungeon 1.unity` PlayMode screenshots).
+
+**Approved scope note:** Uses clean dark-parchment/gold-bordered placeholder blank portrait cards ready for drop-in art replacement later (preserving `.meta` GUIDs) per the `2026-12-14` scope decision in [decision-log.md](decision-log.md). Final character artwork remains a Track B art swap.
+
+**Acceptance criteria:** Every dialogue line displays its speaker's assigned portrait sprite in `DialogueUI` with `preserveAspect = true`, no distortion, and no missing-sprite blanks.
+
+### Completed 9 — Arena Puteri interactions (approved lean hub scope)
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`7` `NPC_Puteri_*.prefab` assets using existing `.blend` models placed in `Arena.unity` under `PuteriTujuh_NPCs`, `7` English-only hub sequences in `Assets/ScriptableObjects/Dialogue/Sequences/Hub/Seq_<Puteri>_Hub_Intro.asset` with disjoint `hub_*` IDs, `PuteriNpcInteractable` + `HubInteractionController` + `InteractionPromptUI` in `InteractionPromptCanvas.prefab` using `F` + Gamepad South, `DialogueCanvas.prefab` added to `Arena.unity`, plus `DialogueManager` re-entry / stacked-pause 1-frame grace guard and `Player.CancelActiveCombatForModal()`, verified by `ArenaPuteriInteractionTests` + `Arena.unity` PlayMode).
+
+**Approved scope note:** Uses `1` repeatable English hub sequence per Puteri and static `.blend` poses with smooth yaw-turn toward the player (no hub animations or `.fbx` conversion) per the `2026-12-14` scope decision in [decision-log.md](decision-log.md).
+
+**Acceptance criteria:** The player approaches any of the seven Puteri in `Arena.unity`, sees the `[F]` prompt above the HUD, plays and advances the hub conversation with portrait display and pause protection, and persists seen state cleanly across saves.
 
 ## Backlog management rules
 

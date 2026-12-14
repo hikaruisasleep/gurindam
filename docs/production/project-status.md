@@ -1,7 +1,7 @@
 # Project Status
 
 > **Last updated:** 2026-12-14  
-> **Confidence:** EditMode-verified (126/126) and in-Editor PlayMode-verified (`test/playmode-backlog-verification`).
+> **Confidence:** EditMode-verified (140/140) and in-Editor PlayMode-verified (`feat/puteri-dialogue-portraits-arena`).
 
 ## 1. Project snapshot
 
@@ -14,12 +14,14 @@
 | Common enemy | `Enemy` AI state machine (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`) with separation | Implemented; EditMode & PlayMode-verified |
 | Multiple enemy types | `EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile` + prefabs in `Assets/Prefabs/Enemies/` | Implemented; EditMode & PlayMode-verified |
 | Enemy spawning | `EnemySpawner` + `SpawnPatternCalculator` (7 patterns, mixed `WaveSpawnEntry` composition, anti-overlap) wired across `Dungeon 1`–`5` | Implemented; EditMode & PlayMode-verified |
-| Standard encounter rooms | Five scenes (`Dungeon 1`–`5`) wired with `EnemySpawner`, `SceneDoor` (`Door_To_X`), `BoonOrbSpawner`, `DialogueCanvas`, `BoonSelectionCanvas`, and `GOver` | Implemented; PlayMode-verified |
+| Standard encounter rooms | Five scenes (`Dungeon 1`–`5`) wired with `EnemySpawner`, `SceneDoor` (`Door_To_X`), `EnemySpawner`-owned `BoonOrbSpawner` (all 7 Puteri pools), child `BoonManager` on `Game Manager.prefab`, `DialogueCanvas`, `BoonSelectionCanvas`, and `GOver` | Implemented; EditMode & PlayMode-verified |
 | Boss arena (`Dungeon Boss.unity`) | Scene wired with `CindakuBoss`, `CindakuSpawner`, `BossHealthBar`, `CindakuArenaContext`, `CindakuModel` + `Cindaku.controller`, `DialogueCanvas`, and `PlayerBoonRuntime` | Implemented; EditMode & PlayMode-verified |
 | Boss implementation | `CindakuBoss` facade + `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `CindakuAnimatorController`, `TelegraphHitboxSpawner`, and modular `Attacks/*` in `Assets/Scripts/Boss/Cindaku/` | Implemented; EditMode & PlayMode-verified |
 | Save / profile system | `SaveManager`, `SaveProfileData` (including dialogue/route tracking), `SaveProfileStorage` + `SaveSystemTests.cs` | Implemented; EditMode-verified; PlayMode scene boot verified (`save-selection`) |
-| Character dialogue | `DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `Speaker_*.asset`, and `Seq_*.asset` sequences wired into Dungeons 1–5 & Boss | Implemented; EditMode & PlayMode-verified |
-| Character-associated power-ups | Puteri Tujuh `BoonManager`, `BoonOrbSpawner` (dialogue-before-boon), `BoonSelectionUI` (route tier unlocking), `PlayerBoonRuntime` wired into Dungeons 1–5 | Implemented; EditMode & PlayMode-verified |
+| Character dialogue | `DialogueManager` (re-entry & stacked-pause grace guards), `DialogueUI`, `DialogueSequenceSelector`, `8` `Speaker_*.asset`, `21` Lean English Puteri boon `Seq_*.asset`, `7` `Hub/Seq_*_Hub_Intro.asset`, and `Seq_Cindaku_BossIntro` wired across `Arena`, `Dungeon 1`–`5`, and `Dungeon Boss` | Implemented; EditMode & PlayMode-verified |
+| Dialogue portraits | `8` placeholder blank 512x512 RGBA PNG sprites (`Assets/Art/UI/Portraits/Portrait_*.png`, Git LFS) wired to all `8` `Speaker_*.asset` files and `DialogueCanvas.prefab` (`preserveAspect = true`); ready for drop-in final art swap | Implemented (placeholder scope); EditMode & PlayMode-verified |
+| Character-associated power-ups | Puteri Tujuh `BoonManager` (dedicated child GO on `Game Manager.prefab`), `BoonOrbSpawner` (all 7 Puteri dialogue-before-boon on `EnemySpawner`), `BoonOrb` (`F` + Gamepad South), `BoonSelectionUI` (route tier unlocking), `PlayerBoonRuntime` wired into `Dungeon 1`–`5` | Implemented; EditMode & PlayMode-verified |
+| Arena hub NPCs | `7` static `.blend` `NPC_Puteri_*.prefab` instances under `PuteriTujuh_NPCs` in `Arena.unity`, `PuteriNpcInteractable`, `HubInteractionController`, `InteractionPromptCanvas.prefab` (`[F]` prompt above Health Bar), and `DialogueCanvas.prefab` | Implemented (lean hub scope); EditMode & PlayMode-verified |
 
 ## 2. Enemy spawning architecture
 
@@ -66,7 +68,7 @@ Leave these open until verified:
 - [x] Play each of the five standard encounter scenes (`Dungeon 1`–`5`).
 - [x] Verify each scene's `EnemySpawner` Inspector setup.
 - [x] Verify that only `EnemySpawner` spawns enemies.
-- [x] Verify encounter start, wave progression, and clear conditions (`SceneDoor` unlock + `BoonOrbSpawner` + Dialogue + Boon selection verified in `Dungeon 3`).
+- [x] Verify encounter start, wave progression, and clear conditions (`SceneDoor` unlock + `BoonOrbSpawner` + Dialogue + Portraits + Boon selection verified in `Dungeon 1` & `Dungeon 3`; Arena Puteri hub interactions verified in `Arena.unity`).
 - [ ] Verify player death and failure handling (`GOver` overlay binding verified; full death-to-Arena reload flow pending manual playtest).
 - [ ] Verify scene transitions and the full game flow (`SceneDoor` progression `Arena` → `Dungeon 1`–`5` → `Dungeon Boss` wired; full end-to-end manual run pending).
 - [x] PlayMode-verify Cindaku Phases 1–3, Final Standoff, and animations in `Dungeon Boss.unity` (Player blowback / Dash Ukemi combat regression pending manual playtest).
