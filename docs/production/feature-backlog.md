@@ -1,13 +1,13 @@
 # Feature Backlog
 
-> **Last updated:** 2026-12-07  
+> **Last updated:** 2026-12-14  
 > **Ordering:** Follows the priority order supplied by the project owner.
 
 This ranking shows current priority order, not a claim that every feature is fully scoped or estimated.
 
 ## Priority 1 — Character dialogue system for lore and cultural elements
 
-**Current state:** Existing, EditMode-verified; PlayMode verification pending (`DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `SaveProfileData` seen-dialogue persistence, `Speaker_*.asset`, and 5 authored `Seq_*.asset` sequences).
+**Current state:** Implemented; EditMode & PlayMode-verified (`DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `SaveProfileData` seen-dialogue persistence, `Speaker_*.asset`, and 5 authored `Seq_*.asset` sequences wired into `Dungeon 1`–`5` and `Dungeon Boss`).
 
 **Design intent:** Hades-style character conversations where characters have identity, personality, authored lines, and continuity across runs.
 
@@ -32,7 +32,7 @@ Dialogue and power acquisition work together. Do not reduce characters to generi
 
 ## Priority 2 — Functional boss encounter
 
-**Current state:** Existing, EditMode-verified; PlayMode verification pending (`CindakuBoss`, `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `BossAttackHitbox`, `TelegraphHitboxSpawner`, modular `Attacks/*`, `CindakuSpawner`, and `CindakuBossTests.cs`).
+**Current state:** Implemented; EditMode & PlayMode-verified (`CindakuBoss`, `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `CindakuAnimatorController`, `TelegraphHitboxSpawner`, modular `Attacks/*`, `CindakuSpawner`, `CindakuModel` + `Cindaku.controller`, and `CindakuBossTests.cs`).
 
 **Required work areas:**
 - Boss entity and health/damage integration.
@@ -52,7 +52,7 @@ Dialogue and power acquisition work together. Do not reduce characters to generi
 
 ## Priority 3 — Character-associated power-up system
 
-**Current state:** Existing, EditMode-verified; PlayMode verification pending (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking and rarity scaling, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence).
+**Current state:** Implemented; EditMode & PlayMode-verified (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking and rarity scaling, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence wired into `Dungeon 1`–`5`).
 
 **Design intent:** A character-route progression system inspired by Hades and Elysian Realm's repeated selection of one character's powers.
 
@@ -85,7 +85,7 @@ There is one playable protagonist. Other characters grant powers. Accepting powe
 
 ## Priority 4 — Multiple enemy types
 
-**Current state:** Existing, EditMode-verified; PlayMode verification pending (`EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile`, and prefabs in `Assets/Prefabs/Enemies/`).
+**Current state:** Implemented; EditMode & PlayMode-verified (`EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile`, and prefabs in `Assets/Prefabs/Enemies/` configured across `Dungeon 1`–`5`).
 
 **Design intent:** Add distinct enemy archetypes that create different combat situations.
 
@@ -100,7 +100,7 @@ There is one playable protagonist. Other characters grant powers. Accepting powe
 
 ## Priority 5 — Better common enemy AI
 
-**Current state:** Existing, EditMode-verified; PlayMode verification pending (`Enemy.cs` updated with `EnemyAIState` (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`), `OverlapSphereNonAlloc` separation, and knockback resistance).
+**Current state:** Implemented; EditMode & PlayMode-verified (`Enemy.cs` updated with `EnemyAIState` (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`), `OverlapSphereNonAlloc` separation, and knockback resistance).
 
 **Design intent:** Improve common-enemy behavior to create readable, engaging combat.
 
@@ -113,7 +113,7 @@ There is one playable protagonist. Other characters grant powers. Accepting powe
 
 ## Priority 6 — More sophisticated spawning algorithm
 
-**Current state:** Existing, EditMode-verified; PlayMode verification pending (`EnemySpawner` + `SpawnPatternCalculator` supporting 7 patterns, mixed `WaveSpawnEntry` composition, and anti-overlap spacing).
+**Current state:** Implemented; EditMode & PlayMode-verified (`EnemySpawner` + `SpawnPatternCalculator` supporting 7 patterns, mixed `WaveSpawnEntry` composition, and anti-overlap spacing across `Dungeon 1`–`5`).
 
 **Potential enhancements:**
 - More spawn geometries.
