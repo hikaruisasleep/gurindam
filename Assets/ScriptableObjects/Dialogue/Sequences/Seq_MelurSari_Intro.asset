@@ -17,10 +17,11 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: df77c136c500d504d873a9cab2298b10, type: 2}
     portraitOverride: {fileID: 0}
-    text: Tinta yang tajam menuntut tangan yang tenang; setiap sapuan berus adalah
-      sumpah.
+    text: Hesitation invites defeat, Scholar! Your brush should strike with the rhythm
+      of an unbroken verse.
   - speaker: {fileID: 11400000, guid: df77c136c500d504d873a9cab2298b10, type: 2}
     portraitOverride: {fileID: 0}
-    text: Strike true with the Arbiter's Brush, and let no hesitation dull your rhythm.
+    text: I am Melur Sari. Take my edge, press the attack, and let every swing flow
+      into the next.
   minRouteCount: 0
-  playOnce: 1
+  playOnce: 0

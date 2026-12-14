@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0a6bba56fe83b4c94ff02419ca2b34, type: 3}
+  m_Name: Seq_TanjungEmbun_Route1
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Dialogue.DialogueSequence
+  sequenceId: boon_tanjungembun_route1
+  pauseGameplay: 1
+  lines:
+  - speaker: {fileID: 11400000, guid: 1dbcc9552e9099a41b133f3a2c299c15, type: 2}
+    portraitOverride: {fileID: 0}
+    text: You have begun to master the pause between strikes. Control the pace of
+      battle, and chaos loses its hold.
+  - speaker: {fileID: 11400000, guid: 1dbcc9552e9099a41b133f3a2c299c15, type: 2}
+    portraitOverride: {fileID: 0}
+    text: Slow those who rush you, stun those who press too close, and let your protective
+      ward mend in the quiet moments.
+  minRouteCount: 1
+  playOnce: 1

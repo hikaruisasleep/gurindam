@@ -17,10 +17,11 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: d21db2b2c7331d043ab198cb5f276bbd, type: 2}
     portraitOverride: {fileID: 0}
-    text: Barang siapa teguh memegang janji, badai laut pun tiada menggoyahkan hati.
+    text: Stand firm, Scholar. The fog seeks to hollow out both body and memory before
+      your work is done.
   - speaker: {fileID: 11400000, guid: d21db2b2c7331d043ab198cb5f276bbd, type: 2}
     portraitOverride: {fileID: 0}
-    text: Step softly, Scholar. Accept my ward, and endure what the ink-stained dark
-      sends your way.
+    text: I am Mayang Sari, eldest of the seven. Take my shelter, and let your resolve
+      outlast every blow.
   minRouteCount: 0
-  playOnce: 1
+  playOnce: 0
