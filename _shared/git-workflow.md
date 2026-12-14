@@ -6,9 +6,18 @@ Start every coding session on a new branch created from `dev` (`https://github.c
 
 1. Run `git status` to inspect the working tree.
 2. Keep all existing user changes intact.
-3. Create a branch from the latest `dev` baseline:
+3. If you are on `main` with a clean working tree after pulling, automatically move to `dev` and sync it before branching:
 
-```bash
+```powershell
+git fetch origin
+git switch dev
+git merge --ff-only origin/dev
+```
+
+   (If local `dev` does not exist yet, run `git switch --track origin/dev`.)
+4. Create a new branch from the latest `dev` baseline:
+
+```powershell
 git switch -c <type>/<short-description>
 ```
 
