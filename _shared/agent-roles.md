@@ -25,7 +25,7 @@
 
 Follow these stages for every non-trivial feature or refactor:
 
-1. **Phase 0: Git Preflight (read-only)** — Check `git status`, the active branch, and existing user changes. Never overwrite or clean an unfamiliar working tree.
+1. **Phase 0: Git Preflight (read-only)** — Check `git status`, the active branch, and existing user changes. Never overwrite or clean an unfamiliar working tree. If you are on `main` with a clean working tree after pulling, fetch `origin`, switch to `dev`, and fast-forward to `origin/dev` before branching.
 2. **Phase 1: Reconnaissance (read-only)** — Inspect relevant C# scripts, interfaces, scenes, prefabs, ScriptableObjects, asset references, test coverage, dependencies, and regression risks. Make no edits in this phase.
 3. **Phase 2: Contract Specification** — Define shared interfaces, event contracts, serialized field names, Inspector requirements, cross-system dependencies, and non-overlapping file scopes.
 4. **Phase 3: Implementation** — Stay inside your assigned scope. Keep the existing architecture unless a change is required. Avoid unnecessary refactors. Route scene and prefab edits through Unity, and keep gameplay logic separate from Editor tools.
