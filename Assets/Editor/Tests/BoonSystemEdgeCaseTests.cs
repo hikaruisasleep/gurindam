@@ -560,8 +560,8 @@ namespace Gurindam.Tests.EditMode
             Assert.AreEqual("Boon of the Still Water", BoonOrb.GetBoonTitle(BoonPrincess.TanjungEmbun));
             Assert.AreEqual("Boon of the Silent Dusk", BoonOrb.GetBoonTitle(BoonPrincess.BungaPurnama));
 
-            Assert.AreEqual("F", BoonOrb.GetInteractKeyLabel(null));
-            Assert.AreEqual("[F]", BoonOrb.FormatKeyPrompt(BoonOrb.GetInteractKeyLabel(null)));
+            Assert.AreEqual("[F]", BoonOrb.FormatKeyPrompt("F"));
+            Assert.AreEqual("[F]", BoonOrb.FormatKeyPrompt(null));
         }
 
         [Test]
@@ -585,6 +585,7 @@ namespace Gurindam.Tests.EditMode
             Assert.IsNotNull(orb.PromptTitleText);
             Assert.IsNotNull(orb.PromptKeyText);
             Assert.AreEqual("Boon of the Untraceable Gale", orb.PromptTitleText.text);
+            Assert.AreEqual("F", orb.CurrentInteractKeyLabel);
             Assert.AreEqual("[F]", orb.PromptKeyText.text);
 
             InvokePrivate(orb, "OnTriggerEnter", nonPlayerCol);
