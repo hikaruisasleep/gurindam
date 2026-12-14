@@ -550,6 +550,54 @@ namespace Gurindam.Tests.EditMode
         }
 
         [Test]
+        public void BoonOrb_GetBoonTitle_MapsAllSevenPuteriTitles()
+        {
+            Assert.AreEqual("Boon of the Unyielding Pillar", BoonOrb.GetBoonTitle(BoonPrincess.MayangSari));
+            Assert.AreEqual("Boon of the Relentless Tempest", BoonOrb.GetBoonTitle(BoonPrincess.MelurSari));
+            Assert.AreEqual("Boon of the Piercing Horizon", BoonOrb.GetBoonTitle(BoonPrincess.KenangaWangi));
+            Assert.AreEqual("Boon of the Untraceable Gale", BoonOrb.GetBoonTitle(BoonPrincess.CempakaIndah));
+            Assert.AreEqual("Boon of the Fatal Thread", BoonOrb.GetBoonTitle(BoonPrincess.KemuningEmas));
+            Assert.AreEqual("Boon of the Still Water", BoonOrb.GetBoonTitle(BoonPrincess.TanjungEmbun));
+            Assert.AreEqual("Boon of the Silent Dusk", BoonOrb.GetBoonTitle(BoonPrincess.BungaPurnama));
+
+            Assert.AreEqual("F", BoonOrb.GetInteractKeyLabel(null));
+            Assert.AreEqual("[F]", BoonOrb.FormatKeyPrompt(BoonOrb.GetInteractKeyLabel(null)));
+        }
+
+        [Test]
+        public void BoonOrb_InteractionPrompt_ShowsOnPlayerEnter_HidesOnExit_AndDisplaysTitleAndDefaultKeyF()
+        {
+            var orbGo = Track(new GameObject("TestBoonOrbPrompt"));
+            var col = orbGo.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            var orb = orbGo.AddComponent<BoonOrb>();
+
+            var nonPlayerGo = Track(new GameObject("Enemy"));
+            var nonPlayerCol = nonPlayerGo.AddComponent<BoxCollider>();
+
+            var playerGo = Track(new GameObject("Player"));
+            playerGo.tag = "Player";
+            var playerCol = playerGo.AddComponent<BoxCollider>();
+
+            orb.Initialize(BoonPrincess.CempakaIndah, null);
+
+            Assert.IsFalse(orb.IsPromptVisible);
+            Assert.IsNotNull(orb.PromptTitleText);
+            Assert.IsNotNull(orb.PromptKeyText);
+            Assert.AreEqual("Boon of the Untraceable Gale", orb.PromptTitleText.text);
+            Assert.AreEqual("[F]", orb.PromptKeyText.text);
+
+            InvokePrivate(orb, "OnTriggerEnter", nonPlayerCol);
+            Assert.IsFalse(orb.IsPromptVisible);
+
+            InvokePrivate(orb, "OnTriggerEnter", playerCol);
+            Assert.IsTrue(orb.IsPromptVisible);
+
+            InvokePrivate(orb, "OnTriggerExit", playerCol);
+            Assert.IsFalse(orb.IsPromptVisible);
+        }
+
+        [Test]
         public void BoonSelectionUI_EmptyPool_ClosesSafelyAndRestoresTimeScale()
         {
             var uiGo = Track(new GameObject("BoonSelectionUI"));
