@@ -573,5 +573,158 @@ namespace Gurindam.Tests.EditMode
             Assert.IsNotNull(GameObject.Find("MeleePrefab(Clone)"));
             boss.TelegraphSpawner.CancelAll();
         }
+
+        [Test]
+        public void CindakuAnimatorController_AttackNameMapping_CoversAllSevenAttacksAndFallback()
+        {
+            GameObject go = Track(new GameObject("AnimTestBoss"));
+            CindakuAnimatorController anim = go.AddComponent<CindakuAnimatorController>();
+            anim.Initialize(go.transform);
+
+            anim.OnAttackStarted("SilekHarimau");
+            Assert.AreEqual(CindakuAnimatorController.AttackSwipeHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("TalismanFan");
+            Assert.AreEqual(CindakuAnimatorController.AttackSwipeHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("AncestralThrust");
+            Assert.AreEqual(CindakuAnimatorController.AttackPunchHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("DualityCombo");
+            Assert.AreEqual(CindakuAnimatorController.AttackPunchHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("MistStalk");
+            Assert.AreEqual(CindakuAnimatorController.AttackJumpHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("FinalStandoff");
+            Assert.AreEqual(CindakuAnimatorController.AttackJumpHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("PhantomPack");
+            Assert.AreEqual(CindakuAnimatorController.RoarHash, anim.LastTriggerHash);
+
+            anim.OnAttackStarted("UnknownAttack");
+            Assert.AreEqual(CindakuAnimatorController.AttackPunchHash, anim.LastTriggerHash);
+        }
+
+        [Test]
+        public void CindakuAnimatorController_StateTransitions_UpdateFlagsAndTriggers()
+        {
+            GameObject go = Track(new GameObject("AnimStateTestBoss"));
+            CindakuAnimatorController anim = go.AddComponent<CindakuAnimatorController>();
+            anim.Initialize(go.transform);
+
+            anim.OnStateChanged(CindakuState.Staggered);
+            Assert.IsTrue(anim.IsStaggered);
+            Assert.IsFalse(anim.IsDead);
+
+            anim.TriggerWakeUpRoar();
+            Assert.AreEqual(CindakuAnimatorController.RoarHash, anim.LastTriggerHash);
+
+            anim.OnStateChanged(CindakuState.PhaseTransition);
+            Assert.IsFalse(anim.IsStaggered);
+            Assert.AreEqual(CindakuAnimatorController.RoarHash, anim.LastTriggerHash);
+
+            anim.OnStateChanged(CindakuState.Dead);
+            Assert.IsFalse(anim.IsStaggered);
+            Assert.IsTrue(anim.IsDead);
+            Assert.AreEqual(CindakuAnimatorController.DieHash, anim.LastTriggerHash);
+
+            // Attacks and wake-up roars should be ignored once dead.
+            anim.OnAttackStarted("SilekHarimau");
+            anim.TriggerWakeUpRoar();
+            Assert.AreEqual(CindakuAnimatorController.DieHash, anim.LastTriggerHash);
+        }
+
+        [Test]
+        public void CindakuAnimatorController_Tick_ComputesNormalizedMoveSpeedAndZeroesOnDeath()
+        {
+            GameObject go = Track(new GameObject("AnimMoveTestBoss"));
+            CindakuAnimatorController anim = go.AddComponent<CindakuAnimatorController>();
+            anim.Initialize(go.transform);
+
+            // Stationary -> 0
+            anim.Tick(0.2f, go.transform);
+            Assert.AreEqual(0f, anim.CurrentMoveSpeed, 0.001f);
+
+            // Fast horizontal move (>= runSpeedThreshold 4.5f) -> ramps to 1.0
+            go.transform.position += new Vector3(1.0f, 0f, 0f);
+            anim.Tick(0.1f, go.transform);
+            Assert.AreEqual(1f, anim.CurrentMoveSpeed, 0.001f);
+
+            // Stationary again -> ramps back down to 0
+            anim.Tick(0.2f, go.transform);
+            Assert.AreEqual(0f, anim.CurrentMoveSpeed, 0.001f);
+
+            // Dead -> forces target speed to 0 even if root is moved
+            anim.OnStateChanged(CindakuState.Dead);
+            go.transform.position += new Vector3(2.0f, 0f, 0f);
+            anim.Tick(0.1f, go.transform);
+            Assert.AreEqual(0f, anim.CurrentMoveSpeed, 0.001f);
+        }
+
+        [Test]
+        public void CindakuBoss_WithAnimatorController_DrivesLocomotionAttacksStaggerAndDeath()
+        {
+            var (boss, health, fsm, _, _) = CreateBossHarness();
+            CindakuAnimatorController anim = boss.gameObject.AddComponent<CindakuAnimatorController>();
+            boss.Initialize();
+
+            Assert.AreSame(anim, boss.AnimatorController);
+
+            boss.StartEncounter();
+            boss.TickForTest(0.05f);
+            Assert.AreEqual(CindakuState.NeutralAttack, fsm.CurrentState);
+            Assert.AreEqual(CindakuAnimatorController.AttackSwipeHash, anim.LastTriggerHash);
+
+            // Parry stagger updates IsStaggered
+            fsm.TriggerParryStagger(5.0f);
+            Assert.IsTrue(anim.IsStaggered);
+
+            // Crossing 65% notch forces wake-up roar and transitions to PhaseTransition
+            health.IsStaggered = true;
+            health.TakeDamage(new DamageInfo { damage = health.MaxHealth * 0.5f });
+            Assert.AreEqual(CindakuAnimatorController.RoarHash, anim.LastTriggerHash);
+
+            // Defeat sets IsDead and Die trigger
+            boss.DebugSkipToPhase(CindakuPhase.FinalStandoff);
+            health.IsStaggered = true;
+            health.TakeDamage(new DamageInfo { damage = health.MaxHealth });
+            Assert.IsTrue(anim.IsDead);
+            Assert.AreEqual(CindakuAnimatorController.DieHash, anim.LastTriggerHash);
+        }
+
+        [Test]
+        public void CindakuVisualFeedback_InitializeAndParryBlink_DoesNotReenableDisabledGreyboxRenderer()
+        {
+            GameObject bossGo = Track(new GameObject("VisualFeedbackTestBoss"));
+            MeshRenderer rootGreybox = bossGo.AddComponent<MeshRenderer>();
+            rootGreybox.enabled = false;
+
+            GameObject modelChild = Track(new GameObject("CindakuModel"));
+            modelChild.transform.SetParent(bossGo.transform, false);
+            MeshRenderer modelRenderer = modelChild.AddComponent<MeshRenderer>();
+            modelRenderer.enabled = true;
+
+            CindakuVisualFeedback visualFeedback = bossGo.AddComponent<CindakuVisualFeedback>();
+            visualFeedback.Initialize();
+            Assert.IsFalse(rootGreybox.enabled);
+            Assert.IsTrue(modelRenderer.enabled);
+
+            visualFeedback.ResetVisuals();
+            Assert.IsFalse(rootGreybox.enabled);
+            Assert.IsTrue(modelRenderer.enabled);
+
+            visualFeedback.TriggerParryBlink();
+            Assert.IsFalse(rootGreybox.enabled);
+            Assert.IsFalse(modelRenderer.enabled);
+
+            for (int i = 0; i < 10; i++)
+            {
+                visualFeedback.Tick(0.05f);
+            }
+
+            Assert.IsFalse(rootGreybox.enabled);
+            Assert.IsTrue(modelRenderer.enabled);
+        }
     }
 }

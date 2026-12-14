@@ -27,6 +27,7 @@ namespace Gurindam.EditorTools
             CindakuArenaContext arena = EnsureComponent<CindakuArenaContext>(target);
             TelegraphHitboxSpawner telegraphSpawner = EnsureComponent<TelegraphHitboxSpawner>(target);
             CindakuVisualFeedback visualFeedback = EnsureComponent<CindakuVisualFeedback>(target);
+            CindakuAnimatorController animatorController = EnsureComponent<CindakuAnimatorController>(target);
             Rigidbody rb = EnsureComponent<Rigidbody>(target);
             CindakuBoss boss = EnsureComponent<CindakuBoss>(target);
 
@@ -36,6 +37,7 @@ namespace Gurindam.EditorTools
             so.FindProperty("arena").objectReferenceValue = arena;
             so.FindProperty("telegraphSpawner").objectReferenceValue = telegraphSpawner;
             so.FindProperty("visualFeedback").objectReferenceValue = visualFeedback;
+            so.FindProperty("animatorController").objectReferenceValue = animatorController;
             so.FindProperty("rb").objectReferenceValue = rb;
             so.ApplyModifiedProperties();
 

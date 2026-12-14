@@ -10,6 +10,7 @@ namespace Gurindam.Boss.Cindaku
     public class CindakuVisualFeedback : MonoBehaviour
     {
         [Header("Phase Colors (Greybox Track A)")]
+        [SerializeField] private bool applyPhaseColorTint = true;
         [SerializeField] private Color phase1Color = Color.white;
         [SerializeField] private Color phase2Color = Color.blue;
         [SerializeField] private Color phase3Color = new Color(0.56f, 0.2f, 0.9f);
@@ -35,7 +36,31 @@ namespace Gurindam.Boss.Cindaku
 
         public void Initialize()
         {
-            cachedRenderers = GetComponentsInChildren<Renderer>(true);
+            if (cachedRenderers != null && !renderersVisible)
+            {
+                SetRenderersEnabled(true);
+            }
+
+            Renderer[] allRenderers = GetComponentsInChildren<Renderer>(true);
+            int enabledCount = 0;
+            for (int i = 0; i < allRenderers.Length; i++)
+            {
+                if (allRenderers[i] != null && allRenderers[i].enabled)
+                {
+                    enabledCount++;
+                }
+            }
+
+            cachedRenderers = new Renderer[enabledCount];
+            int writeIndex = 0;
+            for (int i = 0; i < allRenderers.Length; i++)
+            {
+                if (allRenderers[i] != null && allRenderers[i].enabled)
+                {
+                    cachedRenderers[writeIndex++] = allRenderers[i];
+                }
+            }
+
             if (propertyBlock == null)
             {
                 propertyBlock = new MaterialPropertyBlock();
@@ -54,7 +79,10 @@ namespace Gurindam.Boss.Cindaku
                 _ => phase1Color
             };
 
-            ApplyColor(targetColor);
+            if (applyPhaseColorTint)
+            {
+                ApplyColor(targetColor);
+            }
             OnPhaseVisualChanged?.Invoke(phase);
         }
 
@@ -104,7 +132,10 @@ namespace Gurindam.Boss.Cindaku
             remainingBlinkToggles = 0;
             blinkTimer = 0f;
             SetRenderersEnabled(true);
-            ApplyColor(phase1Color);
+            if (applyPhaseColorTint)
+            {
+                ApplyColor(phase1Color);
+            }
         }
 
         private void ApplyColor(Color color)
