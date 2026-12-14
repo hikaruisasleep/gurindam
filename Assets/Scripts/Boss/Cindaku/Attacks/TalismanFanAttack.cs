@@ -85,6 +85,10 @@ namespace Gurindam.Boss.Cindaku
             Vector3 bossPos = context.BossTransform != null ? context.BossTransform.position : Vector3.zero;
             Quaternion fallbackRot = context.BossTransform != null ? context.BossTransform.rotation : Quaternion.identity;
             Quaternion baseRot = context.Arena.GetFacingToPlayer(bossPos, fallbackRot);
+            if (context.BossTransform != null)
+            {
+                context.BossTransform.rotation = baseRot;
+            }
 
             int count = markers.Count;
             float startAngle = -config.spreadAngle * 0.5f;

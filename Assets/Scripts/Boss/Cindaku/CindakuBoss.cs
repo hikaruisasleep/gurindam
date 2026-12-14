@@ -157,6 +157,7 @@ namespace Gurindam.Boss.Cindaku
             }
 
             SetPhase(CindakuPhase.Phase1);
+            transform.rotation = arena.GetFacingToPlayer(transform.position, transform.rotation);
             stateMachine.SetState(CindakuState.Neutral);
             neutralCooldownTimer = 0f;
         }

@@ -15,7 +15,8 @@ namespace Gurindam.EditorTools
         public const string ModelFbxPath = "Assets/Art/Characters/CINDAKU/CINDAKU FIX FINAL ANIMATION.fbx";
         public const string ControllerPath = "Assets/Art/Characters/CINDAKU/Cindaku.controller";
         public const string MutantPackFolder = "Assets/Animations/MUTANT PACK";
-        private const float ModelForwardYawOffset = 180f;
+        // CINDAKU FIX FINAL ANIMATION.fbx faces +Z natively.
+        private const float ModelForwardYawOffset = 0f;
 
         private const string IdleClipFbx = MutantPackFolder + "/Mutant Idle.fbx";
         private const string WalkClipFbx = MutantPackFolder + "/Mutant Walking.fbx";
@@ -179,7 +180,8 @@ namespace Gurindam.EditorTools
 
             Transform existingChild = boss.transform.Find("CindakuModel");
             GameObject modelGo = existingChild != null ? existingChild.gameObject : null;
-            if (modelGo == null)
+            bool isNewModel = modelGo == null;
+            if (isNewModel)
             {
                 modelGo = PrefabUtility.InstantiatePrefab(modelAsset, boss.transform) as GameObject;
                 if (modelGo == null)
@@ -193,9 +195,12 @@ namespace Gurindam.EditorTools
             }
 
             Undo.RecordObject(modelGo.transform, "Reset CindakuModel Transform");
-            modelGo.transform.localPosition = Vector3.zero;
+            if (isNewModel)
+            {
+                modelGo.transform.localPosition = Vector3.zero;
+                modelGo.transform.localScale = Vector3.one;
+            }
             modelGo.transform.localRotation = Quaternion.Euler(0f, ModelForwardYawOffset, 0f);
-            modelGo.transform.localScale = Vector3.one;
 
             Animator modelAnimator = modelGo.GetComponent<Animator>();
             if (modelAnimator == null)
