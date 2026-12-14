@@ -1,14 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Gurindam.Boons;
 using Gurindam.Dialogue;
 using Gurindam.SaveSystem;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Gurindam.Tests.EditMode
 {
@@ -27,7 +31,9 @@ namespace Gurindam.Tests.EditMode
             "Assets/Scenes/Dungeon/Dungeon 5.unity"
         };
 
+        private const string BossScenePath = "Assets/Scenes/Dungeon/Dungeon Boss.unity";
         private string tempSavesDir;
+        private readonly List<UnityEngine.Object> createdTestObjects = new List<UnityEngine.Object>();
 
         [SetUp]
         public void SetUp()
@@ -40,6 +46,16 @@ namespace Gurindam.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
+            GameplayTimeController.ResetAll();
+            for (int i = createdTestObjects.Count - 1; i >= 0; i--)
+            {
+                if (createdTestObjects[i] != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(createdTestObjects[i]);
+                }
+            }
+            createdTestObjects.Clear();
+
             SaveProfileStorage.SavesDirectoryOverride = null;
             if (!string.IsNullOrEmpty(tempSavesDir) && Directory.Exists(tempSavesDir))
             {
@@ -270,6 +286,165 @@ namespace Gurindam.Tests.EditMode
                 Assert.IsNull(line.PortraitOverride, $"PortraitOverride must be null on Seq_{princess}_{tierSuffix} line[{i}] so Speaker.DefaultPortrait is used.");
                 Assert.IsFalse(string.IsNullOrWhiteSpace(line.Text), $"Empty text on Seq_{princess}_{tierSuffix} line[{i}].");
             }
+        }
+
+        [Test]
+        public void AllDungeonAndBossScenes_HaveActiveEventSystemWithInputSystemUIInputModule()
+        {
+            string[] targetScenes = new string[DungeonScenePaths.Length + 1];
+            Array.Copy(DungeonScenePaths, targetScenes, DungeonScenePaths.Length);
+            targetScenes[DungeonScenePaths.Length] = BossScenePath;
+
+            for (int s = 0; s < targetScenes.Length; s++)
+            {
+                string scenePath = targetScenes[s];
+                Scene existingScene = SceneManager.GetSceneByPath(scenePath);
+                bool alreadyLoaded = existingScene.IsValid() && existingScene.isLoaded;
+                Scene scene = alreadyLoaded
+                    ? existingScene
+                    : EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+
+                try
+                {
+                    var eventSystems = new List<EventSystem>();
+                    GameObject[] roots = scene.GetRootGameObjects();
+                    for (int r = 0; r < roots.Length; r++)
+                    {
+                        eventSystems.AddRange(roots[r].GetComponentsInChildren<EventSystem>(true));
+                    }
+
+                    Assert.GreaterOrEqual(eventSystems.Count, 1, $"Expected an EventSystem in '{scenePath}'.");
+
+                    bool hasValidActive = false;
+                    for (int i = 0; i < eventSystems.Count; i++)
+                    {
+                        EventSystem es = eventSystems[i];
+                        BaseInputModule module = es.GetComponent<BaseInputModule>();
+                        if (es.gameObject.activeSelf && es.enabled && module != null && module.enabled && module.GetType().Name == "InputSystemUIInputModule")
+                        {
+                            hasValidActive = true;
+                            break;
+                        }
+                    }
+
+                    Assert.IsTrue(hasValidActive, $"Expected an active EventSystem with enabled InputSystemUIInputModule in '{scenePath}'.");
+                }
+                finally
+                {
+                    if (!alreadyLoaded && scene.IsValid() && scene.isLoaded)
+                    {
+                        EditorSceneManager.CloseScene(scene, true);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void BoonSelectionUI_OpenForPrincess_EnsuresEventSystemAndButtonClickClosesCleanly()
+        {
+            EventSystem[] preExisting = UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var preExistingSet = new HashSet<EventSystem>(preExisting);
+
+            GameObject canvasGo = new GameObject("BoonSelectionUI_Test");
+            createdTestObjects.Add(canvasGo);
+
+            GameObject rootGo = new GameObject("SelectionRoot");
+            rootGo.transform.SetParent(canvasGo.transform);
+
+            BoonSelectionUI ui = canvasGo.AddComponent<BoonSelectionUI>();
+
+            Button btn0 = CreateTestCard(rootGo.transform, "Card0", out Image icon0, out TMP_Text name0, out TMP_Text rarity0, out TMP_Text desc0);
+            Button btn1 = CreateTestCard(rootGo.transform, "Card1", out Image icon1, out TMP_Text name1, out TMP_Text rarity1, out TMP_Text desc1);
+            btn0.interactable = false;
+            btn1.interactable = false;
+
+            BoonDefinition boonAsset = AssetDatabase.LoadAssetAtPath<BoonDefinition>("Assets/ScriptableObjects/Boons/Boon_MayangSari_MaxHealth.asset");
+            if (boonAsset == null)
+            {
+                string[] guids = AssetDatabase.FindAssets("t:BoonDefinition");
+                Assert.Greater(guids.Length, 0, "Expected at least one BoonDefinition asset.");
+                boonAsset = AssetDatabase.LoadAssetAtPath<BoonDefinition>(AssetDatabase.GUIDToAssetPath(guids[0]));
+            }
+            Assert.IsNotNull(boonAsset);
+
+            SerializedObject so = new SerializedObject(ui);
+            so.FindProperty("root").objectReferenceValue = rootGo;
+            SerializedProperty cardsProp = so.FindProperty("cards");
+            cardsProp.arraySize = 2;
+            SetCardProps(cardsProp.GetArrayElementAtIndex(0), btn0, icon0, name0, rarity0, desc0);
+            SetCardProps(cardsProp.GetArrayElementAtIndex(1), btn1, icon1, name1, rarity1, desc1);
+            SerializedProperty allBoonsProp = so.FindProperty("allBoons");
+            allBoonsProp.arraySize = 1;
+            allBoonsProp.GetArrayElementAtIndex(0).objectReferenceValue = boonAsset;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            bool completed = false;
+            ui.OpenForPrincess(boonAsset.Princess, () => completed = true);
+
+            try
+            {
+                Assert.IsTrue(rootGo.activeSelf, "SelectionRoot should be active after OpenForPrincess.");
+                Assert.IsTrue(btn0.interactable, "Card 0 button must be interactable after OpenForPrincess.");
+                Assert.IsTrue(GameplayTimeController.HasActivePause, "OpenForPrincess must acquire GameplayTimeController pause.");
+
+                EventSystem activeEs = UnityEngine.Object.FindFirstObjectByType<EventSystem>(FindObjectsInactive.Exclude);
+                Assert.IsNotNull(activeEs, "OpenForPrincess must ensure an active EventSystem exists.");
+                BaseInputModule activeModule = activeEs.GetComponent<BaseInputModule>();
+                Assert.IsNotNull(activeModule, "Fallback EventSystem must include an input module.");
+                Assert.AreEqual("InputSystemUIInputModule", activeModule.GetType().Name, "Fallback EventSystem must use InputSystemUIInputModule.");
+
+                btn0.onClick.Invoke();
+
+                Assert.IsFalse(rootGo.activeSelf, "SelectionRoot must close after clicking card button.");
+                Assert.IsTrue(completed, "onSelectionComplete callback must fire after card click.");
+                Assert.IsFalse(GameplayTimeController.HasActivePause, "Pause must be released after card click.");
+            }
+            finally
+            {
+                EventSystem[] after = UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                for (int i = 0; i < after.Length; i++)
+                {
+                    if (!preExistingSet.Contains(after[i]))
+                    {
+                        createdTestObjects.Add(after[i].gameObject);
+                    }
+                }
+            }
+        }
+
+        private static Button CreateTestCard(Transform parent, string name, out Image icon, out TMP_Text nameText, out TMP_Text rarityText, out TMP_Text descText)
+        {
+            GameObject cardGo = new GameObject(name);
+            cardGo.transform.SetParent(parent);
+            cardGo.AddComponent<Image>();
+            Button btn = cardGo.AddComponent<Button>();
+
+            GameObject iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(cardGo.transform);
+            icon = iconGo.AddComponent<Image>();
+
+            GameObject nameGo = new GameObject("Name");
+            nameGo.transform.SetParent(cardGo.transform);
+            nameText = nameGo.AddComponent<TextMeshProUGUI>();
+
+            GameObject rarityGo = new GameObject("Rarity");
+            rarityGo.transform.SetParent(cardGo.transform);
+            rarityText = rarityGo.AddComponent<TextMeshProUGUI>();
+
+            GameObject descGo = new GameObject("Desc");
+            descGo.transform.SetParent(cardGo.transform);
+            descText = descGo.AddComponent<TextMeshProUGUI>();
+
+            return btn;
+        }
+
+        private static void SetCardProps(SerializedProperty elem, Button btn, Image icon, TMP_Text nameText, TMP_Text rarityText, TMP_Text descText)
+        {
+            elem.FindPropertyRelative("button").objectReferenceValue = btn;
+            elem.FindPropertyRelative("iconImage").objectReferenceValue = icon;
+            elem.FindPropertyRelative("nameText").objectReferenceValue = nameText;
+            elem.FindPropertyRelative("rarityText").objectReferenceValue = rarityText;
+            elem.FindPropertyRelative("descriptionText").objectReferenceValue = descText;
         }
     }
 }

@@ -5,6 +5,8 @@ using Gurindam.Dialogue;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace Gurindam.EditorTools
@@ -36,6 +38,8 @@ namespace Gurindam.EditorTools
             "Assets/Scenes/Dungeon/Dungeon 4.unity",
             "Assets/Scenes/Dungeon/Dungeon 5.unity"
         };
+
+        private const string BossScenePath = "Assets/Scenes/Dungeon/Dungeon Boss.unity";
 
         private static readonly BoonPrincess[] AllPuteri =
         {
@@ -115,9 +119,43 @@ namespace Gurindam.EditorTools
                     new WaveSpec("Wave 3", SpawnPattern.RandomRing, new EntrySpec(ChargerPrefabPath, 3), new EntrySpec(BrutePrefabPath, 3), new EntrySpec(DurjanaPrefabPath, 3))
                 });
 
-                ConfigureBossScene("Assets/Scenes/Dungeon/Dungeon Boss.unity");
+                ConfigureBossScene(BossScenePath);
                 AssetDatabase.SaveAssets();
                 Debug.Log("[DungeonBacklogWiringUtility] Wired Dialogue, Boons, PlayerBoonRuntime, and mixed EnemySpawner waves across Dungeons 1-5 and Dungeon Boss.");
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(originalScene))
+                {
+                    EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
+                }
+            }
+        }
+
+        [MenuItem("Gurindam/Dungeon/Ensure EventSystem Across Dungeons")]
+        public static void EnsureEventSystemsAcrossAllDungeons()
+        {
+            string originalScene = SceneManager.GetActiveScene().path;
+            int modifiedCount = 0;
+            try
+            {
+                string[] targetScenes = new string[DungeonScenePaths.Length + 1];
+                Array.Copy(DungeonScenePaths, targetScenes, DungeonScenePaths.Length);
+                targetScenes[DungeonScenePaths.Length] = BossScenePath;
+
+                for (int i = 0; i < targetScenes.Length; i++)
+                {
+                    Scene scene = EditorSceneManager.OpenScene(targetScenes[i], OpenSceneMode.Single);
+                    if (EnsureEventSystemInScene())
+                    {
+                        EditorSceneManager.MarkSceneDirty(scene);
+                        EditorSceneManager.SaveScene(scene);
+                        modifiedCount++;
+                    }
+                }
+
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[DungeonBacklogWiringUtility] Verified EventSystem across {targetScenes.Length} Dungeon/Boss scenes (modified {modifiedCount}).");
             }
             finally
             {
@@ -291,6 +329,7 @@ namespace Gurindam.EditorTools
                 Debug.LogError($"[DungeonBacklogWiringUtility] BoonManager is still on EnemySpawner root in '{scenePath}'.");
             }
 
+            EnsureEventSystemInScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
@@ -325,6 +364,7 @@ namespace Gurindam.EditorTools
             EnsurePrefabInstance<BoonSelectionUI>(BoonSelectionCanvasPrefabPath);
             EnsurePlayerBoonRuntimeInScene();
 
+            EnsureEventSystemInScene();
             EnemySpawner spawner = UnityEngine.Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
             if (spawner != null)
             {
@@ -342,8 +382,66 @@ namespace Gurindam.EditorTools
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             EnsurePrefabInstance<DialogueManager>(DialogueCanvasPrefabPath);
             EnsurePlayerBoonRuntimeInScene();
+            EnsureEventSystemInScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        private static bool EnsureEventSystemInScene()
+        {
+            EventSystem es = UnityEngine.Object.FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
+            bool modified = false;
+
+            if (es == null)
+            {
+                GameObject esGo = new GameObject("EventSystem");
+                Undo.RegisterCreatedObjectUndo(esGo, "Create EventSystem");
+                es = esGo.AddComponent<EventSystem>();
+                esGo.AddComponent<InputSystemUIInputModule>();
+                return true;
+            }
+
+            if (!es.gameObject.activeSelf)
+            {
+                Undo.RecordObject(es.gameObject, "Activate EventSystem");
+                es.gameObject.SetActive(true);
+                modified = true;
+            }
+
+            if (!es.enabled)
+            {
+                Undo.RecordObject(es, "Enable EventSystem");
+                es.enabled = true;
+                modified = true;
+            }
+
+            StandaloneInputModule legacyModule = es.GetComponent<StandaloneInputModule>();
+            if (legacyModule != null)
+            {
+                Undo.DestroyObjectImmediate(legacyModule);
+                modified = true;
+            }
+
+            InputSystemUIInputModule inputModule = es.GetComponent<InputSystemUIInputModule>();
+            if (inputModule == null)
+            {
+                inputModule = Undo.AddComponent<InputSystemUIInputModule>(es.gameObject);
+                modified = true;
+            }
+
+            if (!inputModule.enabled)
+            {
+                Undo.RecordObject(inputModule, "Enable InputSystemUIInputModule");
+                inputModule.enabled = true;
+                modified = true;
+            }
+
+            if (modified)
+            {
+                EditorUtility.SetDirty(es.gameObject);
+            }
+
+            return modified;
         }
 
         private static void EnsurePrefabInstance<T>(string prefabPath) where T : MonoBehaviour
