@@ -2,11 +2,11 @@
 
 ## Branching
 
-Start every coding session on a new branch created from `main` (`https://github.com/hikaruisasleep/gurindam.git`, no branch protection).
+Start every coding session on a new branch created from `dev` (`https://github.com/hikaruisasleep/gurindam.git`, no branch protection).
 
 1. Run `git status` to inspect the working tree.
 2. Keep all existing user changes intact.
-3. Create a branch from the latest `main` baseline:
+3. Create a branch from the latest `dev` baseline:
 
 ```bash
 git switch -c <type>/<short-description>
@@ -14,7 +14,8 @@ git switch -c <type>/<short-description>
 
 Examples: `feat/dungeon-teleporter`, `fix/hurtbox-multihit`, `chore/gitignore-2026`, `docs/agents-git-workflow`, `assets/cindaku-animation`.
 
-- Never work directly on `main`.
+- Never work directly on `main` or `dev`.
+- Merge to `main` only on explicit user request.
 - Do not reuse a previous session's branch without explicit permission.
 - Do not switch branches when unrelated uncommitted changes exist.
 - **Sandbox note:** If the sandbox blocks `.git/` writes (for example, `fatal: cannot lock ref ...`), re-run that single Git write command (`git switch -c`, `git commit`, etc.) with `BypassSandbox: true`.
@@ -73,10 +74,10 @@ git fetch origin
 Fast-forward only when the working tree is clean and the target branch is compatible:
 
 ```bash
-git merge --ff-only origin/main
+git merge --ff-only origin/dev
 ```
 
-Never run an implicit merge on a dirty working tree.
+Fast-forward `main` from `origin/main` only when explicitly syncing or releasing `main`. Never run an implicit merge on a dirty working tree.
 
 When conflicts occur:
 
@@ -89,14 +90,14 @@ When conflicts occur:
 
 ## Pushing and Pull Requests
 
-- Push only the `main` branch (`git push origin main`).
-- Merge all working branches into `main` locally before pushing.
-- Do not push working or feature branches to `origin` unless the user explicitly asks for it. Only `main` belongs on `origin`.
+- Push `dev` (`git push origin dev`) as the active integration branch; merge working branches into `dev` locally before pushing.
+- Merge into `main` and push `main` (`git push origin main`) only on explicit user request.
+- Do not push working or feature branches to `origin` unless the user explicitly asks for it. Only `main` and `dev` belong on `origin`.
 - If the user requests a pull request workflow:
   - Keep pull requests focused.
   - Use `gh pr create` and `gh pr merge` when appropriate.
   - Document gameplay impact and manual verification steps.
-  - Delete the merged remote branch afterwards so only `main` remains on `origin`.
+  - Delete the merged remote branch afterwards so only `main` and `dev` remain on `origin`.
 - Never force-push a branch that others may depend on.
 - Delete merged local branches when safe and authorized.
 
