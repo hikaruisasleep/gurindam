@@ -17,6 +17,7 @@ public class PlayerDeathHandler : MonoBehaviour
 
     private static readonly string[] DeathOverlayFallbackNames =
     {
+        "GOver",
         "DeathUIOverlay",
         "DeathOverlay",
         "DeathPanel",
