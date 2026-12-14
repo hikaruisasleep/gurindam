@@ -7,22 +7,7 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 ## Open Backlog (Planned)
 
-### Priority 1 — Proper save/load UI
-
-**Current state:** Planned (`SaveManager`, `SaveProfileStorage`, and `save-selection.unity` exist, but `save-selection.unity` needs a complete player-facing save/load interface).
-
-**Required work areas:**
-- Upgrade `save-selection.unity` to list profiles from `SaveManager` / `SaveProfileStorage` with metadata (profile name, play time, heritage points, route progress, and last scene).
-- Wire Create, Load, and Delete (with confirmation prompt) actions to `SaveManager`.
-- Show clear error feedback if a profile is corrupt or fails validation, and allow fallback/recovery handling.
-
-**Scope guardrails:**
-- Use `SaveManager` and `SaveProfileStorage` directly without bypassing `SaveProfileData` validation.
-- Keep slot layout simple and readable (fixed or clean scrollable list).
-
-**Acceptance criteria:** The player can create, inspect, load, and delete save profiles in `save-selection.unity`, and loading a profile restores its persisted state into gameplay cleanly.
-
-### Priority 2 — Cindaku pre-fight dialogue
+### Priority 1 — Cindaku pre-fight dialogue
 
 **Current state:** Planned (`Seq_Cindaku_BossIntro.asset`, `Speaker_Cindaku.asset`, and `DialogueCanvas` exist in `Dungeon Boss.unity`, but `CindakuSpawner` starts the encounter on a fixed timer without playing the intro sequence).
 
@@ -37,37 +22,7 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 **Acceptance criteria:** Entering `Dungeon Boss.unity` plays `Seq_Cindaku_BossIntro.asset` through `DialogueUI`, and `CindakuBoss` begins Phase 1 immediately after the final line closes.
 
-### Priority 3 — Victory screen
-
-**Current state:** Planned (`CindakuBoss.OnBossDefeated` fires on defeat in `Dungeon Boss.unity`, but no victory UI overlay is wired to handle completion).
-
-**Required work areas:**
-- Create a victory overlay UI and bind it to `CindakuBoss.OnBossDefeated` in `Dungeon Boss.unity`.
-- Display run summary details (boss defeated status, active boons, and Puteri route progress).
-- Add navigation buttons to continue to the ending, return to `Arena.unity`, or return to `mainmenu.unity`, releasing any `GameplayTimeController` pause on exit.
-
-**Scope guardrails:**
-- Reuse `GameplayTimeController` so time scale resets cleanly across scene transitions.
-- Keep the summary screen focused on clear run outcomes rather than full leaderboard analytics.
-
-**Acceptance criteria:** Defeating Cindaku displays the victory screen cleanly, pauses gameplay without leaking time scale, and lets the player transition out without softlocking.
-
-### Priority 4 — Game ending
-
-**Current state:** Planned (No post-Cindaku ending sequence, epilogue, or credits flow exists yet).
-
-**Required work areas:**
-- Author and wire the post-Cindaku ending sequence (closing dialogue or narrative epilogue and completion/credits screen).
-- Record run-clear state in `SaveProfileData` via `SaveManager`.
-- Transition cleanly back to `mainmenu.unity` or `Arena.unity` when the ending finishes.
-
-**Scope guardrails:**
-- Reuse `DialogueManager` / `DialogueUI` for closing lines where practical instead of building a separate cutscene framework.
-- Keep ending scope achievable within the `2026-12-31` academic deadline.
-
-**Acceptance criteria:** After defeating Cindaku and continuing past the victory state, the ending sequence plays to completion, saves run-clear progress, and returns cleanly to the menu or hub.
-
-### Priority 5 — Boon dialogue lines
+### Priority 2 — Boon dialogue lines
 
 **Current state:** Planned (`Seq_*.asset` sequences exist only for `MayangSari`, `MelurSari`, `KenangaWangi`, and `Cindaku`; `BungaPurnama`, `CempakaIndah`, `TanjungEmbun`, and `KemuningEmas` have no sequences yet).
 
@@ -82,7 +37,7 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 **Acceptance criteria:** Every Puteri `BoonOrb` plays an authored dialogue sequence before opening `BoonSelectionUI`, and later route tiers select progression-specific lines.
 
-### Priority 6 — Boon dialogue portraits
+### Priority 3 — Boon dialogue portraits
 
 **Current state:** Planned (`Speaker_*.asset` files exist in `Assets/ScriptableObjects/Dialogue/Speakers/`, and `DialogueUI` has `portraitImage`, but speaker portrait sprites need creation and assignment).
 
@@ -97,7 +52,7 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 **Acceptance criteria:** Every dialogue line displays the matching character portrait in `DialogueUI` without distortion or missing-sprite blanks.
 
-### Priority 7 — Arena Puteri interactions
+### Priority 4 — Arena Puteri interactions
 
 **Current state:** Planned (`NPC_7 PUTRI` character models exist in `Assets/Art/Characters/NPC_7 PUTRI/`, but interactive NPCs and `DialogueCanvas` are not placed in `Arena.unity`).
 
@@ -111,21 +66,6 @@ This ranking shows current priority order, not a claim that every feature is ful
 - Keep hub interactions focused on conversation and route continuity rather than full vendor menus.
 
 **Acceptance criteria:** The player approaches a Puteri in `Arena.unity`, starts a conversation, advances all lines, and sees seen-dialogue state persist across runs.
-
-### Priority 8 — Dialogue on Arena respawn
-
-**Current state:** Planned (`PlayerDeathHandler` reloads `Arena.unity`, and `DialogueCanvas` is not yet wired to trigger a post-death respawn sequence).
-
-**Required work areas:**
-- Track post-death return state in `RunStateManager` or `SaveProfileData` when `PlayerDeathHandler` transitions back to `Arena.unity`.
-- Trigger an authored respawn `DialogueSequence` through `DialogueManager` / `DialogueUI` on respawn arrival.
-- Clear the pending respawn flag so normal hub visits do not replay the sequence.
-
-**Scope guardrails:**
-- Reuse `DialogueManager` and `DialogueSequenceSelector` without building a custom respawn cutscene system.
-- Do not trigger respawn dialogue on initial game launch or menu return.
-
-**Acceptance criteria:** After player death and return to `Arena.unity`, a respawn dialogue plays once through `DialogueUI`, advances cleanly, and does not replay on unrelated scene loads.
 
 ## Completed Backlog (Implemented; EditMode & PlayMode-verified)
 
@@ -252,6 +192,50 @@ There is one playable protagonist. Other characters grant powers. Accepting powe
 - Do not let spawner work delay boss or dialogue deliverables.
 
 **Acceptance criteria:** Define from the final encounter designs.
+
+### Completed 7 — Proper save/load UI
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`SaveSelectionUI`, 3-slot `SaveProfileStorage.TryInspectSlot`, `SaveProfileData.runsCleared`/`totalDeaths`, `SaveSelectionUISetupUtility`, `save-selection.unity`, and `SaveSystemTests`).
+
+**Required work areas:**
+- List 3 profile slots in `save-selection.unity` from `SaveManager` / `SaveProfileStorage` with slot status (`Empty`, `Valid`, or `Corrupt`) and metadata (`runsCleared`, `totalDeaths`, heritage points, and route progress).
+- Wire Create, Load, and Delete (with confirmation prompt) actions to `SaveManager`.
+- Show clear error feedback and recovery/delete options when a slot fails validation.
+
+**Acceptance criteria:** The player can create, inspect, load, and delete save profiles across 3 slots in `save-selection.unity`, and loading a profile restores persisted state cleanly.
+
+### Completed 8 — Victory screen
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`VictoryScreenUI`, `BoonManager.GetActiveBoonSummaries`, `VictoryScreenCanvas.prefab` in `Dungeon Boss.unity`, and `VictoryAndEndingTests`).
+
+**Required work areas:**
+- Bind `VictoryScreenUI` to `CindakuBoss.OnBossDefeated` in `Dungeon Boss.unity`.
+- Show boss defeat status, active boons, and Puteri route progress.
+- Add navigation buttons to continue to `Ending.unity`, return to `Arena.unity`, or return to `mainmenu.unity`, releasing `GameplayTimeController` pauses on exit.
+
+**Acceptance criteria:** Defeating Cindaku opens the victory overlay cleanly, pauses gameplay without leaking time scale, and transitions out without softlocking.
+
+### Completed 9 — Game ending
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`GameEndingController`, `VictoryAndEndingSetupUtility`, `Seq_Ending_Epilogue.asset`, `Assets/Scenes/Ending.unity` registered in `EditorBuildSettings.scenes`, and `VictoryAndEndingTests`).
+
+**Required work areas:**
+- Play `Seq_Ending_Epilogue.asset` through `DialogueManager` / `DialogueUI` in `Ending.unity`, then show the credits overlay.
+- Record run-clear state (`runsCleared`) in `SaveProfileData` via `SaveManager`.
+- Provide clean transitions back to `Arena.unity` or `mainmenu.unity`.
+
+**Acceptance criteria:** After continuing from the victory screen, `Ending.unity` plays the epilogue and credits, saves run-clear progress, and returns cleanly to the menu or hub.
+
+### Completed 10 — Dialogue on Arena respawn
+
+**Current state:** Implemented; EditMode & PlayMode-verified (`RunStateManager` pending respawn flag, `PlayerDeathHandler` `RecordDeath()` + `GOver` `ReturnToArenaButton`, `ArenaRespawnDialogueTrigger`, `Speaker_Placeholder.asset`, `Seq_Arena_Respawn_First.asset`, `Seq_Arena_Respawn_Repeat.asset` in `Arena.unity`, and `ArenaRespawnDialogueTests`).
+
+**Required work areas:**
+- Track post-death return state in `RunStateManager` when `PlayerDeathHandler` returns from `GOver` to `Arena.unity`.
+- Trigger `Seq_Arena_Respawn_First.asset` or `Seq_Arena_Respawn_Repeat.asset` once through `DialogueManager` / `DialogueUI` via `ArenaRespawnDialogueTrigger`.
+- Consume the pending respawn flag so initial game boot and normal hub visits do not replay the sequence.
+
+**Acceptance criteria:** After player death and return to `Arena.unity`, the respawn dialogue plays once through `DialogueUI` and clears its flag so unrelated loads stay silent.
 
 ## Backlog management rules
 

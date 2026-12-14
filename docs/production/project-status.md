@@ -1,7 +1,7 @@
 # Project Status
 
 > **Last updated:** 2026-12-14  
-> **Confidence:** EditMode-verified (126/126) and in-Editor PlayMode-verified (`test/playmode-backlog-verification`).
+> **Confidence:** EditMode-verified (137/137) and in-Editor PlayMode-verified (`feat/game-loop-ui-and-respawn`).
 
 ## 1. Project snapshot
 
@@ -15,9 +15,11 @@
 | Multiple enemy types | `EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile` + prefabs in `Assets/Prefabs/Enemies/` | Implemented; EditMode & PlayMode-verified |
 | Enemy spawning | `EnemySpawner` + `SpawnPatternCalculator` (7 patterns, mixed `WaveSpawnEntry` composition, anti-overlap) wired across `Dungeon 1`–`5` | Implemented; EditMode & PlayMode-verified |
 | Standard encounter rooms | Five scenes (`Dungeon 1`–`5`) wired with `EnemySpawner`, `SceneDoor` (`Door_To_X`), `BoonOrbSpawner`, `DialogueCanvas`, `BoonSelectionCanvas`, and `GOver` | Implemented; PlayMode-verified |
-| Boss arena (`Dungeon Boss.unity`) | Scene wired with `CindakuBoss`, `CindakuSpawner`, `BossHealthBar`, `CindakuArenaContext`, `CindakuModel` + `Cindaku.controller`, `DialogueCanvas`, and `PlayerBoonRuntime` | Implemented; EditMode & PlayMode-verified |
+| Boss arena (`Dungeon Boss.unity`) | Scene wired with `CindakuBoss`, `CindakuSpawner`, `BossHealthBar`, `CindakuArenaContext`, `CindakuModel` + `Cindaku.controller`, `DialogueCanvas`, `VictoryScreenCanvas.prefab`, and `PlayerBoonRuntime` | Implemented; EditMode & PlayMode-verified |
 | Boss implementation | `CindakuBoss` facade + `CindakuHealth`, `CindakuStateMachine`, `CindakuArenaContext`, `CindakuVisualFeedback`, `CindakuAnimatorController`, `TelegraphHitboxSpawner`, and modular `Attacks/*` in `Assets/Scripts/Boss/Cindaku/` | Implemented; EditMode & PlayMode-verified |
-| Save / profile system | `SaveManager`, `SaveProfileData` (including dialogue/route tracking), `SaveProfileStorage` + `SaveSystemTests.cs` | Implemented; EditMode-verified; PlayMode scene boot verified (`save-selection`) |
+| Save / profile system | `SaveSelectionUI`, 3-slot `SaveProfileStorage.TryInspectSlot`, `SaveProfileData.runsCleared`/`totalDeaths`, `SaveSelectionUISetupUtility`, `save-selection.unity`, and `SaveSystemTests.cs` | Implemented; EditMode & PlayMode-verified |
+| Victory screen & Ending scene (`Ending.unity`) | `VictoryScreenUI`, `BoonManager.GetActiveBoonSummaries`, `GameEndingController`, `VictoryAndEndingSetupUtility`, `Seq_Ending_Epilogue.asset`, `Assets/Scenes/Ending.unity`, and `VictoryAndEndingTests.cs` | Implemented; EditMode & PlayMode-verified |
+| Arena respawn dialogue (`Arena.unity`) | `RunStateManager` pending respawn flag, `PlayerDeathHandler` `RecordDeath()` + `GOver` `ReturnToArenaButton`, `ArenaRespawnDialogueTrigger`, `Speaker_Placeholder.asset`, `Seq_Arena_Respawn_First.asset`, `Seq_Arena_Respawn_Repeat.asset`, and `ArenaRespawnDialogueTests.cs` | Implemented; EditMode & PlayMode-verified |
 | Character dialogue | `DialogueManager`, `DialogueUI`, `DialogueSequenceSelector`, `Speaker_*.asset`, and `Seq_*.asset` sequences wired into Dungeons 1–5 & Boss | Implemented; EditMode & PlayMode-verified |
 | Character-associated power-ups | Puteri Tujuh `BoonManager`, `BoonOrbSpawner` (dialogue-before-boon), `BoonSelectionUI` (route tier unlocking), `PlayerBoonRuntime` wired into Dungeons 1–5 | Implemented; EditMode & PlayMode-verified |
 
@@ -67,7 +69,7 @@ Leave these open until verified:
 - [x] Verify each scene's `EnemySpawner` Inspector setup.
 - [x] Verify that only `EnemySpawner` spawns enemies.
 - [x] Verify encounter start, wave progression, and clear conditions (`SceneDoor` unlock + `BoonOrbSpawner` + Dialogue + Boon selection verified in `Dungeon 3`).
-- [ ] Verify player death and failure handling (`GOver` overlay binding verified; full death-to-Arena reload flow pending manual playtest).
+- [x] Verify player death and failure handling (`GOver` + `ReturnToArenaButton` + Arena respawn dialogue verified in PlayMode).
 - [ ] Verify scene transitions and the full game flow (`SceneDoor` progression `Arena` → `Dungeon 1`–`5` → `Dungeon Boss` wired; full end-to-end manual run pending).
 - [x] PlayMode-verify Cindaku Phases 1–3, Final Standoff, and animations in `Dungeon Boss.unity` (Player blowback / Dash Ukemi combat regression pending manual playtest).
 - [ ] Build and test a standalone executable.

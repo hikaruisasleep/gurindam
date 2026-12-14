@@ -6,6 +6,17 @@ using UnityEngine;
 namespace Gurindam.SaveSystem
 {
     /// <summary>
+    /// Inspection outcome for a save slot's primary and backup files.
+    /// </summary>
+    public enum SaveSlotStatus
+    {
+        Empty,
+        Valid,
+        RestoredFromBackup,
+        Corrupt
+    }
+
+    /// <summary>
     /// Handles atomic JSON persistence for save profiles under Application.persistentDataPath.
     /// </summary>
     public static class SaveProfileStorage
@@ -98,22 +109,56 @@ namespace Gurindam.SaveSystem
 
         public static bool TryLoad(string profileId, out SaveProfileData data)
         {
-            data = null;
-            if (string.IsNullOrWhiteSpace(profileId)) return false;
-
-            string targetPath = GetProfilePath(profileId);
-            if (TryDeserializeAndValidate(targetPath, profileId, out data))
+            if (!TryInspectSlot(profileId, out SaveSlotStatus status, out data))
             {
-                return true;
+                return false;
             }
 
-            string backupPath = targetPath + BackupExtension;
-            if (TryDeserializeAndValidate(backupPath, profileId, out data))
+            if (status == SaveSlotStatus.RestoredFromBackup)
             {
                 Debug.LogWarning($"[SaveProfileStorage] Primary save for '{profileId}' was missing or corrupt; restored from backup.");
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Inspects a save slot's primary (.json) and backup (.bak) files without bypassing schema validation.
+        /// </summary>
+        public static bool TryInspectSlot(string profileId, out SaveSlotStatus status, out SaveProfileData data)
+        {
+            data = null;
+            if (string.IsNullOrWhiteSpace(profileId))
+            {
+                status = SaveSlotStatus.Empty;
+                return false;
+            }
+
+            string targetPath = GetProfilePath(profileId);
+            string backupPath = targetPath + BackupExtension;
+            bool primaryExists = File.Exists(targetPath);
+            bool backupExists = File.Exists(backupPath);
+
+            if (!primaryExists && !backupExists)
+            {
+                status = SaveSlotStatus.Empty;
+                return false;
+            }
+
+            if (primaryExists && TryDeserializeAndValidate(targetPath, profileId, out data))
+            {
+                status = SaveSlotStatus.Valid;
                 return true;
             }
 
+            if (backupExists && TryDeserializeAndValidate(backupPath, profileId, out data))
+            {
+                status = SaveSlotStatus.RestoredFromBackup;
+                return true;
+            }
+
+            status = SaveSlotStatus.Corrupt;
+            data = null;
             return false;
         }
 
@@ -145,6 +190,8 @@ namespace Gurindam.SaveSystem
                 data.princessRoutes ??= new List<PrincessRouteProgress>();
 
                 if (data.heritagePoints < 0) data.heritagePoints = 0;
+                if (data.runsCleared < 0) data.runsCleared = 0;
+                if (data.totalDeaths < 0) data.totalDeaths = 0;
                 if (float.IsNaN(data.playTimeSeconds) || float.IsInfinity(data.playTimeSeconds) || data.playTimeSeconds < 0f)
                 {
                     data.playTimeSeconds = 0f;
