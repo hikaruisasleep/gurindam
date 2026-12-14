@@ -880,6 +880,7 @@ GameObject:
   - component: {fileID: 1494358539425851101}
   - component: {fileID: 6867932031488632348}
   - component: {fileID: 4948931229136975613}
+  - component: {fileID: 5405787334586055146}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -1325,6 +1326,18 @@ MonoBehaviour:
   holsterLocalEulerAngles: {x: 0, y: 0, z: 0}
   holsterLocalScale: {x: 1, y: 1, z: 1}
   showDuringChargedAttack: 0
+--- !u!114 &5405787334586055146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053691110724067177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1054879b90af4b84a8a71b27b39a376d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.PlayerBoonRuntime
 --- !u!1 &2127602820973759175
 GameObject:
   m_ObjectHideFlags: 0

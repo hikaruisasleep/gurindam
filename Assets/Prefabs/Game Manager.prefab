@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 253525894997751942}
   - component: {fileID: 3724162408278175408}
   - component: {fileID: 6391215617583357910}
+  - component: {fileID: 7632860313357831384}
+  - component: {fileID: 8856274023016544365}
   m_Layer: 0
   m_Name: Game Manager
   m_TagString: Untagged
@@ -53,28 +55,34 @@ MonoBehaviour:
   waves:
   - waveName: wave 1 arc 6
     enemyPrefab: {fileID: 3271077425212966326, guid: a7577a650007a064887de78758267305, type: 3}
+    durjanaPrefab: {fileID: 0}
     enemyCount: 6
     spawnDelaySeconds: 0
     pattern: 1
     circleRadius: 10
     arcAngle: 120
     crossDistance: 0
+    entries: []
   - waveName: wave 2 circ 8 delay
     enemyPrefab: {fileID: 3271077425212966326, guid: a7577a650007a064887de78758267305, type: 3}
+    durjanaPrefab: {fileID: 0}
     enemyCount: 8
     spawnDelaySeconds: 0.1
     pattern: 0
     circleRadius: 10
     arcAngle: 0
     crossDistance: 0
+    entries: []
   - waveName: wave 3 arc 7
     enemyPrefab: {fileID: 3271077425212966326, guid: a7577a650007a064887de78758267305, type: 3}
+    durjanaPrefab: {fileID: 0}
     enemyCount: 7
     spawnDelaySeconds: 0
     pattern: 1
     circleRadius: 12
     arcAngle: 200
     crossDistance: 0
+    entries: []
   groundLayer:
     serializedVersion: 2
     m_Bits: 65536
@@ -83,6 +91,7 @@ MonoBehaviour:
     m_Bits: 32768
   minSpawnRadius: 4
   enemySpawnRadius: 0.5
+  minSpawnSpacing: 1.4
   maxGroundRayDistance: 10
   useNavMeshValidation: 0
   minSecondsBetweenWaves: 2
@@ -100,6 +109,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathHandler
   slowDownDuration: 1.5
   deathUIOverlay: {fileID: 0}
+  arenaSceneName: Arena
 --- !u!114 &6391215617583357910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -121,3 +131,43 @@ MonoBehaviour:
   mainMenuSceneName: mainmenu
   gameplaySceneName: Arena
   manageCursor: 1
+--- !u!114 &7632860313357831384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3497411899100270444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b9443bba0174e148af5fc1185428cc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonManager
+--- !u!114 &8856274023016544365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3497411899100270444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96e31aa6f861b2469ad4fdef8bdab06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonOrbSpawner
+  enemySpawner: {fileID: 0}
+  orbPrefab: {fileID: 2665689117570343150, guid: 78f7fe13102af664ba32e2338ba4c199, type: 3}
+  selectionUI: {fileID: 0}
+  princessDialogues:
+  - princess: 0
+    sequences:
+    - {fileID: 11400000, guid: 2de0dce2502ba8042b72ffb0bcff9370, type: 2}
+    - {fileID: 11400000, guid: 2386fee409793c341a0a826ec85b2979, type: 2}
+  - princess: 1
+    sequences:
+    - {fileID: 11400000, guid: cf667877858f85945846222b0133856c, type: 2}
+  - princess: 2
+    sequences:
+    - {fileID: 11400000, guid: 769f4a7e285ee2540b480aa33caf40a5, type: 2}
+  spawnRadius: 3.5
+  spawnHeightOffset: 1
