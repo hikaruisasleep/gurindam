@@ -26,6 +26,7 @@ namespace Gurindam.Boons
         private BoonPrincess princess;
         private Action<BoonOrb> onInteracted;
         private InputAction interactAction;
+        private Canvas promptCanvas;
         private bool playerInRange;
         private bool consumed;
 
@@ -77,7 +78,12 @@ namespace Gurindam.Boons
 
         private void LateUpdate()
         {
-            if (billboardPromptToCamera && promptRoot != null && promptRoot.activeSelf && Camera.main != null)
+            if (billboardPromptToCamera &&
+                promptRoot != null &&
+                promptRoot.activeSelf &&
+                Camera.main != null &&
+                promptCanvas != null &&
+                promptCanvas.renderMode == RenderMode.WorldSpace)
             {
                 promptRoot.transform.rotation = Camera.main.transform.rotation;
             }
@@ -190,27 +196,46 @@ namespace Gurindam.Boons
         {
             if (promptRoot != null)
             {
+                if (promptCanvas == null)
+                {
+                    promptCanvas = promptRoot.GetComponentInParent<Canvas>();
+                }
                 return;
             }
 
-            var rootGo = new GameObject("InteractionPrompt");
-            rootGo.transform.SetParent(transform, false);
-            rootGo.transform.localPosition = new Vector3(0f, promptHeightOffset, 0f);
-            rootGo.transform.localScale = Vector3.one * 0.006f;
+            var canvasGo = new GameObject("InteractionPromptCanvas", typeof(RectTransform));
+            canvasGo.transform.SetParent(transform, false);
 
-            var canvas = rootGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 50;
+            promptCanvas = canvasGo.AddComponent<Canvas>();
+            promptCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            promptCanvas.sortingOrder = 15;
 
-            var rootRect = rootGo.GetComponent<RectTransform>();
-            rootRect.sizeDelta = new Vector2(460f, 110f);
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
 
-            var bg = rootGo.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.07f, 0.10f, 0.85f);
+            var panelGo = new GameObject("PromptPanel", typeof(RectTransform));
+            panelGo.transform.SetParent(canvasGo.transform, false);
+
+            var panelRect = panelGo.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.5f, 0f);
+            panelRect.anchorMax = new Vector2(0.5f, 0f);
+            panelRect.pivot = new Vector2(0.5f, 0f);
+            panelRect.anchoredPosition = new Vector2(0f, 140f);
+            panelRect.sizeDelta = new Vector2(560f, 116f);
+
+            var bg = panelGo.AddComponent<Image>();
+            bg.color = new Color(0.11f, 0.09f, 0.07f, 0.92f);
             bg.raycastTarget = false;
 
-            var layout = rootGo.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(20, 20, 12, 12);
+            var border = panelGo.AddComponent<Outline>();
+            border.effectColor = new Color(0.82f, 0.66f, 0.30f, 0.95f);
+            border.effectDistance = new Vector2(2f, -2f);
+
+            var layout = panelGo.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(28, 28, 16, 16);
             layout.spacing = 6f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;
@@ -220,23 +245,23 @@ namespace Gurindam.Boons
 
             promptTitleText = CreatePromptText(
                 "BoonTitleText",
-                rootGo.transform,
-                24f,
+                panelGo.transform,
+                30f,
                 enableAutoSize: true,
-                minSize: 18f,
-                maxSize: 28f,
+                minSize: 22f,
+                maxSize: 32f,
                 new Color(0.98f, 0.91f, 0.72f, 1f));
 
             promptKeyText = CreatePromptText(
                 "InteractKeyText",
-                rootGo.transform,
-                24f,
+                panelGo.transform,
+                26f,
                 enableAutoSize: false,
-                minSize: 24f,
-                maxSize: 24f,
+                minSize: 26f,
+                maxSize: 26f,
                 new Color(1f, 0.82f, 0.35f, 1f));
 
-            promptRoot = rootGo;
+            promptRoot = canvasGo;
             promptRoot.SetActive(false);
         }
 
