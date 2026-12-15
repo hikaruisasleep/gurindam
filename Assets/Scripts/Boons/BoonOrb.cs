@@ -28,12 +28,14 @@ namespace Gurindam.Boons
 
         private void Update()
         {
-            if (consumed || !playerInRange || !requireInteractKey)
+            if (consumed || !playerInRange || !requireInteractKey || GameplayTimeController.HasActivePause)
             {
                 return;
             }
 
-            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            bool interactPressed = (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+                                || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
+            if (interactPressed)
             {
                 Interact();
             }

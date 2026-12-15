@@ -27,6 +27,7 @@ public class PlayerInputHandler : MonoBehaviour
     public float LastAttackInputTime => lastAttackInputTime;
     public bool IsAltAttackPressed => altAttackAction != null && altAttackAction.IsPressed();
     public bool WasAltAttackPressedThisFrame => controlsEnabled && altAttackAction != null && altAttackAction.WasPressedThisFrame();
+    public bool WasInteractPressedThisFrame => controlsEnabled && interactAction != null && interactAction.WasPressedThisFrame();
 
     public void Initialize()
     {
@@ -63,10 +64,6 @@ public class PlayerInputHandler : MonoBehaviour
         if (controlsEnabled && ultimateAction != null && ultimateAction.WasPressedThisFrame())
         {
             Debug.Log("Ultimate Cast pressed!");
-        }
-        if (controlsEnabled && interactAction != null && interactAction.WasPressedThisFrame())
-        {
-            Debug.Log("Interact Action pressed!");
         }
     }
 

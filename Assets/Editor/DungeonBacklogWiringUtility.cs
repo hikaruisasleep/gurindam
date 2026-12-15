@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Gurindam.Boons;
 using Gurindam.Dialogue;
@@ -6,6 +7,8 @@ using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace Gurindam.EditorTools
@@ -27,10 +30,29 @@ namespace Gurindam.EditorTools
         private const string ChargerPrefabPath = "Assets/Prefabs/Enemies/Enemy_Charger.prefab";
         private const string BrutePrefabPath = "Assets/Prefabs/Enemies/Enemy_Brute.prefab";
 
-        private const string SeqMayangIntroPath = "Assets/ScriptableObjects/Dialogue/Sequences/Seq_MayangSari_Intro.asset";
-        private const string SeqMayangRoute1Path = "Assets/ScriptableObjects/Dialogue/Sequences/Seq_MayangSari_Route1.asset";
-        private const string SeqMelurIntroPath = "Assets/ScriptableObjects/Dialogue/Sequences/Seq_MelurSari_Intro.asset";
-        private const string SeqKenangaIntroPath = "Assets/ScriptableObjects/Dialogue/Sequences/Seq_KenangaWangi_Intro.asset";
+        private const string SequencesFolder = "Assets/ScriptableObjects/Dialogue/Sequences";
+
+        private static readonly string[] DungeonScenePaths =
+        {
+            "Assets/Scenes/Dungeon/Dungeon 1.unity",
+            "Assets/Scenes/Dungeon/Dungeon 2.unity",
+            "Assets/Scenes/Dungeon/Dungeon 3.unity",
+            "Assets/Scenes/Dungeon/Dungeon 4.unity",
+            "Assets/Scenes/Dungeon/Dungeon 5.unity"
+        };
+
+        private const string BossScenePath = "Assets/Scenes/Dungeon/Dungeon Boss.unity";
+
+        private static readonly BoonPrincess[] AllPuteri =
+        {
+            BoonPrincess.MayangSari,
+            BoonPrincess.MelurSari,
+            BoonPrincess.KenangaWangi,
+            BoonPrincess.BungaPurnama,
+            BoonPrincess.CempakaIndah,
+            BoonPrincess.TanjungEmbun,
+            BoonPrincess.KemuningEmas
+        };
 
         private struct EntrySpec
         {
@@ -56,15 +78,6 @@ namespace Gurindam.EditorTools
             }
         }
 
-        private static readonly string[] DungeonScenePaths =
-        {
-            "Assets/Scenes/Dungeon/Dungeon 1.unity",
-            "Assets/Scenes/Dungeon/Dungeon 2.unity",
-            "Assets/Scenes/Dungeon/Dungeon 3.unity",
-            "Assets/Scenes/Dungeon/Dungeon 4.unity",
-            "Assets/Scenes/Dungeon/Dungeon 5.unity"
-        };
-
         [MenuItem("Gurindam/Dungeon/Repair SceneDoor Event Wiring")]
         public static void RepairAllDungeonDoorEvents()
         {
@@ -74,7 +87,7 @@ namespace Gurindam.EditorTools
                 for (int i = 0; i < DungeonScenePaths.Length; i++)
                 {
                     Scene scene = EditorSceneManager.OpenScene(DungeonScenePaths[i], OpenSceneMode.Single);
-                    EnemySpawner spawner = Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
+                    EnemySpawner spawner = UnityEngine.Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
                     if (RepairSceneDoorEventWiring(spawner))
                     {
                         EditorSceneManager.MarkSceneDirty(scene);
@@ -137,9 +150,68 @@ namespace Gurindam.EditorTools
                     new WaveSpec("Wave 3", SpawnPattern.RandomRing, new EntrySpec(ChargerPrefabPath, 3), new EntrySpec(BrutePrefabPath, 3), new EntrySpec(DurjanaPrefabPath, 3))
                 });
 
-                ConfigureBossScene("Assets/Scenes/Dungeon/Dungeon Boss.unity");
+                ConfigureBossScene(BossScenePath);
                 AssetDatabase.SaveAssets();
                 Debug.Log("[DungeonBacklogWiringUtility] Wired Dialogue, Boons, PlayerBoonRuntime, and mixed EnemySpawner waves across Dungeons 1-5 and Dungeon Boss.");
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(originalScene))
+                {
+                    EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
+                }
+            }
+        }
+
+        [MenuItem("Gurindam/Dungeon/Ensure EventSystem Across Dungeons")]
+        public static void EnsureEventSystemsAcrossAllDungeons()
+        {
+            string originalScene = SceneManager.GetActiveScene().path;
+            int modifiedCount = 0;
+            try
+            {
+                string[] targetScenes = new string[DungeonScenePaths.Length + 1];
+                Array.Copy(DungeonScenePaths, targetScenes, DungeonScenePaths.Length);
+                targetScenes[DungeonScenePaths.Length] = BossScenePath;
+
+                for (int i = 0; i < targetScenes.Length; i++)
+                {
+                    Scene scene = EditorSceneManager.OpenScene(targetScenes[i], OpenSceneMode.Single);
+                    if (EnsureEventSystemInScene())
+                    {
+                        EditorSceneManager.MarkSceneDirty(scene);
+                        EditorSceneManager.SaveScene(scene);
+                        modifiedCount++;
+                    }
+                }
+
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[DungeonBacklogWiringUtility] Verified EventSystem across {targetScenes.Length} Dungeon/Boss scenes (modified {modifiedCount}).");
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(originalScene))
+                {
+                    EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
+                }
+            }
+        }
+
+        [MenuItem("Gurindam/Dungeon/Wire Boon Orb Dialogues Only")]
+        public static void WireBoonOrbDialoguesAcrossDungeons()
+        {
+            CleanGameManagerPrefabForBoons();
+
+            string originalScene = SceneManager.GetActiveScene().path;
+            try
+            {
+                for (int i = 0; i < DungeonScenePaths.Length; i++)
+                {
+                    WireBoonOrbDialogueInDungeonScene(DungeonScenePaths[i]);
+                }
+
+                AssetDatabase.SaveAssets();
+                Debug.Log("[DungeonBacklogWiringUtility] Wired all 7 Puteri Lean boon dialogues onto EnemySpawner.BoonOrbSpawner across Dungeons 1-5 and removed duplicate BoonOrbSpawner from Game Manager.prefab.");
             }
             finally
             {
@@ -163,22 +235,157 @@ namespace Gurindam.EditorTools
                 PrefabUtility.UnloadPrefabContents(playerContents);
             }
 
+            CleanGameManagerPrefabForBoons();
+        }
+
+        private static void CleanGameManagerPrefabForBoons()
+        {
             GameObject gmContents = PrefabUtility.LoadPrefabContents(GameManagerPrefabPath);
-            if (gmContents != null)
+            if (gmContents == null)
             {
-                if (gmContents.GetComponent<BoonManager>() == null)
+                Debug.LogError($"[DungeonBacklogWiringUtility] Missing prefab at '{GameManagerPrefabPath}'.");
+                return;
+            }
+
+            bool modified = false;
+            try
+            {
+                // Keep DontDestroyOnLoad BoonManager off Game Manager root (which also hosts EnemySpawner).
+                BoonManager[] rootBoonManagers = gmContents.GetComponents<BoonManager>();
+                for (int i = 0; i < rootBoonManagers.Length; i++)
                 {
-                    gmContents.AddComponent<BoonManager>();
+                    if (rootBoonManagers[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(rootBoonManagers[i], true);
+                        modified = true;
+                    }
                 }
-                BoonOrbSpawner orbSpawner = gmContents.GetComponent<BoonOrbSpawner>();
-                if (orbSpawner == null)
+
+                // Ensure a dedicated child GameObject named "BoonManager" hosts BoonManager.
+                BoonManager childBoonManager = null;
+                BoonManager[] childBoonManagers = gmContents.GetComponentsInChildren<BoonManager>(true);
+                for (int i = 0; i < childBoonManagers.Length; i++)
                 {
-                    orbSpawner = gmContents.AddComponent<BoonOrbSpawner>();
+                    if (childBoonManagers[i] != null && childBoonManagers[i].gameObject != gmContents)
+                    {
+                        if (childBoonManager == null)
+                        {
+                            childBoonManager = childBoonManagers[i];
+                        }
+                        else
+                        {
+                            UnityEngine.Object.DestroyImmediate(childBoonManagers[i], true);
+                            modified = true;
+                        }
+                    }
                 }
-                WireBoonOrbSpawner(orbSpawner);
-                PrefabUtility.SaveAsPrefabAsset(gmContents, GameManagerPrefabPath);
+
+                if (childBoonManager == null)
+                {
+                    Transform existingChild = gmContents.transform.Find("BoonManager");
+                    GameObject childGo = existingChild != null ? existingChild.gameObject : new GameObject("BoonManager");
+                    if (existingChild == null)
+                    {
+                        childGo.transform.SetParent(gmContents.transform, false);
+                    }
+                    childGo.AddComponent<BoonManager>();
+                    modified = true;
+                }
+                else if (childBoonManager.gameObject.name != "BoonManager")
+                {
+                    childBoonManager.gameObject.name = "BoonManager";
+                    modified = true;
+                }
+
+                BoonOrbSpawner[] duplicateOrbSpawners = gmContents.GetComponentsInChildren<BoonOrbSpawner>(true);
+                for (int i = 0; i < duplicateOrbSpawners.Length; i++)
+                {
+                    if (duplicateOrbSpawners[i] != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(duplicateOrbSpawners[i], true);
+                        modified = true;
+                    }
+                }
+
+                if (modified)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(gmContents, GameManagerPrefabPath);
+                }
+            }
+            finally
+            {
                 PrefabUtility.UnloadPrefabContents(gmContents);
             }
+        }
+
+        private static void WireBoonOrbDialogueInDungeonScene(string scenePath)
+        {
+            Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            EnemySpawner spawner = UnityEngine.Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
+            if (spawner == null)
+            {
+                Debug.LogWarning($"[DungeonBacklogWiringUtility] No EnemySpawner found in '{scenePath}'.");
+                return;
+            }
+
+            EnsureBoonOrbSpawnerOnEnemySpawner(spawner);
+
+            BoonOrbSpawner[] allOrbSpawners = UnityEngine.Object.FindObjectsByType<BoonOrbSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < allOrbSpawners.Length; i++)
+            {
+                BoonOrbSpawner extra = allOrbSpawners[i];
+                if (extra == null || extra.gameObject == spawner.gameObject)
+                {
+                    continue;
+                }
+
+                if (!PrefabUtility.IsPartOfPrefabInstance(extra) || PrefabUtility.IsAddedComponentOverride(extra))
+                {
+                    Debug.LogWarning($"[DungeonBacklogWiringUtility] Removing duplicate BoonOrbSpawner on '{extra.gameObject.name}' in '{scenePath}'.");
+                    Undo.DestroyObjectImmediate(extra);
+                }
+                else
+                {
+                    Debug.LogError($"[DungeonBacklogWiringUtility] Found prefab-owned BoonOrbSpawner on '{extra.gameObject.name}' in '{scenePath}'; remove it from the source prefab.");
+                }
+            }
+
+            BoonManager sceneBoonManager = UnityEngine.Object.FindFirstObjectByType<BoonManager>(FindObjectsInactive.Include);
+            if (sceneBoonManager == null)
+            {
+                Debug.LogError($"[DungeonBacklogWiringUtility] No BoonManager found in '{scenePath}' after wiring; ensure Game Manager.prefab child 'BoonManager' is present.");
+            }
+            else if (sceneBoonManager.gameObject == spawner.gameObject)
+            {
+                Debug.LogError($"[DungeonBacklogWiringUtility] BoonManager is still on EnemySpawner root in '{scenePath}'.");
+            }
+
+            EnsureEventSystemInScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        private static void EnsureBoonOrbSpawnerOnEnemySpawner(EnemySpawner spawner)
+        {
+            // Keep DontDestroyOnLoad BoonManager off EnemySpawner root (never touching its child "BoonManager").
+            BoonManager[] strayRootBoonManagers = spawner.GetComponents<BoonManager>();
+            for (int i = 0; i < strayRootBoonManagers.Length; i++)
+            {
+                BoonManager stray = strayRootBoonManagers[i];
+                if (stray != null && (!PrefabUtility.IsPartOfPrefabInstance(stray) || PrefabUtility.IsAddedComponentOverride(stray)))
+                {
+                    Undo.DestroyObjectImmediate(stray);
+                }
+            }
+
+            BoonOrbSpawner orbSpawner = spawner.GetComponent<BoonOrbSpawner>();
+            if (orbSpawner == null)
+            {
+                orbSpawner = Undo.AddComponent<BoonOrbSpawner>(spawner.gameObject);
+            }
+
+            WireBoonOrbSpawner(orbSpawner);
+            EditorUtility.SetDirty(spawner.gameObject);
         }
 
         private static void ConfigureDungeonScene(string scenePath, WaveSpec[] waveSpecs)
@@ -188,19 +395,11 @@ namespace Gurindam.EditorTools
             EnsurePrefabInstance<BoonSelectionUI>(BoonSelectionCanvasPrefabPath);
             EnsurePlayerBoonRuntimeInScene();
 
-            EnemySpawner spawner = Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
+            EnsureEventSystemInScene();
+            EnemySpawner spawner = UnityEngine.Object.FindFirstObjectByType<EnemySpawner>(FindObjectsInactive.Include);
             if (spawner != null)
             {
-                if (spawner.GetComponent<BoonManager>() == null)
-                {
-                    spawner.gameObject.AddComponent<BoonManager>();
-                }
-                BoonOrbSpawner orbSpawner = spawner.GetComponent<BoonOrbSpawner>();
-                if (orbSpawner == null)
-                {
-                    orbSpawner = spawner.gameObject.AddComponent<BoonOrbSpawner>();
-                }
-                WireBoonOrbSpawner(orbSpawner);
+                EnsureBoonOrbSpawnerOnEnemySpawner(spawner);
                 ConfigureEnemySpawnerWaves(spawner, waveSpecs);
                 RepairSceneDoorEventWiring(spawner);
                 EditorUtility.SetDirty(spawner.gameObject);
@@ -215,13 +414,71 @@ namespace Gurindam.EditorTools
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             EnsurePrefabInstance<DialogueManager>(DialogueCanvasPrefabPath);
             EnsurePlayerBoonRuntimeInScene();
+            EnsureEventSystemInScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
 
+        private static bool EnsureEventSystemInScene()
+        {
+            EventSystem es = UnityEngine.Object.FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
+            bool modified = false;
+
+            if (es == null)
+            {
+                GameObject esGo = new GameObject("EventSystem");
+                Undo.RegisterCreatedObjectUndo(esGo, "Create EventSystem");
+                es = esGo.AddComponent<EventSystem>();
+                esGo.AddComponent<InputSystemUIInputModule>();
+                return true;
+            }
+
+            if (!es.gameObject.activeSelf)
+            {
+                Undo.RecordObject(es.gameObject, "Activate EventSystem");
+                es.gameObject.SetActive(true);
+                modified = true;
+            }
+
+            if (!es.enabled)
+            {
+                Undo.RecordObject(es, "Enable EventSystem");
+                es.enabled = true;
+                modified = true;
+            }
+
+            StandaloneInputModule legacyModule = es.GetComponent<StandaloneInputModule>();
+            if (legacyModule != null)
+            {
+                Undo.DestroyObjectImmediate(legacyModule);
+                modified = true;
+            }
+
+            InputSystemUIInputModule inputModule = es.GetComponent<InputSystemUIInputModule>();
+            if (inputModule == null)
+            {
+                inputModule = Undo.AddComponent<InputSystemUIInputModule>(es.gameObject);
+                modified = true;
+            }
+
+            if (!inputModule.enabled)
+            {
+                Undo.RecordObject(inputModule, "Enable InputSystemUIInputModule");
+                inputModule.enabled = true;
+                modified = true;
+            }
+
+            if (modified)
+            {
+                EditorUtility.SetDirty(es.gameObject);
+            }
+
+            return modified;
+        }
+
         private static void EnsurePrefabInstance<T>(string prefabPath) where T : MonoBehaviour
         {
-            if (Object.FindFirstObjectByType<T>(FindObjectsInactive.Include) != null)
+            if (UnityEngine.Object.FindFirstObjectByType<T>(FindObjectsInactive.Include) != null)
             {
                 return;
             }
@@ -238,7 +495,7 @@ namespace Gurindam.EditorTools
 
         private static void EnsurePlayerBoonRuntimeInScene()
         {
-            Player player = Object.FindFirstObjectByType<Player>(FindObjectsInactive.Include);
+            Player player = UnityEngine.Object.FindFirstObjectByType<Player>(FindObjectsInactive.Include);
             if (player != null && player.GetComponent<PlayerBoonRuntime>() == null)
             {
                 player.gameObject.AddComponent<PlayerBoonRuntime>();
@@ -251,17 +508,25 @@ namespace Gurindam.EditorTools
             GameObject orbGo = AssetDatabase.LoadAssetAtPath<GameObject>(BoonOrbPrefabPath);
             BoonOrb orbPrefab = orbGo != null ? orbGo.GetComponent<BoonOrb>() : null;
 
+            Undo.RecordObject(orbSpawner, "Wire BoonOrbSpawner Dialogues");
             SerializedObject so = new SerializedObject(orbSpawner);
             so.FindProperty("orbPrefab").objectReferenceValue = orbPrefab;
 
             SerializedProperty dialoguesProp = so.FindProperty("princessDialogues");
             dialoguesProp.ClearArray();
 
-            AddPrincessDialoguePool(dialoguesProp, BoonPrincess.MayangSari, SeqMayangIntroPath, SeqMayangRoute1Path);
-            AddPrincessDialoguePool(dialoguesProp, BoonPrincess.MelurSari, SeqMelurIntroPath);
-            AddPrincessDialoguePool(dialoguesProp, BoonPrincess.KenangaWangi, SeqKenangaIntroPath);
+            for (int i = 0; i < AllPuteri.Length; i++)
+            {
+                BoonPrincess princess = AllPuteri[i];
+                AddPrincessDialoguePool(
+                    dialoguesProp,
+                    princess,
+                    $"{SequencesFolder}/Seq_{princess}_Route2.asset",
+                    $"{SequencesFolder}/Seq_{princess}_Route1.asset",
+                    $"{SequencesFolder}/Seq_{princess}_Intro.asset");
+            }
 
-            so.ApplyModifiedPropertiesWithoutUndo();
+            so.ApplyModifiedProperties();
             EditorUtility.SetDirty(orbSpawner);
         }
 
@@ -270,14 +535,22 @@ namespace Gurindam.EditorTools
             int idx = poolsProp.arraySize;
             poolsProp.InsertArrayElementAtIndex(idx);
             SerializedProperty poolElem = poolsProp.GetArrayElementAtIndex(idx);
-            poolElem.FindPropertyRelative("princess").enumValueIndex = (int)princess;
+
+            BoonPrincess[] enumValues = (BoonPrincess[])Enum.GetValues(typeof(BoonPrincess));
+            int enumIdx = Array.IndexOf(enumValues, princess);
+            poolElem.FindPropertyRelative("princess").enumValueIndex = enumIdx >= 0 ? enumIdx : (int)princess;
 
             SerializedProperty seqsProp = poolElem.FindPropertyRelative("sequences");
             seqsProp.ClearArray();
             for (int i = 0; i < seqPaths.Length; i++)
             {
                 DialogueSequence seq = AssetDatabase.LoadAssetAtPath<DialogueSequence>(seqPaths[i]);
-                if (seq == null) continue;
+                if (seq == null)
+                {
+                    Debug.LogWarning($"[DungeonBacklogWiringUtility] Missing DialogueSequence asset at '{seqPaths[i]}'.");
+                    continue;
+                }
+
                 int sIdx = seqsProp.arraySize;
                 seqsProp.InsertArrayElementAtIndex(sIdx);
                 seqsProp.GetArrayElementAtIndex(sIdx).objectReferenceValue = seq;
@@ -333,7 +606,7 @@ namespace Gurindam.EditorTools
 
         private static bool RepairSceneDoorEventWiring(EnemySpawner spawner)
         {
-            SceneDoor door = Object.FindFirstObjectByType<SceneDoor>(FindObjectsInactive.Include);
+            SceneDoor door = UnityEngine.Object.FindFirstObjectByType<SceneDoor>(FindObjectsInactive.Include);
             if (spawner == null || door == null)
             {
                 return false;
@@ -346,7 +619,7 @@ namespace Gurindam.EditorTools
 
             for (int i = spawner.onAllWavesCompleted.GetPersistentEventCount() - 1; i >= 0; i--)
             {
-                Object target = spawner.onAllWavesCompleted.GetPersistentTarget(i);
+                UnityEngine.Object target = spawner.onAllWavesCompleted.GetPersistentTarget(i);
                 string methodName = spawner.onAllWavesCompleted.GetPersistentMethodName(i);
                 if (methodName == nameof(SceneDoor.Unlock) &&
                     (target == null || target == door.gameObject || target == door))

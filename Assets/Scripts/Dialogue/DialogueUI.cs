@@ -27,6 +27,11 @@ namespace Gurindam.Dialogue
         private void Awake()
         {
             Debug.Assert(dialogueText != null, "[DialogueUI] dialogueText is not assigned.", this);
+            if (portraitImage != null)
+            {
+                portraitImage.preserveAspect = true;
+            }
+
             Hide();
         }
 

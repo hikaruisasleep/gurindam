@@ -17,9 +17,11 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: 6b9dfcb3ec5534845b265cfbc6ca28b6, type: 2}
     portraitOverride: {fileID: 0}
-    text: Kata yang tersurat membawa cahaya; panah gurindam menembus segala dusta.
+    text: A single written line can travel farther than any blade, Scholar, if its
+      meaning is clear.
   - speaker: {fileID: 11400000, guid: 6b9dfcb3ec5534845b265cfbc6ca28b6, type: 2}
     portraitOverride: {fileID: 0}
-    text: Draw your verse from afar and watch their ranks unravel.
+    text: I am Kenanga Wangi. Let my blessing carry your inscribed verses swift and
+      true across the hall.
   minRouteCount: 0
-  playOnce: 1
+  playOnce: 0
