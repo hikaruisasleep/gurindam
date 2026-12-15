@@ -15,5 +15,5 @@ MonoBehaviour:
   speakerId: melur_sari
   displayName: Melur Sari
   subtitle: THE RELENTLESS TEMPEST
-  defaultPortrait: {fileID: 0}
+  defaultPortrait: {fileID: 21300000, guid: fdf7287bc34037a44baef80e5cf9dc19, type: 3}
   accentColor: {r: 0.18, g: 0.72, b: 0.65, a: 1}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Kemuning_CritChance
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 4
-  boonId: 0
+  boonId: 40
   displayName: Fatal Thread
   title: KEMUNING EMAS
   description: Increases critical hit chance.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

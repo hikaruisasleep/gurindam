@@ -17,9 +17,11 @@ MonoBehaviour:
   lines:
   - speaker: {fileID: 11400000, guid: d21db2b2c7331d043ab198cb5f276bbd, type: 2}
     portraitOverride: {fileID: 0}
-    text: You return to the shelter of the tide, Scholar. Your resolve deepens.
+    text: You return to my ward with steadier footing. Endurance is not flight from
+      danger, but the strength to hold what matters.
   - speaker: {fileID: 11400000, guid: d21db2b2c7331d043ab198cb5f276bbd, type: 2}
     portraitOverride: {fileID: 0}
-    text: Take this blessing and stand unbroken.
+    text: Every enemy felled in these halls returns a spark of vitality. Keep breathing,
+      and the verses will endure with you.
   minRouteCount: 1
-  playOnce: 0
+  playOnce: 1

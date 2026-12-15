@@ -27,6 +27,11 @@ namespace Gurindam.Dialogue
         private void Awake()
         {
             Debug.Assert(dialogueText != null, "[DialogueUI] dialogueText is not assigned.", this);
+            if (portraitImage != null)
+            {
+                portraitImage.preserveAspect = true;
+            }
+
             Hide();
         }
 
@@ -92,6 +97,34 @@ namespace Gurindam.Dialogue
                 dialogueText.text = line.Text ?? string.Empty;
                 dialogueText.maxVisibleCharacters = int.MaxValue;
             }
+        }
+
+        public void SetVisibleCharacterCount(int count)
+        {
+            if (dialogueText != null)
+            {
+                dialogueText.maxVisibleCharacters = Mathf.Max(0, count);
+            }
+        }
+
+        public void RevealFullLine()
+        {
+            if (dialogueText != null)
+            {
+                dialogueText.maxVisibleCharacters = int.MaxValue;
+            }
+        }
+
+        public int GetTotalCharacterCount()
+        {
+            if (dialogueText == null)
+            {
+                return 0;
+            }
+
+            dialogueText.ForceMeshUpdate();
+            int parsedCount = dialogueText.textInfo != null ? dialogueText.textInfo.characterCount : 0;
+            return parsedCount > 0 ? parsedCount : (dialogueText.text != null ? dialogueText.text.Length : 0);
         }
 
         public void SetContinueIndicatorVisible(bool visible)

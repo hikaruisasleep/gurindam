@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Cempaka_DashCooldown
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 3
-  boonId: 0
+  boonId: 31
   displayName: Untraceable Step
   title: CEMPAKA INDAH
   description: Reduces dash cooldown.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

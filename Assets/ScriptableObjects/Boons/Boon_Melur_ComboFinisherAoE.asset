@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Melur_ComboFinisherAoE
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 1
-  boonId: 40
+  boonId: 11
   displayName: Whirlwind Finale
   title: MELUR SARI
   description: The final strike of your melee combo deals area-of-effect damage.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

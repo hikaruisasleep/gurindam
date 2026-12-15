@@ -166,6 +166,81 @@ public class PlayerRefactorTests
     }
 
     [Test]
+    public void PlayerDash_BlowbackBonusDash_AllowsDashOnCooldown_AndClearsOnUseOrClear()
+    {
+        GameObject go = CreateTestObject("TestPlayerDashBlowbackBonus");
+        go.AddComponent<Rigidbody>();
+        PlayerDash dash = go.AddComponent<PlayerDash>();
+        dash.doubleDash = false;
+        dash.dashCooldown = 1.0f;
+        dash.Initialize();
+
+        // Spend normal dash so cooldown is active
+        dash.TickCooldowns(5f);
+        Assert.IsTrue(dash.TryExecuteDash(true, true, Vector3.forward, 5f));
+        dash.TickCooldowns(5.2f);
+        Assert.IsFalse(dash.TryExecuteDash(true, true, Vector3.forward, 5.2f));
+        Assert.AreEqual(1, dash.DashesUsed);
+
+        // Grant secret blowback dash -> succeeds during cooldown, consumes bonus, keeps normal cooldown intact
+        dash.GrantBlowbackBonusDash();
+        Assert.IsTrue(dash.HasBlowbackBonusDash);
+        Assert.IsTrue(dash.TryExecuteDash(true, true, Vector3.forward, 5.3f));
+        Assert.IsFalse(dash.HasBlowbackBonusDash);
+        Assert.AreEqual(1, dash.DashesUsed);
+
+        // Next dash while still on cooldown is blocked again
+        dash.TickCooldowns(5.4f);
+        Assert.IsFalse(dash.TryExecuteDash(true, true, Vector3.forward, 5.4f));
+
+        // Granting then clearing (e.g. end of Grounded -> Getup) removes unused bonus dash
+        dash.GrantBlowbackBonusDash();
+        Assert.IsTrue(dash.HasBlowbackBonusDash);
+        dash.ClearBlowbackBonusDash();
+        Assert.IsFalse(dash.HasBlowbackBonusDash);
+        Assert.IsFalse(dash.TryExecuteDash(true, true, Vector3.forward, 5.5f));
+    }
+
+    [Test]
+    public void PlayerDash_SecondWind_AllowsInstantDoubleDashWithoutWaitingForCooldown()
+    {
+        GameObject mgrGo = CreateTestObject("TestBoonManagerSecondWind");
+        var boonMgr = mgrGo.AddComponent<Gurindam.Boons.BoonManager>();
+        var awakeMethod = typeof(Gurindam.Boons.BoonManager).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        awakeMethod.Invoke(boonMgr, null);
+
+        var secondWind = AssetDatabase.LoadAssetAtPath<Gurindam.Boons.BoonDefinition>("Assets/ScriptableObjects/Boons/Boon_Cempaka_ExtraDashCharge.asset");
+        Assert.IsNotNull(secondWind);
+        Assert.AreEqual(Gurindam.Boons.BoonId.Cempaka_ExtraDashCharge, secondWind.BoonId);
+
+        GameObject go = CreateTestObject("TestPlayerDashSecondWind");
+        go.AddComponent<Rigidbody>();
+        PlayerDash dash = go.AddComponent<PlayerDash>();
+        dash.doubleDash = false;
+        dash.dashCooldown = 1.0f;
+        dash.Initialize();
+
+        boonMgr.GrantBoon(secondWind);
+        Assert.AreEqual(1, Gurindam.Boons.BoonStatModifiers.GetExtraDashCharges());
+
+        // Two dashes 0.05s apart execute immediately without waiting for dashCooldown
+        dash.TickCooldowns(5.0f);
+        Assert.IsTrue(dash.TryExecuteDash(true, true, Vector3.forward, 5.0f));
+        dash.TickCooldowns(5.05f);
+        Assert.IsTrue(dash.TryExecuteDash(true, true, Vector3.forward, 5.05f));
+
+        // Third dash is blocked until cooldown finishes
+        dash.TickCooldowns(5.2f);
+        Assert.IsFalse(dash.TryExecuteDash(true, true, Vector3.forward, 5.2f));
+
+        // After full cooldown, instant double-dash is available again
+        dash.TickCooldowns(6.1f);
+        Assert.IsTrue(dash.TryExecuteDash(true, true, Vector3.forward, 6.1f));
+        dash.TickCooldowns(6.15f);
+        Assert.IsTrue(dash.TryExecuteDash(true, true, Vector3.forward, 6.15f));
+    }
+
+    [Test]
     public void PlayerMovement_AcceleratesDecelerates_AndAppliesRangedAimMultipliers()
     {
         GameObject go = CreateTestObject("TestPlayerMovement");

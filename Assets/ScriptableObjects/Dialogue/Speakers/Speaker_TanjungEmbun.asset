@@ -15,5 +15,5 @@ MonoBehaviour:
   speakerId: tanjung_embun
   displayName: Tanjung Embun
   subtitle: THE STILL WATER
-  defaultPortrait: {fileID: 0}
+  defaultPortrait: {fileID: 21300000, guid: 41539c7d801619942ab31a6b53a3ee99, type: 3}
   accentColor: {r: 0.22, g: 0.52, b: 0.92, a: 1}

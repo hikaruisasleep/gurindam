@@ -21,6 +21,7 @@ namespace Gurindam.Boss.Cindaku
         [SerializeField] private CindakuArenaContext arena;
         [SerializeField] private TelegraphHitboxSpawner telegraphSpawner;
         [SerializeField] private CindakuVisualFeedback visualFeedback;
+        [SerializeField] private CindakuAnimatorController animatorController;
         [SerializeField] private Rigidbody rb;
 
         [Header("Hitbox Prefabs")]
@@ -84,6 +85,7 @@ namespace Gurindam.Boss.Cindaku
         public CindakuArenaContext Arena => arena;
         public TelegraphHitboxSpawner TelegraphSpawner => telegraphSpawner;
         public CindakuVisualFeedback VisualFeedback => visualFeedback;
+        public CindakuAnimatorController AnimatorController => animatorController;
         public ICindakuAttack ActiveAttack => activeAttack;
 
         public event Action<CindakuPhase> OnPhaseChanged;
@@ -114,6 +116,7 @@ namespace Gurindam.Boss.Cindaku
             stateMachine.Initialize();
             health.Initialize(() => stateMachine.IsParryableWindowActive, HandleParryTriggered);
             visualFeedback?.Initialize();
+            animatorController?.Initialize(transform);
 
             BindEvents();
             RebuildAttackContext();
@@ -154,6 +157,7 @@ namespace Gurindam.Boss.Cindaku
             }
 
             SetPhase(CindakuPhase.Phase1);
+            transform.rotation = arena.GetFacingToPlayer(transform.position, transform.rotation);
             stateMachine.SetState(CindakuState.Neutral);
             neutralCooldownTimer = 0f;
         }
@@ -178,6 +182,7 @@ namespace Gurindam.Boss.Cindaku
             }
 
             visualFeedback?.Tick(dt);
+            animatorController?.Tick(dt, transform);
             telegraphSpawner.Tick(dt);
 
             if (dt <= 0f || CurrentState == CindakuState.Dead)
@@ -275,6 +280,7 @@ namespace Gurindam.Boss.Cindaku
             if (arena == null) arena = GetComponent<CindakuArenaContext>();
             if (telegraphSpawner == null) telegraphSpawner = GetComponent<TelegraphHitboxSpawner>();
             if (visualFeedback == null) visualFeedback = GetComponent<CindakuVisualFeedback>();
+            if (animatorController == null) animatorController = GetComponent<CindakuAnimatorController>();
             if (rb == null) rb = GetComponent<Rigidbody>();
         }
 
@@ -380,6 +386,7 @@ namespace Gurindam.Boss.Cindaku
             activeAttack = roster[index];
             stateMachine.SetState(CindakuState.NeutralAttack);
             activeAttack.Enter(attackContext);
+            animatorController?.OnAttackStarted(activeAttack.AttackName);
             OnAttackStarted?.Invoke(activeAttack.AttackName);
         }
 
@@ -491,6 +498,7 @@ namespace Gurindam.Boss.Cindaku
         private void HandleWakeUpWarning()
         {
             visualFeedback?.TriggerWakeUpWarning();
+            animatorController?.TriggerWakeUpRoar();
         }
 
         private void HandleWakeUpRepulseReady()
@@ -558,6 +566,7 @@ namespace Gurindam.Boss.Cindaku
             }
 
             OnStateChanged?.Invoke(newState);
+            animatorController?.OnStateChanged(newState);
         }
 
         private void HandleDeath()
@@ -648,6 +657,7 @@ namespace Gurindam.Boss.Cindaku
             }
 
             visualFeedback?.TriggerWakeUpWarning();
+            animatorController?.TriggerWakeUpRoar();
             OnFinalStandoffKnockback?.Invoke();
         }
 

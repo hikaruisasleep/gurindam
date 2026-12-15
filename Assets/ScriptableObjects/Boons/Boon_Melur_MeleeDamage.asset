@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Melur_MeleeDamage
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 1
-  boonId: 32
+  boonId: 10
   displayName: Tempest Edge
   title: MELUR SARI
   description: Increases melee attack damage.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

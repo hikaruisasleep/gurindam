@@ -550,6 +550,55 @@ namespace Gurindam.Tests.EditMode
         }
 
         [Test]
+        public void BoonOrb_GetBoonTitle_MapsAllSevenPuteriTitles()
+        {
+            Assert.AreEqual("Boon of the Unyielding Pillar", BoonOrb.GetBoonTitle(BoonPrincess.MayangSari));
+            Assert.AreEqual("Boon of the Relentless Tempest", BoonOrb.GetBoonTitle(BoonPrincess.MelurSari));
+            Assert.AreEqual("Boon of the Piercing Horizon", BoonOrb.GetBoonTitle(BoonPrincess.KenangaWangi));
+            Assert.AreEqual("Boon of the Untraceable Gale", BoonOrb.GetBoonTitle(BoonPrincess.CempakaIndah));
+            Assert.AreEqual("Boon of the Fatal Thread", BoonOrb.GetBoonTitle(BoonPrincess.KemuningEmas));
+            Assert.AreEqual("Boon of the Still Water", BoonOrb.GetBoonTitle(BoonPrincess.TanjungEmbun));
+            Assert.AreEqual("Boon of the Silent Dusk", BoonOrb.GetBoonTitle(BoonPrincess.BungaPurnama));
+
+            Assert.AreEqual("[F]", BoonOrb.FormatKeyPrompt("F"));
+            Assert.AreEqual("[F]", BoonOrb.FormatKeyPrompt(null));
+        }
+
+        [Test]
+        public void BoonOrb_InteractionPrompt_ShowsOnPlayerEnter_HidesOnExit_AndDisplaysTitleAndDefaultKeyF()
+        {
+            var orbGo = Track(new GameObject("TestBoonOrbPrompt"));
+            var col = orbGo.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            var orb = orbGo.AddComponent<BoonOrb>();
+
+            var nonPlayerGo = Track(new GameObject("Enemy"));
+            var nonPlayerCol = nonPlayerGo.AddComponent<BoxCollider>();
+
+            var playerGo = Track(new GameObject("Player"));
+            playerGo.tag = "Player";
+            var playerCol = playerGo.AddComponent<BoxCollider>();
+
+            orb.Initialize(BoonPrincess.CempakaIndah, null);
+
+            Assert.IsFalse(orb.IsPromptVisible);
+            Assert.IsNotNull(orb.PromptTitleText);
+            Assert.IsNotNull(orb.PromptKeyText);
+            Assert.AreEqual("Boon of the Untraceable Gale", orb.PromptTitleText.text);
+            Assert.AreEqual("F", orb.CurrentInteractKeyLabel);
+            Assert.AreEqual("[F]", orb.PromptKeyText.text);
+
+            InvokePrivate(orb, "OnTriggerEnter", nonPlayerCol);
+            Assert.IsFalse(orb.IsPromptVisible);
+
+            InvokePrivate(orb, "OnTriggerEnter", playerCol);
+            Assert.IsTrue(orb.IsPromptVisible);
+
+            InvokePrivate(orb, "OnTriggerExit", playerCol);
+            Assert.IsFalse(orb.IsPromptVisible);
+        }
+
+        [Test]
         public void BoonSelectionUI_EmptyPool_ClosesSafelyAndRestoresTimeScale()
         {
             var uiGo = Track(new GameObject("BoonSelectionUI"));
@@ -669,6 +718,26 @@ namespace Gurindam.Tests.EditMode
             manager.GrantBoon(boon);
             Assert.AreEqual(1, saveMgr.ActiveProfile.GetPrincessRouteCount(BoonPrincess.KemuningEmas.ToString()));
             Assert.AreEqual(1, manager.GetPrincessTotalRouteCount(BoonPrincess.KemuningEmas));
+        }
+
+        [Test]
+        public void AllBoonDefinitionAssets_HaveMatchingBoonId()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:BoonDefinition", new[] { "Assets/ScriptableObjects/Boons" });
+            Assert.GreaterOrEqual(guids.Length, 27, "Expected all 27 BoonDefinition assets under Assets/ScriptableObjects/Boons.");
+
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                BoonDefinition boon = AssetDatabase.LoadAssetAtPath<BoonDefinition>(path);
+                Assert.IsNotNull(boon, $"Failed to load BoonDefinition at {path}");
+
+                string fileName = System.IO.Path.GetFileNameWithoutExtension(path);
+                Assert.IsTrue(fileName.StartsWith("Boon_", StringComparison.Ordinal), $"Unexpected boon asset filename: {fileName}");
+                string expectedEnumName = fileName.Substring("Boon_".Length);
+                Assert.IsTrue(Enum.TryParse(expectedEnumName, out BoonId expectedId), $"Could not parse BoonId from {fileName}");
+                Assert.AreEqual(expectedId, boon.BoonId, $"Boon asset {fileName} has mismatched BoonId {boon.BoonId}");
+            }
         }
     }
 }

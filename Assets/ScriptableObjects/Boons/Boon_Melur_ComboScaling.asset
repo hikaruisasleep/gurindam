@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Melur_ComboScaling
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 1
-  boonId: 50
+  boonId: 12
   displayName: Relentless Rhythm
   title: MELUR SARI
   description: Attack damage scales with your active combo count.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

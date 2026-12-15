@@ -24,15 +24,25 @@ namespace Gurindam.Dialogue
         [Header("Cursor")]
         [SerializeField] private bool manageCursor = true;
 
+        [Header("Typewriter")]
+        [SerializeField] private bool enableTypewriter = true;
+        [SerializeField] private float charactersPerSecond = 45f;
+
         private DialogueSequence activeSequence;
         private int currentLineIndex;
         private Action onSequenceComplete;
         private bool didPauseTime;
+        private bool wasBlockedByOuterPause;
         private bool cursorWasVisible;
         private CursorLockMode previousCursorLockMode;
+        private int totalLineCharacters;
+        private float revealedCharactersFloat;
+        private int lastVisibleCharacterCount;
+        private int lineStartedFrame = -1;
 
         public bool IsDialogueActive => activeSequence != null;
         public bool IsLineTyping { get; set; }
+        public int LastDialogueEndedFrame { get; private set; } = -1;
 
         public event Action<DialogueSequence> OnDialogueStarted;
         public event Action<DialogueSequence> OnDialogueEnded;
@@ -84,7 +94,30 @@ namespace Gurindam.Dialogue
 
         private void Update()
         {
-            if (!IsDialogueActive || !pollAdvanceKeys)
+            if (!IsDialogueActive)
+            {
+                wasBlockedByOuterPause = false;
+                return;
+            }
+
+            if (IsBlockedByOuterPause())
+            {
+                wasBlockedByOuterPause = true;
+                return;
+            }
+
+            if (wasBlockedByOuterPause)
+            {
+                wasBlockedByOuterPause = false;
+                return;
+            }
+
+            if (IsLineTyping)
+            {
+                TickTypewriter(Time.unscaledDeltaTime);
+            }
+
+            if (!pollAdvanceKeys || Time.frameCount == lineStartedFrame)
             {
                 return;
             }
@@ -110,10 +143,30 @@ namespace Gurindam.Dialogue
 
         private void OnAdvanceActionPerformed(InputAction.CallbackContext context)
         {
-            if (IsDialogueActive)
+            if (!IsDialogueActive)
             {
-                AdvanceOrSkip();
+                return;
             }
+
+            if (IsBlockedByOuterPause())
+            {
+                wasBlockedByOuterPause = true;
+                return;
+            }
+
+            if (wasBlockedByOuterPause)
+            {
+                return;
+            }
+
+            AdvanceOrSkip();
+        }
+
+        private bool IsBlockedByOuterPause()
+        {
+            return didPauseTime
+                ? GameplayTimeController.ActivePauseCount > 1
+                : GameplayTimeController.HasActivePause;
         }
 
         /// <summary>
@@ -121,6 +174,12 @@ namespace Gurindam.Dialogue
         /// </summary>
         public void StartDialogue(DialogueSequence sequence, Action onComplete = null)
         {
+            if (IsDialogueActive)
+            {
+                Debug.LogWarning("[DialogueManager] StartDialogue called while dialogue is already active.", this);
+                return;
+            }
+
             if (sequence == null || sequence.Lines == null || sequence.Lines.Count == 0)
             {
                 onComplete?.Invoke();
@@ -131,6 +190,7 @@ namespace Gurindam.Dialogue
             currentLineIndex = 0;
             onSequenceComplete = onComplete;
             IsLineTyping = false;
+            wasBlockedByOuterPause = false;
 
             if (sequence.PauseGameplay)
             {
@@ -167,9 +227,7 @@ namespace Gurindam.Dialogue
 
             if (IsLineTyping)
             {
-                IsLineTyping = false;
-                OnLineSkipRequested?.Invoke();
-                dialogueUI?.SetContinueIndicatorVisible(true);
+                CompleteCurrentLineTyping(invokeSkipEvent: true);
                 return;
             }
 
@@ -201,6 +259,8 @@ namespace Gurindam.Dialogue
             currentLineIndex = 0;
             onSequenceComplete = null;
             IsLineTyping = false;
+            wasBlockedByOuterPause = false;
+            LastDialogueEndedFrame = Time.frameCount;
 
             if (dialogueUI != null)
             {
@@ -234,13 +294,94 @@ namespace Gurindam.Dialogue
             callback?.Invoke();
         }
 
+        /// <summary>
+        /// Advances the active typewriter reveal by <paramref name="unscaledDeltaTime"/> seconds.
+        /// Exposed for deterministic EditMode testing.
+        /// </summary>
+        public void TickTypewriter(float unscaledDeltaTime)
+        {
+            if (!IsDialogueActive || !IsLineTyping || unscaledDeltaTime <= 0f)
+            {
+                return;
+            }
+
+            if (charactersPerSecond <= 0f || totalLineCharacters <= 0)
+            {
+                CompleteCurrentLineTyping(invokeSkipEvent: false);
+                return;
+            }
+
+            revealedCharactersFloat += charactersPerSecond * unscaledDeltaTime;
+            int visibleCount = Mathf.Min(totalLineCharacters, Mathf.FloorToInt(revealedCharactersFloat));
+
+            if (visibleCount != lastVisibleCharacterCount)
+            {
+                lastVisibleCharacterCount = visibleCount;
+                dialogueUI?.SetVisibleCharacterCount(visibleCount);
+            }
+
+            if (visibleCount >= totalLineCharacters)
+            {
+                CompleteCurrentLineTyping(invokeSkipEvent: false);
+            }
+        }
+
+        /// <summary>
+        /// Explicitly starts typewriter reveal for the currently bound line.
+        /// Automatically invoked during PlayMode when <see cref="enableTypewriter"/> is enabled.
+        /// </summary>
+        public void BeginTypewriterForCurrentLine()
+        {
+            if (!IsDialogueActive || dialogueUI == null)
+            {
+                return;
+            }
+
+            totalLineCharacters = dialogueUI.GetTotalCharacterCount();
+            if (totalLineCharacters <= 0 || charactersPerSecond <= 0f)
+            {
+                CompleteCurrentLineTyping(invokeSkipEvent: false);
+                return;
+            }
+
+            revealedCharactersFloat = 0f;
+            lastVisibleCharacterCount = 0;
+            IsLineTyping = true;
+            dialogueUI.SetVisibleCharacterCount(0);
+            dialogueUI.SetContinueIndicatorVisible(false);
+        }
+
+        private void CompleteCurrentLineTyping(bool invokeSkipEvent)
+        {
+            IsLineTyping = false;
+            lastVisibleCharacterCount = totalLineCharacters;
+            dialogueUI?.RevealFullLine();
+            dialogueUI?.SetContinueIndicatorVisible(true);
+
+            if (invokeSkipEvent)
+            {
+                OnLineSkipRequested?.Invoke();
+            }
+        }
+
         private void ShowCurrentLine()
         {
+            lineStartedFrame = Time.frameCount;
             DialogueLine line = activeSequence.Lines[currentLineIndex];
+            IsLineTyping = false;
+
             if (dialogueUI != null)
             {
                 dialogueUI.BindLine(line);
-                dialogueUI.SetContinueIndicatorVisible(!IsLineTyping);
+                if (enableTypewriter && charactersPerSecond > 0f && Application.isPlaying && !string.IsNullOrEmpty(line.Text))
+                {
+                    BeginTypewriterForCurrentLine();
+                }
+                else
+                {
+                    dialogueUI.RevealFullLine();
+                    dialogueUI.SetContinueIndicatorVisible(true);
+                }
             }
 
             OnLineStarted?.Invoke(line, dialogueUI != null ? dialogueUI.DialogueText : null);

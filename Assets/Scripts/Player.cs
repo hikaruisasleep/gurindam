@@ -156,6 +156,15 @@ public class Player : MonoBehaviour, IDamageable
     private void HandleBlowbackStateChanged(PlayerBlowbackState state)
     {
         animatorController?.SetBlowbackState(state);
+
+        if (state == PlayerBlowbackState.Launch)
+        {
+            dash?.GrantBlowbackBonusDash();
+        }
+        else if (state == PlayerBlowbackState.Getup || state == PlayerBlowbackState.None)
+        {
+            dash?.ClearBlowbackBonusDash();
+        }
     }
 
     private void HandleBlowbackLaunched(Vector3 _, float __)
@@ -181,6 +190,14 @@ public class Player : MonoBehaviour, IDamageable
     private void Update()
     {
         if (Time.timeScale <= 0f || IsDead) return;
+
+        if (Gurindam.Dialogue.DialogueManager.Instance != null &&
+            Gurindam.Dialogue.DialogueManager.Instance.LastDialogueEndedFrame == Time.frameCount)
+        {
+            inputHandler?.ConsumeAttackRequest();
+            inputHandler?.ConsumeDashRequest();
+            return;
+        }
 
         float currentTime = Time.time;
 
@@ -309,5 +326,23 @@ public class Player : MonoBehaviour, IDamageable
     public void SetControlsEnabled(bool enabledState)
     {
         inputHandler?.SetControlsEnabled(enabledState);
+    }
+
+    /// <summary>
+    /// Cancels active ranged aiming, stops melee slash VFX, clears buffered combat inputs,
+    /// and halts horizontal velocity/walking animation when opening a modal such as hub dialogue.
+    /// </summary>
+    public void CancelActiveCombatForModal()
+    {
+        rangedCombat?.CancelAiming(animatorController, "Ranged attack cancelled: modal opened.");
+        meleeCombat?.StopActiveSlashVfx();
+        inputHandler?.ConsumeAttackRequest();
+        inputHandler?.ConsumeDashRequest();
+        animatorController?.SetWalking(false);
+
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+        }
     }
 }

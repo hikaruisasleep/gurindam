@@ -29,6 +29,8 @@ namespace Gurindam.SaveSystem
         [Header("Progression")]
         public string currentSceneName = "Arena";
         public int heritagePoints = 0;
+        public int runsCleared = 0;
+        public int totalDeaths = 0;
         public List<string> unlockedAbilities = new List<string>();
         public List<string> collectedGurindamFragments = new List<string>();
 
@@ -121,6 +123,42 @@ namespace Gurindam.SaveSystem
             };
             princessRoutes.Add(created);
             return created.selectionsCount;
+        }
+
+        /// <summary>
+        /// Increments runsCleared with saturation at int.MaxValue and returns the updated value.
+        /// </summary>
+        public int RecordRunClear()
+        {
+            if (runsCleared < 0)
+            {
+                runsCleared = 0;
+            }
+
+            if (runsCleared < int.MaxValue)
+            {
+                runsCleared++;
+            }
+
+            return runsCleared;
+        }
+
+        /// <summary>
+        /// Increments totalDeaths with saturation at int.MaxValue and returns the updated value.
+        /// </summary>
+        public int RecordDeath()
+        {
+            if (totalDeaths < 0)
+            {
+                totalDeaths = 0;
+            }
+
+            if (totalDeaths < int.MaxValue)
+            {
+                totalDeaths++;
+            }
+
+            return totalDeaths;
         }
     }
 }
