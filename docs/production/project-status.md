@@ -9,7 +9,7 @@
 |---|---|---|
 | Player character | One playable character | Existing |
 | Player movement | Movement + `PlayerBlowback` (3-stage `Launch` → `Grounded` → `Getup`, Dash Ukemi tech, major/minor damage threshold + rolling accumulation window) + in-place `NORMAL HUMAN PACK` locomotion clips (`Running Forward`, `Running Backward`, and 4-way `standing aim walk`) | Implemented; EditMode-verified; PlayMode regression pending |
-| Melee combat | Melee combat system | Implemented; EditMode-verified; PlayMode regression pending |
+| Melee combat | Melee combat system (`Hurtbox` `Renderer` components intentionally disabled) | Implemented; EditMode & PlayMode-verified |
 | Ranged combat | Ranged combat system | Implemented; EditMode-verified; PlayMode regression pending |
 | Common enemy | `Enemy` AI state machine (`Idle`, `Chase`, `Strafe`, `Telegraph`, `Attack`, `Recovery`, `Staggered`) with separation | Implemented; EditMode & PlayMode-verified |
 | Multiple enemy types | `EnemyCharger`, `EnemyRanged`, `EnemyBrute`, `EnemyProjectile` + prefabs in `Assets/Prefabs/Enemies/` | Implemented; EditMode & PlayMode-verified |
@@ -51,18 +51,15 @@ Never add a second enemy-population path (such as ad hoc scene placement or unre
 
 A room scene is not complete until its spawn setup, combat, clear condition, and transitions pass testing.
 
-## 4. Important unknowns
+## 4. Important unknowns and known issues
 
-Leave these open until verified:
+Leave these open until verified or resolved:
 
-- Whether all five standard rooms run from start to encounter completion.
-- Whether all room spawners have valid Inspector setups.
-- Whether a scene-selection or progression flow connects the rooms.
-- Whether a full start-to-finish game loop exists.
-- The exact boss concept, moveset, and required cultural/narrative role.
-- The exact count of characters and powers needed for the first release.
+- Save creation and deletion flow in `save-selection.unity` (manual verification pending).
+- Options/Settings menu (still empty and untested).
+- Intermittent player jumping/flying physics bug (still occurs during play; no predictable repro yet).
+- Whether standalone build packaging and performance meet target-machine expectations.
 - The professor's full acceptance criteria beyond the required boss encounter.
-- Packaging, performance, build, and testing status.
 
 ## 5. Verification checklist
 
@@ -72,6 +69,6 @@ Leave these open until verified:
 - [x] Verify that only `EnemySpawner` spawns enemies.
 - [x] Verify encounter start, wave progression, and clear conditions (`SceneDoor` unlock + `BoonOrbSpawner` + Dialogue + Portraits + Boon selection verified in `Dungeon 1` & `Dungeon 3`; Arena Puteri hub interactions verified in `Arena.unity`).
 - [x] Verify player death and failure handling (`GOver` + `ReturnToArenaButton` + Arena respawn dialogue verified in PlayMode).
-- [ ] Verify scene transitions and the full game flow (`SceneDoor` progression `Arena` → `Dungeon 1`–`5` → `Dungeon Boss` wired; full end-to-end manual run pending).
+- [x] Verify scene transitions and the full game flow (`Arena` → `Dungeon 1`–`5` → `Dungeon Boss` → Victory → `Ending` manually verified; save creation/deletion untested and options menu still empty/untested).
 - [x] PlayMode-verify Cindaku Phases 1–3, Final Standoff, and animations in `Dungeon Boss.unity` (Player blowback / Dash Ukemi combat regression pending manual playtest).
 - [ ] Build and test a standalone executable.

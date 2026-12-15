@@ -22,7 +22,19 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 **Acceptance criteria:** Entering `Dungeon Boss.unity` plays `Seq_Cindaku_BossIntro.asset` through `DialogueUI`, and `CindakuBoss` begins Phase 1 immediately after the final line closes.
 
+### Priority 2 — Pause menu Restart and Quit confirmation dialog
 
+**Current state:** Planned (`PauseMenuManager` restarts or quits immediately on button click without warning that the current run will be forfeited).
+
+**Required work areas:**
+- Add a confirmation dialog inside `PauseOverlay` (`Game UI.prefab`) triggered by `Restart` and `Quit to Menu`.
+- Warn the player that confirming forfeits the current run.
+- Keep `Confirm` and `Cancel` buttons working cleanly while paused (`Time.timeScale == 0f`) without leaking pause state.
+
+**Scope guardrails:**
+- Reuse `PauseMenuManager` and `PauseOverlaySetupUtility`; do not add a separate modal manager.
+
+**Acceptance criteria:** Clicking `Restart` or `Quit to Menu` in the pause menu opens a confirmation dialog. Selecting `Cancel` returns to the pause menu; selecting `Confirm` executes the chosen action cleanly.
 
 ## Completed Backlog (Implemented; EditMode & PlayMode-verified)
 

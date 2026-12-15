@@ -2,6 +2,14 @@
 
 Record decisions that affect architecture, feature scope, or the December submission. Put newest entries first.
 
+## 2026-12-15 — Full game-flow manual playtest findings and Hurtbox visual state
+
+**Decision:** Record the manual full-run playtest results and add pause-exit confirmation to the open backlog:
+1. **Full game flow verified (with gaps noted):** End-to-end progression (`Arena` → `Dungeon 1`–`5` → `Dungeon Boss` → Victory → `Ending`) passed manual playtesting. Save creation/deletion remains untested, and the Options menu remains empty and untested.
+2. **Pause confirmation dialog required:** Add a confirmation dialog for `Restart` and `Quit to Menu` in `PauseMenuManager` because both actions forfeit the current run (tracked as Priority 2 in [feature-backlog.md](feature-backlog.md)).
+3. **`Hurtbox` `Renderer` components disabled by design:** Keep `Renderer` components disabled on player `Hurtbox` objects so debug hitbox meshes stay hidden in gameplay.
+4. **Known open issue:** Intermittent player jumping/flying physics bugs still occur without a predictable repro; tracked in [project-status.md](project-status.md).
+
 ## 2026-12-15 — Runtime resilience for SceneDoor and BoonSelectionUI, world-space BoonOrb prompt, and in-place locomotion clips
 
 **Decision:** Apply four targeted stability and presentation updates ahead of full end-to-end playtesting:
