@@ -246,7 +246,8 @@ PrefabInstance:
       value: PUTRI 4_BUNGA PURNAMA
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7869873546869171050, guid: a9370734e371fa248a26a8d5cf3f8305, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a9370734e371fa248a26a8d5cf3f8305, type: 3}

@@ -246,7 +246,8 @@ PrefabInstance:
       value: PUTRI 7_KEMUNING EMAS
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7869873546869171050, guid: 6d1a4ab9fe1ecb04a9106430fab317bd, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6d1a4ab9fe1ecb04a9106430fab317bd, type: 3}

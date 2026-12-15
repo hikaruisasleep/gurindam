@@ -246,7 +246,8 @@ PrefabInstance:
       value: PUTRI 6_TANJUNG EMBUN
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7869873546869171050, guid: 6ee62f00d7a67844ca8e0aa8403e47e8, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6ee62f00d7a67844ca8e0aa8403e47e8, type: 3}

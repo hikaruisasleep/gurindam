@@ -246,7 +246,8 @@ PrefabInstance:
       value: PUTRI 2_MELUR SARI
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7869873546869171050, guid: 86f7b694ad04baa4c9cf68df3e892844, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 86f7b694ad04baa4c9cf68df3e892844, type: 3}

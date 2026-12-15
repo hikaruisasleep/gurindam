@@ -246,7 +246,8 @@ PrefabInstance:
       value: PUTRI 3_KENANGA WANGI
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7869873546869171050, guid: cc2da77ecd1bdb94cb60d6a2a9412659, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cc2da77ecd1bdb94cb60d6a2a9412659, type: 3}
