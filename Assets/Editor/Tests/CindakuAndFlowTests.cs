@@ -380,6 +380,57 @@ namespace Gurindam.Tests.EditMode
         }
 
         [Test]
+        public void PauseMenuManager_RestartAndQuit_ShowConfirmationDialog_CancelAndTogglePauseCloseCleanly()
+        {
+            var mgrGo = Track(new GameObject("PauseMenuManagerConfirm"));
+            var overlayGo = Track(new GameObject("PauseOverlay", typeof(RectTransform)));
+
+            var mgr = mgrGo.AddComponent<PauseMenuManager>();
+            var so = new SerializedObject(mgr);
+            so.FindProperty("pauseOverlay").objectReferenceValue = overlayGo;
+            so.FindProperty("manageCursor").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            InvokePrivate(mgr, "Awake");
+            mgr.Pause();
+            Assert.IsTrue(mgr.IsPaused);
+            Assert.IsFalse(mgr.IsConfirmationOpen);
+
+            // Restart opens confirmation dialog and stays paused
+            mgr.doButtonRestart();
+            Assert.IsTrue(mgr.IsPaused);
+            Assert.IsTrue(mgr.IsConfirmationOpen);
+            Assert.AreEqual(PauseMenuManager.PendingExitAction.Restart, mgr.CurrentPendingAction);
+            Assert.AreEqual("Restart Run?", mgr.ConfirmTitleText.text);
+            StringAssert.Contains("forfeit", mgr.ConfirmMessageText.text);
+            Assert.AreEqual(0f, Time.timeScale, 0.001f);
+
+            // Cancel closes confirmation and stays paused
+            mgr.doButtonCancelExit();
+            Assert.IsTrue(mgr.IsPaused);
+            Assert.IsFalse(mgr.IsConfirmationOpen);
+            Assert.AreEqual(PauseMenuManager.PendingExitAction.None, mgr.CurrentPendingAction);
+
+            // Quit opens confirmation dialog
+            mgr.doButtonQuitToMenu();
+            Assert.IsTrue(mgr.IsConfirmationOpen);
+            Assert.AreEqual(PauseMenuManager.PendingExitAction.QuitToMenu, mgr.CurrentPendingAction);
+            Assert.AreEqual("Quit to Menu?", mgr.ConfirmTitleText.text);
+            StringAssert.Contains("forfeit", mgr.ConfirmMessageText.text);
+
+            // First TogglePause closes confirmation without unpausing
+            mgr.TogglePause();
+            Assert.IsTrue(mgr.IsPaused);
+            Assert.IsFalse(mgr.IsConfirmationOpen);
+
+            // Second TogglePause resumes cleanly
+            mgr.TogglePause();
+            Assert.IsFalse(mgr.IsPaused);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
+            Assert.IsFalse(AudioListener.pause);
+        }
+
+        [Test]
         public void SceneDoor_AwakeLockedAndUnlocked_AndUnlockTogglesColliderAndVisuals()
         {
             var doorGo = Track(new GameObject("SceneDoor"));

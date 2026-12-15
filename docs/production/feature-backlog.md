@@ -24,7 +24,7 @@ This ranking shows current priority order, not a claim that every feature is ful
 
 ### Priority 2 — Pause menu Restart and Quit confirmation dialog
 
-**Current state:** Planned (`PauseMenuManager` restarts or quits immediately on button click without warning that the current run will be forfeited).
+**Current state:** Implemented; EditMode-verified; PlayMode verification pending (`PauseMenuManager` builds and shows a `ConfirmDialog` inside `PauseOverlay` warning that restarting or quitting forfeits the current run; `Cancel` and first `Escape`/`Start` close the dialog without unpausing; verified by `CindakuAndFlowTests`).
 
 **Required work areas:**
 - Add a confirmation dialog inside `PauseOverlay` (`Game UI.prefab`) triggered by `Restart` and `Quit to Menu`.
