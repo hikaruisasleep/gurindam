@@ -414,5 +414,61 @@ namespace Gurindam.Tests.EditMode
                 _ => true);
             Assert.AreSame(noIdSeq, bestNoId);
         }
+
+        [Test]
+        public void DialogueManager_Typewriter_RevealsLettersOverTime_ClickSkipsToFullText_ThenAdvances()
+        {
+            var (ui, _, _, _, _, _, bodyText, continueIndicator) = CreateDialogueUI();
+            var mgr = CreateDialogueManager(ui);
+            var so = new SerializedObject(mgr);
+            so.FindProperty("charactersPerSecond").floatValue = 10f; // 10 chars/sec -> 0.5s = 5 chars
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var speaker = CreateSpeaker("Mayang Sari", "THE UNYIELDING PILLAR");
+            var seq = CreateSequence("seq_typewriter", 0, false, false,
+                (speaker, null, "Hello Scholar!"),
+                (speaker, null, "Second line."));
+
+            int skipCount = 0;
+            mgr.OnLineSkipRequested += () => skipCount++;
+
+            mgr.StartDialogue(seq);
+            mgr.BeginTypewriterForCurrentLine();
+
+            Assert.IsTrue(mgr.IsLineTyping);
+            Assert.AreEqual(0, bodyText.maxVisibleCharacters);
+            Assert.IsFalse(continueIndicator.activeSelf);
+
+            // After 0.5s at 10 chars/sec -> 5 characters visible, still typing
+            mgr.TickTypewriter(0.5f);
+            Assert.IsTrue(mgr.IsLineTyping);
+            Assert.AreEqual(5, bodyText.maxVisibleCharacters);
+            Assert.IsFalse(continueIndicator.activeSelf);
+
+            // Clicking while typing reveals full text without advancing line
+            mgr.AdvanceOrSkip();
+            Assert.IsFalse(mgr.IsLineTyping);
+            Assert.AreEqual(int.MaxValue, bodyText.maxVisibleCharacters);
+            Assert.IsTrue(continueIndicator.activeSelf);
+            Assert.AreEqual(1, skipCount);
+            Assert.AreEqual("Hello Scholar!", bodyText.text);
+
+            // Clicking after full text is shown advances to Line 2
+            mgr.AdvanceOrSkip();
+            Assert.IsTrue(mgr.IsDialogueActive);
+            Assert.AreEqual("Second line.", bodyText.text);
+
+            // Letting typewriter finish naturally reveals full line and shows continue indicator
+            mgr.BeginTypewriterForCurrentLine();
+            Assert.IsTrue(mgr.IsLineTyping);
+            mgr.TickTypewriter(2.0f);
+            Assert.IsFalse(mgr.IsLineTyping);
+            Assert.AreEqual(int.MaxValue, bodyText.maxVisibleCharacters);
+            Assert.IsTrue(continueIndicator.activeSelf);
+
+            // Final click ends dialogue
+            mgr.AdvanceOrSkip();
+            Assert.IsFalse(mgr.IsDialogueActive);
+        }
     }
 }
