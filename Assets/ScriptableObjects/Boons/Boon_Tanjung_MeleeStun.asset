@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Tanjung_MeleeStun
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 5
-  boonId: 0
+  boonId: 50
   displayName: Stillness Strike
   title: TANJUNG EMBUN
   description: Melee hits apply a brief stun to enemies.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

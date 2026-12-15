@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Cempaka_DashTrample
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 3
-  boonId: 0
+  boonId: 32
   displayName: Gale Trample
   title: CEMPAKA INDAH
   description: Deals trample damage to enemies passed through during a dash.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

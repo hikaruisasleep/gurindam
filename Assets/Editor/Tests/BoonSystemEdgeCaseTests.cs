@@ -719,5 +719,25 @@ namespace Gurindam.Tests.EditMode
             Assert.AreEqual(1, saveMgr.ActiveProfile.GetPrincessRouteCount(BoonPrincess.KemuningEmas.ToString()));
             Assert.AreEqual(1, manager.GetPrincessTotalRouteCount(BoonPrincess.KemuningEmas));
         }
+
+        [Test]
+        public void AllBoonDefinitionAssets_HaveMatchingBoonId()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:BoonDefinition", new[] { "Assets/ScriptableObjects/Boons" });
+            Assert.GreaterOrEqual(guids.Length, 27, "Expected all 27 BoonDefinition assets under Assets/ScriptableObjects/Boons.");
+
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                BoonDefinition boon = AssetDatabase.LoadAssetAtPath<BoonDefinition>(path);
+                Assert.IsNotNull(boon, $"Failed to load BoonDefinition at {path}");
+
+                string fileName = System.IO.Path.GetFileNameWithoutExtension(path);
+                Assert.IsTrue(fileName.StartsWith("Boon_", StringComparison.Ordinal), $"Unexpected boon asset filename: {fileName}");
+                string expectedEnumName = fileName.Substring("Boon_".Length);
+                Assert.IsTrue(Enum.TryParse(expectedEnumName, out BoonId expectedId), $"Could not parse BoonId from {fileName}");
+                Assert.AreEqual(expectedId, boon.BoonId, $"Boon asset {fileName} has mismatched BoonId {boon.BoonId}");
+            }
+        }
     }
 }

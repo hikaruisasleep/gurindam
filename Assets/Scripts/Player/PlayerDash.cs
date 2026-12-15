@@ -33,10 +33,22 @@ public class PlayerDash : MonoBehaviour
 
     private readonly Collider[] trampleBuffer = new Collider[16];
     private readonly HashSet<IDamageable> trampledThisDash = new HashSet<IDamageable>();
+    private bool hasBlowbackBonusDash;
 
     public bool CanDash => canDash;
     public float DashCooldownTimer => dashCooldownTimer;
     public int DashesUsed => dashesUsed;
+    public bool HasBlowbackBonusDash => hasBlowbackBonusDash;
+
+    public void GrantBlowbackBonusDash()
+    {
+        hasBlowbackBonusDash = true;
+    }
+
+    public void ClearBlowbackBonusDash()
+    {
+        hasBlowbackBonusDash = false;
+    }
 
     public void Initialize()
     {
@@ -103,7 +115,10 @@ public class PlayerDash : MonoBehaviour
 
     public bool TryExecuteDash(bool dashRequested, bool isMoving, Vector3 dashDirection, float currentTime, Action onDashExecuted = null)
     {
-        canDash = (dashCooldownTimer <= 0f) && isMoving;
+        int maxDashes = (doubleDash ? 2 : 1) + Gurindam.Boons.BoonStatModifiers.GetExtraDashCharges();
+        bool hasChargeAvailable = dashesUsed < maxDashes;
+        bool useBonusDash = hasBlowbackBonusDash;
+        canDash = (hasChargeAvailable || dashCooldownTimer <= 0f || useBonusDash) && isMoving;
 
         if (!dashRequested || !canDash)
         {
@@ -120,13 +135,23 @@ public class PlayerDash : MonoBehaviour
         trampledThisDash.Clear();
         onDashExecuted?.Invoke();
 
+        if (useBonusDash)
+        {
+            hasBlowbackBonusDash = false;
+            return true;
+        }
+
+        if (dashesUsed >= maxDashes && dashCooldownTimer <= 0f)
+        {
+            dashesUsed = 0;
+        }
+
         dashesUsed++;
         if (dashesUsed == 1)
         {
             firstDashTime = currentTime;
         }
 
-        int maxDashes = (doubleDash ? 2 : 1) + Gurindam.Boons.BoonStatModifiers.GetExtraDashCharges();
         if (dashesUsed >= maxDashes)
         {
             cooldownStartTime = currentTime;
@@ -136,10 +161,11 @@ public class PlayerDash : MonoBehaviour
     }
 
     /// <summary>
-    /// Executes an immediate Ukemi recovery dash without requiring prior movement or consuming a dash charge.
+    /// Executes an immediate Ukemi recovery dash without requiring prior movement or consuming a normal dash charge.
     /// </summary>
     public void ExecuteUkemiDash(Vector3 dashDirection, float currentTime, Action onDashExecuted = null)
     {
+        hasBlowbackBonusDash = false;
         Vector3 dir = dashDirection;
         dir.y = 0f;
         if (dir.sqrMagnitude <= 0.0001f)

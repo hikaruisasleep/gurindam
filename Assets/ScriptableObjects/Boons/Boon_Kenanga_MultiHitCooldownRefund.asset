@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Kenanga_MultiHitCooldownRefund
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 2
-  boonId: 0
+  boonId: 22
   displayName: Echoing Volley
   title: KENANGA WANGI
   description: Reduces ranged attack cooldown when a single cast hits multiple enemies.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

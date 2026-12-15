@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Melur_AttackSpeed
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 1
-  boonId: 31
+  boonId: 13
   displayName: Gale Flurry
   title: MELUR SARI
   description: Increases melee attack swing speed.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

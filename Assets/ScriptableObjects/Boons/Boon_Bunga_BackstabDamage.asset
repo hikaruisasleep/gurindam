@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Bunga_BackstabDamage
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 6
-  boonId: 0
+  boonId: 60
   displayName: Shadow Ambush
   title: BUNGA PURNAMA
   description: Attacks from behind deal extra damage.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

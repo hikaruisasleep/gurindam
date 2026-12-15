@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Bunga_PostDashDamageBoost
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 6
-  boonId: 0
+  boonId: 62
   displayName: Phantom Lunge
   title: BUNGA PURNAMA
   description: Grants a brief damage boost immediately after dashing.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

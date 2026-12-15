@@ -156,6 +156,15 @@ public class Player : MonoBehaviour, IDamageable
     private void HandleBlowbackStateChanged(PlayerBlowbackState state)
     {
         animatorController?.SetBlowbackState(state);
+
+        if (state == PlayerBlowbackState.Launch)
+        {
+            dash?.GrantBlowbackBonusDash();
+        }
+        else if (state == PlayerBlowbackState.Getup || state == PlayerBlowbackState.None)
+        {
+            dash?.ClearBlowbackBonusDash();
+        }
     }
 
     private void HandleBlowbackLaunched(Vector3 _, float __)

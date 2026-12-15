@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Kenanga_ProjectileSpeed
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 2
-  boonId: 60
+  boonId: 24
   displayName: Horizon Bolt
   title: KENANGA WANGI
   description: Increases ranged projectile travel speed.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

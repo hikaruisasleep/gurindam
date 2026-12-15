@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Bunga_KillDamageBoost
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 6
-  boonId: 0
+  boonId: 61
   displayName: Dusk Momentum
   title: BUNGA PURNAMA
   description: Grants a temporary damage boost after defeating an enemy.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0

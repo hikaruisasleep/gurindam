@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Boon_Kenanga_RangedChargeSpeed
   m_EditorClassIdentifier: Gurindam.Runtime::Gurindam.Boons.BoonDefinition
   princess: 2
-  boonId: 54
+  boonId: 23
   displayName: Quickened Chant
   title: KENANGA WANGI
   description: Increases ranged attack charge-up speed.
@@ -21,3 +21,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   baseValue: 1
   perStackValue: 0.5
+  requiredRouteTier: 0
