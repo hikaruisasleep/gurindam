@@ -2,6 +2,16 @@
 
 Record decisions that affect architecture, feature scope, or the December submission. Put newest entries first.
 
+## 2026-12-15 — Runtime resilience for SceneDoor and BoonSelectionUI, world-space BoonOrb prompt, and in-place locomotion clips
+
+**Decision:** Apply four targeted stability and presentation updates ahead of full end-to-end playtesting:
+1. **`SceneDoor` runtime auto-binding and repair utility:** `SceneDoor.OnEnable()` resolves the scene `EnemySpawner` and subscribes `Unlock()` to `onAllWavesCompleted` automatically. `DungeonBacklogWiringUtility` also provides `Gurindam/Dungeon/Repair SceneDoor Event Wiring` to replace broken serialized `GameObject` targets in `Dungeon 2`, `4`, and `5`.
+2. **`EventSystem` wiring and `BoonSelectionUI` runtime fallback:** Add `EventSystem` (`InputSystemUIInputModule`) to `Dungeon 1`–`5` and `Dungeon Boss` via `EnsureEventSystemsAcrossAllDungeons()`, and keep a runtime `EventSystem` fallback inside `BoonSelectionUI` so boon cards remain clickable even if a scene omits one.
+3. **World-space `BoonOrb` interaction prompt:** `BoonOrb` displays a camera-billboarded two-line world-space prompt (`Boon of the <Puteri Title>` and `[F]`) when the player enters trigger range. It reads `InputSystem.actions` `"Interact"` with `Key.F` and `Gamepad.buttonSouth` fallbacks, and honors `GameplayTimeController.HasActivePause`.
+4. **In-place `NORMAL HUMAN PACK` locomotion clips:** Remove Hips travel-axis root translation in Blender for `Running Forward`, `Running Backward`, and 4-way `standing aim walk` clips, and rebuild Humanoid descriptions in Unity so code-driven `moveSpeed` controls locomotion without loop snapback.
+
+**Rationale:** Prevents softlocks in dungeon progression and boon UI selection, gives clear world-space affordance for each Puteri orb, and aligns character locomotion animation with runtime movement speed.
+
 ## 2026-12-14 — Scope and architecture decisions for Boon dialogue, speaker portraits, and Arena Puteri NPCs
 
 **Decision:** Lock in reduced release scope and runtime architecture for Backlog Priorities 5, 6, and 7 ahead of the `2026-12-31` deadline:

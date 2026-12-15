@@ -1,6 +1,6 @@
 # Feature Backlog
 
-> **Last updated:** 2026-12-14  
+> **Last updated:** 2026-12-15  
 > **Ordering:** Open features are ordered by end-to-end game-loop criticality and technical dependencies (`2026-12-14`), followed by completed features.
 
 This ranking shows current priority order, not a claim that every feature is fully scoped or estimated.
@@ -73,7 +73,7 @@ Dialogue and power acquisition work together. Do not reduce characters to generi
 
 ### Completed 3 — Character-associated power-up system
 
-**Current state:** Implemented; EditMode & PlayMode-verified (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking and rarity scaling, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence wired into `Dungeon 1`–`5`).
+**Current state:** Implemented; EditMode & PlayMode-verified (Puteri Tujuh `BoonManager`, `BoonDefinition`, `BoonSelectionUI` with route-tier unlocking, rarity scaling, and runtime `EventSystem` fallback, `BoonOrb` world-space Puteri boon title + `[F]` prompt, `BoonOrbSpawner` dialogue-before-boon hookup, `PlayerBoonRuntime`, and `SaveProfileData` route persistence wired into `Dungeon 1`–`5` with scene `EventSystem` objects).
 
 **Design intent:** A character-route progression system inspired by Hades and Elysian Realm's repeated selection of one character's powers.
 
@@ -196,7 +196,7 @@ There is one playable protagonist. Other characters grant powers. Accepting powe
 
 ### Completed 11 — Boon dialogue lines (approved lean scope)
 
-**Current state:** Implemented; EditMode & PlayMode-verified (`21` English-only `Seq_<Puteri>_*.asset` files — `3` per Puteri: `Intro` repeatable fallback at `minRoute=0`, `Route1` at `minRoute=1`, `Route2` at `minRoute=3` — authored via `PuteriBoonDialogueAuthoringUtility`, wired into `EnemySpawner.BoonOrbSpawner` across `Dungeon 1`–`5.unity` via `DungeonBacklogWiringUtility`, `BoonOrb` unified on `F` + Gamepad South, `BoonManager` isolated on a dedicated child GameObject of `Game Manager.prefab`, and verified by `BoonDialogueAssetIntegrityTests` + `Dungeon 1.unity` PlayMode).
+**Current state:** Implemented; EditMode & PlayMode-verified (`21` English-only `Seq_<Puteri>_*.asset` files — `3` per Puteri: `Intro` repeatable fallback at `minRoute=0`, `Route1` at `minRoute=1`, `Route2` at `minRoute=3` — authored via `PuteriBoonDialogueAuthoringUtility`, wired into `EnemySpawner.BoonOrbSpawner` across `Dungeon 1`–`5.unity` via `DungeonBacklogWiringUtility`, `BoonOrb` world-space Puteri title + `[F]` prompt unified on `Interact` / `F` + Gamepad South, `EventSystem` wired across `Dungeon 1`–`5` and `Dungeon Boss`, `BoonManager` isolated on a dedicated child GameObject of `Game Manager.prefab`, and verified by `BoonDialogueAssetIntegrityTests`, `BoonSystemEdgeCaseTests`, and `Dungeon 1.unity` PlayMode).
 
 **Approved scope note:** Reduced to lean `3` sequences per Puteri in English only (keeping proper names, without Malay couplets or Tier 3 / separate repeat assets) per the `2026-12-14` scope decision in [decision-log.md](decision-log.md).
 
