@@ -18,6 +18,7 @@ public class MainMenuManager : MonoBehaviour
     // ProjectSettings/EditorBuildSettings.asset.
     public const string SaveSelectionSceneName = "save-selection";
     public const string SettingsSceneName = "Settings";
+    public const string AboutSceneName = "About";
     public const string MainMenuSceneName = "mainmenu";
     public const string GameplaySceneName = "Arena";
 
@@ -30,6 +31,9 @@ public class MainMenuManager : MonoBehaviour
 
     [Tooltip("Settings screen loaded by the Settings button. Leave empty to skip it.")]
     [SerializeField] private string settingsSceneName = SettingsSceneName;
+
+    [Tooltip("About screen loaded by the About button. Leave empty to skip it.")]
+    [SerializeField] private string aboutSceneName = AboutSceneName;
 
     [Tooltip("Title screen returned to by the Back button. Leave empty to just close the settings/save screen.")]
     [SerializeField] private string mainMenuSceneName = MainMenuSceneName;
@@ -92,6 +96,12 @@ public class MainMenuManager : MonoBehaviour
     public void doButtonSettings()
     {
         LoadScene(settingsSceneName);
+    }
+
+    /// <summary>About button.</summary>
+    public void doButtonAbout()
+    {
+        LoadScene(aboutSceneName);
     }
 
     /// <summary>Back button: returns to the title screen.</summary>

@@ -38,6 +38,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Ending.unity
     guid: 524700c2f13843b41add934e51abcc5c
+  - enabled: 1
+    path: Assets/Scenes/About.unity
+    guid: 3f18949f13167314497b00a6af3b8837
   m_configObjects:
     com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 1a04ca5eb033754419475c1ea337cb37, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 5e04d82ab7ead8845bc6865408296e5e, type: 2}
