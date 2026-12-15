@@ -64,7 +64,7 @@ namespace Gurindam.Boons
 
         private void Update()
         {
-            if (consumed || !playerInRange || !requireInteractKey || Time.timeScale <= 0f)
+            if (consumed || !playerInRange || !requireInteractKey || Time.timeScale <= 0f || GameplayTimeController.HasActivePause)
             {
                 return;
             }
@@ -178,9 +178,12 @@ namespace Gurindam.Boons
                 return true;
             }
 
-            return Keyboard.current != null &&
-                   interactKey != Key.None &&
-                   Keyboard.current[interactKey].wasPressedThisFrame;
+            bool keyboardPressed = Keyboard.current != null &&
+                                   interactKey != Key.None &&
+                                   Keyboard.current[interactKey].wasPressedThisFrame;
+            bool gamepadPressed = Gamepad.current != null &&
+                                  Gamepad.current.buttonSouth.wasPressedThisFrame;
+            return keyboardPressed || gamepadPressed;
         }
 
         private void EnsurePromptUI()

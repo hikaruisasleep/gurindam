@@ -15,5 +15,5 @@ MonoBehaviour:
   speakerId: mayang_sari
   displayName: Mayang Sari
   subtitle: THE UNYIELDING PILLAR
-  defaultPortrait: {fileID: 0}
+  defaultPortrait: {fileID: 21300000, guid: 8e2c133e19783af45a0ed2f11a0967ee, type: 3}
   accentColor: {r: 0.6, g: 0.35, b: 0.85, a: 1}

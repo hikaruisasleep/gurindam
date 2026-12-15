@@ -21,6 +21,20 @@ namespace Gurindam.Boons
         public event Action<BoonPrincess, int> OnRouteAdvanced;
         public event Action OnBoonsCleared;
 
+        public readonly struct ActiveBoonSummary
+        {
+            public BoonDefinition Definition { get; }
+            public int Stacks { get; }
+            public BoonRarity Rarity { get; }
+
+            public ActiveBoonSummary(BoonDefinition definition, int stacks, BoonRarity rarity)
+            {
+                Definition = definition;
+                Stacks = stacks;
+                Rarity = rarity;
+            }
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -92,6 +106,35 @@ namespace Gurindam.Boons
         public BoonRarity GetRarity(BoonId id)
         {
             return activeRarities.TryGetValue(id, out BoonRarity rarity) ? rarity : BoonRarity.Common;
+        }
+
+        public List<ActiveBoonSummary> GetActiveBoonSummaries()
+        {
+            var summaries = new List<ActiveBoonSummary>(activeStacks.Count);
+            foreach (KeyValuePair<BoonId, int> kvp in activeStacks)
+            {
+                if (kvp.Value <= 0)
+                {
+                    continue;
+                }
+
+                if (!definitions.TryGetValue(kvp.Key, out BoonDefinition def) || def == null)
+                {
+                    continue;
+                }
+
+                summaries.Add(new ActiveBoonSummary(def, kvp.Value, GetRarity(kvp.Key)));
+            }
+
+            summaries.Sort((a, b) =>
+            {
+                int princessCmp = ((int)a.Definition.Princess).CompareTo((int)b.Definition.Princess);
+                return princessCmp != 0
+                    ? princessCmp
+                    : ((int)a.Definition.BoonId).CompareTo((int)b.Definition.BoonId);
+            });
+
+            return summaries;
         }
 
         public int GetPrincessRunCount(BoonPrincess princess)

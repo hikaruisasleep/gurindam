@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Gurindam.Boons
@@ -87,6 +89,7 @@ namespace Gurindam.Boons
 
             // Pick up to 2 distinct boons from this princess's pool
             List<BoonDefinition> choices = PickRandomBoons(pool, 2);
+            Button firstActiveButton = null;
 
             for (int i = 0; i < cards.Length; i++)
             {
@@ -102,8 +105,13 @@ namespace Gurindam.Boons
                 if (cards[i].button != null)
                 {
                     cards[i].button.gameObject.SetActive(true);
+                    cards[i].button.interactable = true;
                     cards[i].button.onClick.RemoveAllListeners();
                     cards[i].button.onClick.AddListener(() => SelectBoon(boon, rarity));
+                    if (firstActiveButton == null)
+                    {
+                        firstActiveButton = cards[i].button;
+                    }
                 }
 
                 if (cards[i].iconImage != null)
@@ -117,6 +125,7 @@ namespace Gurindam.Boons
                 if (cards[i].descriptionText != null) cards[i].descriptionText.text = boon.Description;
             }
 
+            EnsureEventSystemExists();
             GameplayTimeController.AcquirePause(this, 0f);
             holdsTimePause = true;
             Cursor.visible = true;
@@ -126,6 +135,29 @@ namespace Gurindam.Boons
             {
                 root.SetActive(true);
             }
+
+            if (firstActiveButton != null && EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(firstActiveButton.gameObject);
+            }
+        }
+
+        private static void EnsureEventSystemExists()
+        {
+            if (EventSystem.current != null)
+            {
+                return;
+            }
+
+            EventSystem existing = FindFirstObjectByType<EventSystem>(FindObjectsInactive.Exclude);
+            if (existing != null)
+            {
+                return;
+            }
+
+            GameObject esGo = new GameObject("EventSystem");
+            esGo.AddComponent<EventSystem>();
+            esGo.AddComponent<InputSystemUIInputModule>();
         }
 
         private void SelectBoon(BoonDefinition boon, BoonRarity rarity)

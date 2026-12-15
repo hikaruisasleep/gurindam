@@ -15,5 +15,5 @@ MonoBehaviour:
   speakerId: cempaka_indah
   displayName: Cempaka Indah
   subtitle: THE UNTRACEABLE GALE
-  defaultPortrait: {fileID: 0}
+  defaultPortrait: {fileID: 21300000, guid: 1d74461db7f3f78488107e0308accc22, type: 3}
   accentColor: {r: 0.75, g: 0.55, b: 0.3, a: 1}

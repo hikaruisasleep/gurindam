@@ -1,7 +1,9 @@
 using System.Collections;
 using Gurindam.Boons;
+using Gurindam.SaveSystem;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class PlayerDeathHandler : MonoBehaviour
 {
@@ -39,6 +41,7 @@ public class PlayerDeathHandler : MonoBehaviour
         GameplayTimeController.EnsureUnpausedIfIdle();
 
         ResolveDeathUIOverlay();
+        BindReturnToArenaButton();
 
         // Keep the Game Over UI hidden initially
         if (deathUIOverlay != null)
@@ -78,6 +81,12 @@ public class PlayerDeathHandler : MonoBehaviour
         }
 
         deathHandled = true;
+        if (SaveManager.Instance != null && SaveManager.Instance.ActiveProfile != null)
+        {
+            SaveManager.Instance.ActiveProfile.RecordDeath();
+            SaveManager.Instance.SaveActiveProfile();
+        }
+
         RunStateManager.Instance?.ResetRunState();
         deathCoroutine = StartCoroutine(DeathSequenceRoutine());
     }
@@ -150,13 +159,34 @@ public class PlayerDeathHandler : MonoBehaviour
     }
 
     /// <summary>
-    /// Clears run boons, restores time scale, and returns to the Arena scene.
+    /// Clears run boons, restores time scale, marks pending respawn dialogue, and returns to the Arena scene.
     /// </summary>
     public void ReturnToArena()
     {
         RunStateManager.Instance?.ResetRunState();
+        RunStateManager.MarkPendingArenaRespawnDialogue();
         BoonManager.Instance?.ClearRunBoons();
         GameplayTimeController.ResetAll();
         SceneManager.LoadScene(arenaSceneName);
+    }
+
+    private void BindReturnToArenaButton()
+    {
+        if (deathUIOverlay == null)
+        {
+            return;
+        }
+
+        Button[] buttons = deathUIOverlay.GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            Button button = buttons[i];
+            if (button != null && string.Equals(button.name, "ReturnToArenaButton", System.StringComparison.OrdinalIgnoreCase))
+            {
+                button.onClick.RemoveListener(ReturnToArena);
+                button.onClick.AddListener(ReturnToArena);
+                return;
+            }
+        }
     }
 }
