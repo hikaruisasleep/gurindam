@@ -1,6 +1,7 @@
 # Project Status
 
 > **Last updated:** 2026-12-15  
+> **Milestone:** Vertical Slice (`0.1-vslice`) — **Complete**  
 > **Confidence:** EditMode-verified (including `BoonSystemEdgeCaseTests` 16/16 and `CindakuAndFlowTests` 11/11) and in-Editor PlayMode-verified on `dev` (`aaddf6e`, `34961ee`, `926e785`, `2a86402`, `ab62001`).
 
 ## 1. Project snapshot
@@ -71,4 +72,4 @@ Leave these open until verified or resolved:
 - [x] Verify player death and failure handling (`GOver` + `ReturnToArenaButton` + Arena respawn dialogue verified in PlayMode).
 - [x] Verify scene transitions and the full game flow (`Arena` → `Dungeon 1`–`5` → `Dungeon Boss` → Victory → `Ending` manually verified; save creation/deletion untested and options menu still empty/untested).
 - [x] PlayMode-verify Cindaku Phases 1–3, Final Standoff, and animations in `Dungeon Boss.unity` (Player blowback / Dash Ukemi combat regression pending manual playtest).
-- [ ] Build and test a standalone executable.
+- [x] Build and test a standalone executable (`Builds/0.1-vslice`).
